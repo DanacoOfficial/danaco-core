@@ -1,0 +1,733 @@
+{
+    "openapi": "3.1.0",
+    "info": {
+        "title": "Danaco LEX — API kolekcji źródeł prawa",
+        "version": "1.7",
+        "description": "Warstwa dostępowa nad kolekcją Danaco LEX (akty, artykuły, orzeczenia, komentarze, linie orzecznicze). Nasłuch wyłącznie na łączu prywatnym. Odpowiedzi są rozszerzane wyłącznie przez DOPISYWANIE pól — istniejące pola nie znikają i nie zmieniają typu.\n\nRozszerzenia 1.7 (05.09.2026): filtry orzecznictwa (sad_typ, rodzaj, dziedzina, rok_od/rok_do) i stronicowanie (od) w /szukaj, /orzecznictwo i /szukaj_pakiet; pole `przypis` (gotowa postać do cytowania) przy orzeczeniach i przepisach; blok `brzmienie_na_dzien` w /aktualnosc przy podanej dacie."
+    },
+    "servers": [
+        {
+            "url": "http://10.66.0.2:8761",
+            "description": "danaco-data, łącze prywatne WireGuard"
+        }
+    ],
+    "components": {
+        "securitySchemes": {
+            "token": {
+                "type": "apiKey",
+                "in": "header",
+                "name": "X-Danaco-Lex-Token",
+                "description": "token pełny albo tylko-odczyt"
+            },
+            "kluczB2B": {
+                "type": "apiKey",
+                "in": "header",
+                "name": "X-Danaco-Klucz",
+                "description": "klucz klienta B2B (limit dzienny)"
+            }
+        },
+        "schemas": {
+            "Przypis": {
+                "type": "string",
+                "nullable": true,
+                "description": "gotowa postać do cytowania, np. „Uchwała Sądu Najwyższego z 13 maja 2022 r., sygn. III CZP 46/22” albo „art. 118 Kodeksu cywilnego (Dz.U. 1964 nr 16 poz. 93)”"
+            },
+            "Stronicowanie": {
+                "type": "object",
+                "properties": {
+                    "od": {
+                        "type": "integer"
+                    },
+                    "ile": {
+                        "type": "integer"
+                    },
+                    "zwrocono": {
+                        "type": "integer"
+                    },
+                    "dopasowanych_w_oknie": {
+                        "type": "integer"
+                    },
+                    "okno_kandydatow": {
+                        "type": "integer"
+                    },
+                    "wiecej": {
+                        "type": "boolean"
+                    }
+                }
+            }
+        }
+    },
+    "security": [
+        {
+            "token": []
+        },
+        {
+            "kluczB2B": []
+        }
+    ],
+    "paths": {
+        "/zdrowie": {
+            "get": {
+                "summary": "Kontrola procesu bez dotykania bazy",
+                "responses": {
+                    "200": {
+                        "description": "stan procesu"
+                    }
+                }
+            }
+        },
+        "/stan": {
+            "get": {
+                "summary": "Liczniki bazy (bufor procesu, TTL)",
+                "responses": {
+                    "200": {
+                        "description": "stan_bazy, stan_z, stan_ttl_s"
+                    }
+                }
+            }
+        },
+        "/manifest": {
+            "get": {
+                "summary": "Manifest bazy do synchronizacji",
+                "responses": {
+                    "200": {
+                        "description": "manifest"
+                    }
+                }
+            }
+        },
+        "/openapi": {
+            "get": {
+                "summary": "Ta specyfikacja (także /openapi.json)",
+                "responses": {
+                    "200": {
+                        "description": "OpenAPI 3.1"
+                    }
+                }
+            }
+        },
+        "/dokumentacja": {
+            "get": {
+                "summary": "Ta specyfikacja jako strona do czytania",
+                "responses": {
+                    "200": {
+                        "description": "strona HTML"
+                    }
+                }
+            }
+        },
+        "/szukaj_pakiet": {
+            "post": {
+                "summary": "Pakiet czterech typów źródeł ze wspólnym rankingiem",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "required": [
+                                    "zapytanie"
+                                ],
+                                "properties": {
+                                    "zapytanie": {
+                                        "type": "string"
+                                    },
+                                    "limit_przepisy": {
+                                        "type": "integer",
+                                        "minimum": 1,
+                                        "maximum": 50
+                                    },
+                                    "limit_orzeczenia": {
+                                        "type": "integer",
+                                        "minimum": 1,
+                                        "maximum": 50
+                                    },
+                                    "limit_komentarze": {
+                                        "type": "integer",
+                                        "minimum": 1,
+                                        "maximum": 50
+                                    },
+                                    "limit_linie": {
+                                        "type": "integer",
+                                        "minimum": 1,
+                                        "maximum": 50
+                                    },
+                                    "typy": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "string",
+                                            "enum": [
+                                                "artykul",
+                                                "orzeczenie",
+                                                "komentarz",
+                                                "linia"
+                                            ]
+                                        }
+                                    },
+                                    "sad_typ": {
+                                        "description": "typ sądu — tekst albo lista (np. \"SN\" lub [\"SN\", \"SA\"]); porównanie bez wielkości liter",
+                                        "oneOf": [
+                                            {
+                                                "type": "string"
+                                            },
+                                            {
+                                                "type": "array",
+                                                "items": {
+                                                    "type": "string"
+                                                }
+                                            }
+                                        ]
+                                    },
+                                    "rodzaj": {
+                                        "description": "rodzaj orzeczenia (wyrok, postanowienie, uchwała…) — tekst albo lista",
+                                        "oneOf": [
+                                            {
+                                                "type": "string"
+                                            },
+                                            {
+                                                "type": "array",
+                                                "items": {
+                                                    "type": "string"
+                                                }
+                                            }
+                                        ]
+                                    },
+                                    "dziedzina": {
+                                        "description": "dziedzina prawa — tekst albo lista (cywilne, karne, administracyjne, podatkowe, gospodarcze, pracy, ubezpieczen…); porównanie bez ogonków i wielkości liter, spacja i podkreślenie równoważne myślnikowi. UWAGA: kolumna `dziedzina` jest w bazie wypełniona wybiórczo — rekord bez dziedziny nie przechodzi tego filtru",
+                                        "oneOf": [
+                                            {
+                                                "type": "string"
+                                            },
+                                            {
+                                                "type": "array",
+                                                "items": {
+                                                    "type": "string"
+                                                }
+                                            }
+                                        ]
+                                    },
+                                    "rok_od": {
+                                        "type": "integer",
+                                        "minimum": 1900,
+                                        "maximum": 2100,
+                                        "description": "najwcześniejszy rok orzeczenia (alias: data_od w postaci RRRR-MM-DD)"
+                                    },
+                                    "rok_do": {
+                                        "type": "integer",
+                                        "minimum": 1900,
+                                        "maximum": 2100,
+                                        "description": "najpóźniejszy rok orzeczenia (alias: data_do)"
+                                    },
+                                    "od": {
+                                        "type": "integer",
+                                        "minimum": 0,
+                                        "maximum": 1000,
+                                        "default": 0,
+                                        "description": "stronicowanie — ile dopasowań pominąć"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "przepis, orzecznictwo, komentarze, linie, znaleziono, fraza, trasa; przy podanych filtrach dochodzą `filtry` i `stronicowanie`"
+                    }
+                }
+            }
+        },
+        "/szukaj": {
+            "post": {
+                "summary": "Lista jednego zakresu (albo pakiet dla „wszystko”)",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "required": [
+                                    "zapytanie"
+                                ],
+                                "properties": {
+                                    "zapytanie": {
+                                        "type": "string"
+                                    },
+                                    "zakres": {
+                                        "type": "string",
+                                        "description": "wszystko | przepisy | orzeczenia | komentarze | linie"
+                                    },
+                                    "liczba": {
+                                        "type": "integer"
+                                    },
+                                    "sad_typ": {
+                                        "description": "typ sądu — tekst albo lista (np. \"SN\" lub [\"SN\", \"SA\"]); porównanie bez wielkości liter",
+                                        "oneOf": [
+                                            {
+                                                "type": "string"
+                                            },
+                                            {
+                                                "type": "array",
+                                                "items": {
+                                                    "type": "string"
+                                                }
+                                            }
+                                        ]
+                                    },
+                                    "rodzaj": {
+                                        "description": "rodzaj orzeczenia (wyrok, postanowienie, uchwała…) — tekst albo lista",
+                                        "oneOf": [
+                                            {
+                                                "type": "string"
+                                            },
+                                            {
+                                                "type": "array",
+                                                "items": {
+                                                    "type": "string"
+                                                }
+                                            }
+                                        ]
+                                    },
+                                    "dziedzina": {
+                                        "description": "dziedzina prawa — tekst albo lista (cywilne, karne, administracyjne, podatkowe, gospodarcze, pracy, ubezpieczen…); porównanie bez ogonków i wielkości liter, spacja i podkreślenie równoważne myślnikowi. UWAGA: kolumna `dziedzina` jest w bazie wypełniona wybiórczo — rekord bez dziedziny nie przechodzi tego filtru",
+                                        "oneOf": [
+                                            {
+                                                "type": "string"
+                                            },
+                                            {
+                                                "type": "array",
+                                                "items": {
+                                                    "type": "string"
+                                                }
+                                            }
+                                        ]
+                                    },
+                                    "rok_od": {
+                                        "type": "integer",
+                                        "minimum": 1900,
+                                        "maximum": 2100,
+                                        "description": "najwcześniejszy rok orzeczenia (alias: data_od w postaci RRRR-MM-DD)"
+                                    },
+                                    "rok_do": {
+                                        "type": "integer",
+                                        "minimum": 1900,
+                                        "maximum": 2100,
+                                        "description": "najpóźniejszy rok orzeczenia (alias: data_do)"
+                                    },
+                                    "od": {
+                                        "type": "integer",
+                                        "minimum": 0,
+                                        "maximum": 1000,
+                                        "default": 0,
+                                        "description": "stronicowanie — ile dopasowań pominąć"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "tekstowo, pojeciowo"
+                    },
+                    "400": {
+                        "description": "nieznany zakres"
+                    }
+                }
+            }
+        },
+        "/orzecznictwo": {
+            "post": {
+                "summary": "Wyszukiwanie w orzecznictwie",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "required": [
+                                    "zapytanie"
+                                ],
+                                "properties": {
+                                    "zapytanie": {
+                                        "type": "string"
+                                    },
+                                    "liczba": {
+                                        "type": "integer"
+                                    },
+                                    "sad_typ": {
+                                        "description": "typ sądu — tekst albo lista (np. \"SN\" lub [\"SN\", \"SA\"]); porównanie bez wielkości liter",
+                                        "oneOf": [
+                                            {
+                                                "type": "string"
+                                            },
+                                            {
+                                                "type": "array",
+                                                "items": {
+                                                    "type": "string"
+                                                }
+                                            }
+                                        ]
+                                    },
+                                    "rodzaj": {
+                                        "description": "rodzaj orzeczenia (wyrok, postanowienie, uchwała…) — tekst albo lista",
+                                        "oneOf": [
+                                            {
+                                                "type": "string"
+                                            },
+                                            {
+                                                "type": "array",
+                                                "items": {
+                                                    "type": "string"
+                                                }
+                                            }
+                                        ]
+                                    },
+                                    "dziedzina": {
+                                        "description": "dziedzina prawa — tekst albo lista (cywilne, karne, administracyjne, podatkowe, gospodarcze, pracy, ubezpieczen…); porównanie bez ogonków i wielkości liter, spacja i podkreślenie równoważne myślnikowi. UWAGA: kolumna `dziedzina` jest w bazie wypełniona wybiórczo — rekord bez dziedziny nie przechodzi tego filtru",
+                                        "oneOf": [
+                                            {
+                                                "type": "string"
+                                            },
+                                            {
+                                                "type": "array",
+                                                "items": {
+                                                    "type": "string"
+                                                }
+                                            }
+                                        ]
+                                    },
+                                    "rok_od": {
+                                        "type": "integer",
+                                        "minimum": 1900,
+                                        "maximum": 2100,
+                                        "description": "najwcześniejszy rok orzeczenia (alias: data_od w postaci RRRR-MM-DD)"
+                                    },
+                                    "rok_do": {
+                                        "type": "integer",
+                                        "minimum": 1900,
+                                        "maximum": 2100,
+                                        "description": "najpóźniejszy rok orzeczenia (alias: data_do)"
+                                    },
+                                    "od": {
+                                        "type": "integer",
+                                        "minimum": 0,
+                                        "maximum": 1000,
+                                        "default": 0,
+                                        "description": "stronicowanie — ile dopasowań pominąć"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "tekstowo, pojeciowo"
+                    }
+                }
+            }
+        },
+        "/artykul": {
+            "post": {
+                "summary": "Jednostka redakcyjna aktu po kluczu",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "required": [
+                                    "akt"
+                                ],
+                                "properties": {
+                                    "akt": {
+                                        "type": "string"
+                                    },
+                                    "jednostka": {
+                                        "type": "string"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "znaleziono, treść"
+                    }
+                }
+            }
+        },
+        "/aktualnosc": {
+            "post": {
+                "summary": "Metryka aktu; przy podanej dacie — brzmienie jednostki na ten dzień",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "required": [
+                                    "akt"
+                                ],
+                                "properties": {
+                                    "akt": {
+                                        "type": "string"
+                                    },
+                                    "jednostka": {
+                                        "type": "string"
+                                    },
+                                    "data": {
+                                        "type": "string",
+                                        "format": "date",
+                                        "description": "RRRR-MM-DD; z jednostką włącza blok `brzmienie_na_dzien` (typy tekstu: U — ujednolicony, T — jednolity, O — ogłoszony, H — historyczny zastany)"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "znaleziono, artykul, metryka_aktu, data_zapytania, zastrzezenie; opcjonalnie brzmienie_na_dzien"
+                    }
+                }
+            }
+        },
+        "/orzeczenie": {
+            "post": {
+                "summary": "Orzeczenie po sygnaturze albo id, ze stronicowaniem tekstu",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "required": [],
+                                "properties": {
+                                    "sygnatura": {
+                                        "type": "string"
+                                    },
+                                    "id": {
+                                        "type": "integer"
+                                    },
+                                    "od": {
+                                        "type": "integer"
+                                    },
+                                    "dlugosc": {
+                                        "type": "integer"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "znaleziono, metryka, tekst"
+                    },
+                    "400": {
+                        "description": "brak sygnatury i id"
+                    }
+                }
+            }
+        },
+        "/komentarz": {
+            "post": {
+                "summary": "Komentarze do jednostki redakcyjnej",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "required": [
+                                    "akt"
+                                ],
+                                "properties": {
+                                    "akt": {
+                                        "type": "string"
+                                    },
+                                    "jednostka": {
+                                        "type": "string"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "komentarze"
+                    }
+                }
+            }
+        },
+        "/prowenancja": {
+            "post": {
+                "summary": "Kontrola prowenancji orzeczenia",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "required": [
+                                    "sygnatura"
+                                ],
+                                "properties": {
+                                    "sygnatura": {
+                                        "type": "string"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "prowenancja, orzeczenie"
+                    }
+                }
+            }
+        },
+        "/wiernosc": {
+            "post": {
+                "summary": "Wierność cytatu wobec tekstu orzeczenia",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "required": [
+                                    "teza",
+                                    "sygnatura"
+                                ],
+                                "properties": {
+                                    "teza": {
+                                        "type": "string"
+                                    },
+                                    "sygnatura": {
+                                        "type": "string"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "ocena wierności"
+                    }
+                }
+            }
+        },
+        "/pakiet": {
+            "post": {
+                "summary": "Pakiet dla zagadnienia albo wskazanego przepisu",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "required": [
+                                    "zagadnienie"
+                                ],
+                                "properties": {
+                                    "zagadnienie": {
+                                        "type": "string"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "pakiet"
+                    }
+                }
+            }
+        },
+        "/eksport": {
+            "post": {
+                "summary": "Wskazanie (przepis albo orzeczenie) do eksportu",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "required": [],
+                                "properties": {
+                                    "wskazanie": {
+                                        "type": "string"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "rodzaj, tresc"
+                    }
+                }
+            }
+        },
+        "/synchronizacja": {
+            "post": {
+                "summary": "Różnica wobec przekazanego manifestu",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "required": [],
+                                "properties": {
+                                    "manifest_poprzedni": {
+                                        "type": "object"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "różnica albo manifest"
+                    }
+                }
+            }
+        },
+        "/subskrypcje": {
+            "post": {
+                "summary": "Zapis subskrypcji (wyłącznie token pełny)",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "required": [],
+                                "properties": {}
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "potwierdzenie"
+                    },
+                    "401": {
+                        "description": "brak uprawnienia"
+                    }
+                }
+            }
+        }
+    }
+}

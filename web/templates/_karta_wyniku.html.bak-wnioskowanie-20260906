@@ -1,0 +1,95 @@
+{# Karta wyniku — treść przeniesiona 1:1 z szukaj.html przy podziale strony na
+   sekcje (SPEC § 11.1, 05.09.2026). Zmiana dotyczy WYŁĄCZNIE miejsca, w którym
+   ten kod stoi: żadna reguła prezentacji karty nie została tu ruszona. #}
+{% import "_etykiety.html" as etykiety %}
+
+{% macro karta(w, q='') %}
+<li class="result-card result-{{ w._typ }}">
+    <div class="result-type-badge">
+        {% if w._typ == 'orzeczenia' %}&#9878; Orzeczenie
+        {% elif w._typ == 'artykuly' %}&#167; Przepis
+        {% elif w._klucz == 'linie' %}&#128279; Linia orzecznicza
+        {% else %}&#128221; Komentarz{% endif %}
+    </div>
+
+    {% if w._typ == 'orzeczenia' %}
+    <h3>
+        <a href="/orzeczenie/{{ w.id }}{% if q %}?q={{ q|urlencode }}{% endif %}">
+            {{ w.sygnatura or w.tytul or 'Orzeczenie' }}
+        </a>
+    </h3>
+    {% set nazwa_sadu = w.sad or etykiety.nazwa_sadu(w.sad_typ) %}
+    {% set nazwa_dziedziny = etykiety.nazwa_dziedziny(w.dziedzina) %}
+    <div class="result-meta">
+        {% if nazwa_sadu %}<span>{{ nazwa_sadu }}</span>{% endif %}
+        {% if w.data_wyroku %}<span>{{ w.data_wyroku }}</span>{% endif %}
+        {% if nazwa_dziedziny %}<span class="badge-light">{{ nazwa_dziedziny }}</span>{% endif %}
+    </div>
+    {% if w.teza %}
+    <div class="tresc-teza"><span class="tresc-etykieta">Teza</span>{{ w.teza }}</div>
+    {% endif %}
+    {% if w.tekst %}
+    {% if w.tekst|length > 1400 %}
+    <details class="tresc-zwijana"><summary>Pełna treść orzeczenia ({{ '{:,}'.format(w.tekst|length)|replace(',', ' ') }} znaków)</summary><div class="tresc-pelna">{{ w.tekst }}</div></details>
+    {% else %}
+    <div class="tresc-pelna">{{ w.tekst }}</div>
+    {% endif %}
+    {% elif not w.teza %}
+    <p class="tresc-brak">Pełnego tekstu tego orzeczenia nie ma jeszcze w bazie — dostępne są wyłącznie dane opisowe.</p>
+    {% endif %}
+
+    {% elif w._typ == 'artykuly' %}
+    <h3>
+        <a href="/artykul/{{ w.id }}">
+            {{ w.cytat or ((w.jednostka or ('art. ' + (w.numer|string))) ~ ' — ' ~ (w.akt or w.akt_skrot)) }}
+        </a>
+    </h3>
+    {# C4: nie powtarzaj nazwy aktu ani podtytułu, jeśli są już w nagłówku karty
+       albo w pierwszej linii brzmienia przepisu (były cztery wiersze na dwie informacje). #}
+    {% set naglowek_karty = w.cytat or ((w.jednostka or ('art. ' + (w.numer|string))) ~ ' — ' ~ (w.akt or w.akt_skrot)) %}
+    {% set pokaz_akt = w.akt and not (w.akt is nazwa_powtorzona naglowek_karty) %}
+    {% set pokaz_tytul = w.tytul and not (w.tytul is powtorzony_w w.tekst) %}
+    {% if pokaz_akt or pokaz_tytul %}<div class="result-meta">{% if pokaz_akt %}<span>{{ w.akt }}</span>{% endif %}{% if pokaz_tytul %}<span>{{ w.tytul|naglowek }}</span>{% endif %}</div>{% endif %}
+    {% if w.tekst %}
+    {% if w.tekst|length > 1400 %}
+    <details class="tresc-zwijana" open><summary>Pełne brzmienie przepisu ({{ w.tekst|length }} znaków)</summary><div class="tresc-pelna">{{ w.tekst }}</div></details>
+    {% else %}
+    <div class="tresc-pelna">{{ w.tekst }}</div>
+    {% endif %}
+    {% else %}
+    <p class="tresc-brak">Brzmienia tej jednostki nie ma jeszcze w bazie.</p>
+    {% endif %}
+
+    {% elif w._klucz == 'linie' %}
+    {# B10: linia orzecznicza ma własny tytuł i zagadnienie w bazie —
+       nie wolno jej podpisywać nagłówkiem komentarza ani drukować
+       „art. —", gdy numeru artykułu w ogóle nie ma. #}
+    <h3>{{ w.get('tytul') or w.get('zagadnienie') or 'Linia orzecznicza' }}</h3>
+    {% if w.get('zagadnienie') and w.get('tytul') %}<div class="result-meta"><span>{{ w.zagadnienie }}</span></div>{% endif %}
+    {% if w.get('tresc') %}
+    {% if w.tresc|length > 1400 %}
+    <details class="tresc-zwijana"><summary>Pełna treść linii orzeczniczej ({{ w.tresc|length }} znaków)</summary><div class="tresc-pelna">{{ w.tresc }}</div></details>
+    {% else %}
+    <div class="tresc-pelna">{{ w.tresc }}</div>
+    {% endif %}
+    {% else %}
+    <p class="tresc-brak">Pełnej treści tego opracowania nie ma jeszcze w bazie.</p>
+    {% endif %}
+
+    {% else %}
+    {% set cytat_kom = w.get('cytat') or (('art. ' ~ w.get('numer_artykulu')) if w.get('numer_artykulu') else '') %}
+    {% set akt_kom = w.get('akt') or w.get('kodeks') %}
+    <h3>{{ [cytat_kom, akt_kom] | select | join(' — ') or 'Komentarz' }}{% if cytat_kom or akt_kom %} — Komentarz{% endif %}</h3>
+    {% if w.get('autor') %}<div class="result-meta"><span>{{ w.autor }}</span></div>{% endif %}
+    {% if w.get('tresc') %}
+    {% if w.tresc|length > 1400 %}
+    <details class="tresc-zwijana"><summary>Pełna treść komentarza ({{ w.tresc|length }} znaków)</summary><div class="tresc-pelna">{{ w.tresc }}</div></details>
+    {% else %}
+    <div class="tresc-pelna">{{ w.tresc }}</div>
+    {% endif %}
+    {% else %}
+    <p class="tresc-brak">Pełnej treści tego opracowania nie ma jeszcze w bazie.</p>
+    {% endif %}
+    {% endif %}
+</li>
+{% endmacro %}

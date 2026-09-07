@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% import "_etykiety.html" as etykiety %}
+{% block title %}Orzecznictwo{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <div class="page-container">
+        <h1>Orzecznictwo</h1>
+        <p>{% if total_ograniczony %}ponad {% endif %}{{ total|liczba }} orzeczeń sądów polskich{% if q %} — pasujących do „{{ q }}”{% endif %}</p>
+    </div>
+</section>
+
+<section class="content-section">
+    <div class="page-container">
+        <div class="filters-bar">
+            <form class="filters-form" action="/orzecznictwo" method="get">
+                <div class="filter-group">
+                    <label>Rodzaj sądu lub organu</label>
+                    <select name="sad_typ" onchange="this.form.submit()">
+                        <option value="">Wszystkie</option>
+                        {% for t in typy_sadow %}
+                        {% set nazwa_typu = etykiety.nazwa_sadu(t.sad_typ) %}
+                        {% if nazwa_typu %}
+                        <option value="{{ t.sad_typ }}" {% if sad_typ == t.sad_typ %}selected{% endif %}>
+                            {{ nazwa_typu }} ({{ t.c|liczba }})
+                        </option>
+                        {% endif %}
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label>Rok</label>
+                    <input type="text" name="rok" value="{{ rok }}" placeholder="np. 2024" maxlength="4" style="width:100px">
+                </div>
+                <div class="filter-group">
+                    <label>Sygnatura / tytuł</label>
+                    <input type="text" name="q" value="{{ q }}" placeholder="np. III CZP 42/04" title="Całe słowa z sygnatury lub tytułu, np. CZP, III CZP 42/04">
+                </div>
+                <button type="submit" class="btn-filter">Filtruj</button>
+                {% if sad_typ or rok or q %}
+                <a href="/orzecznictwo" class="btn-clear">Wyczyść</a>
+                {% endif %}
+            </form>
+        </div>
+
+        <div class="results-list">
+            {% for orz in orzeczenia %}
+            <div class="result-card result-orzeczenia">
+                <div class="result-header">
+                    <h3><a href="/orzeczenie/{{ orz.id }}">{{ orz.sygnatura or orz.tytul or 'Orzeczenie #' ~ orz.id }}</a></h3>
+                    {% set nazwa_typu = etykiety.nazwa_sadu(orz.sad_typ) %}
+                    {% if nazwa_typu %}<span class="badge badge-{{ orz.sad_typ }}">{{ nazwa_typu }}</span>{% endif %}
+                </div>
+                <div class="result-meta">
+                    {% if orz.sad %}<span>{{ orz.sad }}</span>{% endif %}
+                    {% if orz.data_wyroku %}<span>{{ orz.data_wyroku }}</span>{% endif %}
+                    {% if orz.rodzaj %}<span class="badge-light">{{ orz.rodzaj|replace("-", " ") }}</span>{% endif %}
+                    {% if orz.tekst_znakow %}<span>{{ orz.tekst_znakow|liczba }} znaków</span>{% endif %}
+                </div>
+                {% if orz.teza %}<p class="result-excerpt">{{ orz.teza }}</p>
+                {% elif orz.autoteza %}<p class="result-excerpt"><span class="tresc-etykieta">Teza — opracowanie własne Danaco</span>{{ orz.autoteza }}</p>{% endif %}
+                {% if orz.powolan %}<p class="karta-dlaczego"><span class="karta-dlaczego-etykieta">Powoływane</span>{{ orz.powolan }} {% if orz.powolan == 1 %}raz{% else %}razy{% endif %} w bazie</p>{% endif %}
+            </div>
+            {% endfor %}
+        </div>
+
+        {% if max_stron > 1 %}
+        <div class="pagination">
+            {% if strona > 1 %}
+            <a href="/orzecznictwo?sad_typ={{ sad_typ }}&rok={{ rok }}&q={{ q }}&strona={{ strona - 1 }}" class="page-btn">&laquo;</a>
+            {% endif %}
+
+            {# C1: okno numerów liczone w Pythonie (okno_stron); wcześniej pętla po
+               wszystkich 105 644 stronach emitowała 3,17 MB samych spacji. #}
+            {% for p in strony %}{% if p is none %}<span class="page-dots">·</span>{% elif p == strona %}<span class="page-btn page-current">{{ p }}</span>{% else %}<a href="/orzecznictwo?sad_typ={{ sad_typ }}&rok={{ rok }}&q={{ q }}&strona={{ p }}" class="page-btn">{{ p }}</a>{% endif %}{% endfor %}
+
+            {% if strona < max_stron %}
+            <a href="/orzecznictwo?sad_typ={{ sad_typ }}&rok={{ rok }}&q={{ q }}&strona={{ strona + 1 }}" class="page-btn">&raquo;</a>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

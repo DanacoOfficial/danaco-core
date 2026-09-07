@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}{{ tytul }}{% endblock %}
+{% block meta_desc %}{{ naglowek }} — Danaco LEX{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <div class="page-container">
+        <h1>{{ naglowek }}</h1>
+        <p>{{ opis }}</p>
+    </div>
+</section>
+
+<section class="search-section">
+    <div class="page-container">
+        <form class="search-form" action="/szukaj" method="get">
+            <div class="search-bar-full">
+                <input type="text" name="q" value="" placeholder="Opisz problem prawny lub wpisz sygnaturę..." autofocus>
+                <button type="submit">Szukaj</button>
+            </div>
+        </form>
+
+        <div class="empty-state">
+            <div class="empty-icon">{{ ikona }}</div>
+            <p>{{ wskazowka }}</p>
+            <p class="empty-hint">
+                Możesz też przejść do
+                <a href="/akty">wykazu aktów prawnych</a>,
+                <a href="/orzecznictwo">orzecznictwa</a>,
+                <a href="/instytucje">repozytorium instytucji</a>
+                albo wrócić na <a href="/">stronę główną</a>.
+            </p>
+            <p class="empty-hint">Kod odpowiedzi: {{ kod }}</p>
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,16 @@
+{
+  "orzeczenia": {
+    "wierszy": 3165187,
+    "max_id": 3165946,
+    "max_danaco_id_glowny": 3245334
+  },
+  "chunki": {
+    "wierszy": 37746239,
+    "max_id": 37893889
+  },
+  "kolejka_wektorow": {
+    "wierszy": 37745565,
+    "max_chunk_id": 37893215
+  },
+  "kiedy": "2026-09-03 18:28:13"
+}

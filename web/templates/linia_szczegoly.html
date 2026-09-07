@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}{{ linia.tytul or 'Linia orzecznicza' }}{% endblock %}
+{% block meta_desc %}{{ linia.tytul or 'Linia orzecznicza' }}{% endblock %}
+
+{% block content %}
+<section class="page-header page-header-compact">
+    <div class="page-container">
+        <nav class="breadcrumb"><a href="/szukaj">Wyszukiwarka</a> &rsaquo; <span>Linia orzecznicza</span></nav>
+        <h1>{{ linia.tytul or 'Linia orzecznicza' }}</h1>
+    </div>
+</section>
+
+<section class="content-section">
+    <div class="page-container detail-layout">
+        <aside class="detail-sidebar">
+            <div class="info-card">
+                <h2 class="info-card__tytul">Opracowanie</h2>
+                <dl class="info-list">
+                    <dt>Autor</dt>
+                    <dd>{% if linia.autor and linia.autor != 'nieznany' %}{{ linia.autor }}{% else %}brak danych w metryce pozycji{% endif %}</dd>
+                    {% if linia.dziedzina %}
+                    <dt>Dziedzina</dt>
+                    <dd>{{ linia.dziedzina }}</dd>
+                    {% endif %}
+                    {% if linia.rok %}
+                    <dt>Rok</dt>
+                    <dd>{{ linia.rok }}</dd>
+                    {% endif %}
+                    {% if linia.status %}
+                    <dt>Status</dt>
+                    <dd>{{ linia.status }}</dd>
+                    {% endif %}
+                </dl>
+            </div>
+        </aside>
+
+        <div class="detail-main">
+            {% if linia.tresc %}
+            <div class="ruling-section">
+                <h3>Treść opracowania ({{ '{:,}'.format(linia.tresc|length)|replace(',', ' ') }} znaków)</h3>
+                <div class="legal-text">{{ linia.tresc|replace('\n', '<br>')|safe }}</div>
+            </div>
+            {% else %}
+            <p class="tresc-brak">Treści tego opracowania nie ma jeszcze w bazie.</p>
+            {% endif %}
+
+            {% if linia.orzeczenia %}
+            <div class="ruling-section">
+                <h3>Orzeczenia tworzące tę linię ({{ linia.orzeczenia|length }})</h3>
+                <ul class="results-list">
+                    {% for o in linia.orzeczenia %}
+                    <li class="result-card result-orzeczenia">
+                        <h3><a href="/orzeczenie/{{ o.id }}">{{ o.sygnatura }}</a></h3>
+                        <div class="result-meta">
+                            {% if o.sad %}<span>{{ o.sad }}</span>{% endif %}
+                            {% if o.data_wyroku %}<span>{{ o.data_wyroku }}</span>{% endif %}
+                        </div>
+                    </li>
+                    {% endfor %}
+                </ul>
+            </div>
+            {% endif %}
+
+            {% if linia.orzeczenia_nieodnalezione %}
+            <div class="ruling-section">
+                <h3>Powołane w opracowaniu, nieodnalezione w bazie ({{ linia.orzeczenia_nieodnalezione|length }})</h3>
+                <p class="linia-legenda">Te sygnatury stoją w opracowaniu, ale nie mają odpowiednika w naszym zbiorze orzeczeń. Wypisujemy je wprost, zamiast dopasowywać na siłę — ta sama sygnatura wraca w dziesiątkach sądów i zgadywanie prowadziłoby do cudzej sprawy.</p>
+                <p class="linia-meta">{{ linia.orzeczenia_nieodnalezione|join(' · ') }}</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</section>
+{% endblock %}

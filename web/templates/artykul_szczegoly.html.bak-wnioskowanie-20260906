@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}{{ artykul.cytat or (artykul.jednostka ~ ' — ' ~ akt.nazwa_wlasciwa) }}{% endblock %}
+{% block meta_desc %}{{ artykul.cytat or (artykul.jednostka ~ ' — ' ~ akt.nazwa_wlasciwa) }} — {{ artykul.tekst[:150] if artykul.tekst else '' }}{% endblock %}
+
+{% block content %}
+<section class="page-header page-header-compact">
+    <div class="page-container">
+        <nav class="breadcrumb">
+            <a href="/akty">Akty prawne</a> &rsaquo;
+            <a href="/akt/{{ akt.skrot }}">{{ akt.nazwa_wlasciwa }}</a> &rsaquo;
+            <span>{{ artykul.jednostka or ('art. ' + artykul.numer) }}</span>
+        </nav>
+        <h1>{{ artykul.cytat or (artykul.jednostka ~ ' — ' ~ akt.nazwa_wlasciwa) }}</h1>
+        {% if artykul.tytul and not (artykul.tytul is powtorzony_w artykul.tekst) %}<p>{{ artykul.tytul|naglowek }}</p>{% endif %}
+    </div>
+</section>
+
+<section class="content-section">
+    <div class="page-container detail-layout">
+        <aside class="detail-sidebar">
+            <div class="info-card">
+                {# WCAG 1.3.1 (05.09.2026): po h1 karty artykułu szedł od razu h3 —
+                   przeskok stopnia. Boczna karta i brzmienie przepisu dostają h2. #}
+                <h2 class="info-card__tytul">Akt prawny</h2>
+                <dl>
+                    <dt>Nazwa</dt>
+                    <dd><a href="/akt/{{ akt.skrot }}">{{ akt.nazwa_wlasciwa }}</a></dd>
+                    {% if akt.publikator %}<dt>Publikator</dt>
+                    <dd>{{ akt.publikator }}</dd>{% endif %}
+                    <dt>Status</dt>
+                    <dd>{{ akt.status or '—' }}</dd>
+                </dl>
+            </div>
+        </aside>
+
+        <div class="detail-main">
+            <div class="article-content">
+                <h2 class="tresc-etykieta-blok">Brzmienie przepisu</h2>
+                <div class="legal-text">{{ artykul.tekst|replace('\n', '<br>')|safe }}</div>
+            </div>
+
+            {# C11: karta artykułu przestaje być ślepym zaułkiem — sąsiedztwo
+               jednostek i przejście do orzeczeń stosujących przepis. #}
+            <nav class="pagination" style="margin-top:1.5rem">
+                {% if artykul.poprzedni %}
+                <a href="/artykul/{{ artykul.poprzedni.id }}" class="page-btn">&laquo; {{ artykul.poprzedni.jednostka }}</a>
+                {% endif %}
+                <a href="/akt/{{ akt.skrot }}" class="page-btn">Spis treści aktu</a>
+                {% if artykul.nastepny %}
+                <a href="/artykul/{{ artykul.nastepny.id }}" class="page-btn">{{ artykul.nastepny.jednostka }} &raquo;</a>
+                {% endif %}
+            </nav>
+
+            <section class="content-section" style="padding:1.5rem 0 0">
+                <h2>Orzeczenia stosujące ten przepis</h2>
+                {% if artykul.orzeczenia %}
+                <ul class="results-list">
+                    {% for o in artykul.orzeczenia %}
+                    <li class="result-card result-orzeczenia">
+                        <h3><a href="/orzeczenie/{{ o.id }}">{{ o.sygnatura or o.tytul or 'Orzeczenie' }}</a></h3>
+                        <div class="result-meta">
+                            {% if o.sad %}<span>{{ o.sad }}</span>{% endif %}
+                            {% if o.data_wyroku %}<span>{{ o.data_wyroku }}</span>{% endif %}
+                        </div>
+                    </li>
+                    {% endfor %}
+                </ul>
+                <p><a href="/szukaj?q={{ artykul.szukaj_orzeczen }}&zakres=orzeczenia" class="link-primary">Wszystkie orzeczenia powołujące ten przepis</a></p>
+                {% else %}
+                <p class="tresc-brak">W bazie nie odnaleziono orzeczeń powołujących wprost tę jednostkę.
+                    <a href="/szukaj?q={{ artykul.szukaj_orzeczen }}&zakres=orzeczenia" class="link-primary">Sprawdź w wyszukiwarce</a>.</p>
+                {% endif %}
+            </section>
+        </div>
+    </div>
+</section>
+{% endblock %}

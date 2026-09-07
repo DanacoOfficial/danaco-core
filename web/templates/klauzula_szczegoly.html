@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Klauzula niedozwolona nr {{ klauzula.numer or klauzula.id }}{% endblock %}
+{% block meta_desc %}{{ klauzula.tresc[:150] }}{% endblock %}
+
+{% block content %}
+<section class="page-header page-header-compact">
+    <div class="page-container">
+        <nav class="breadcrumb"><a href="/klauzule">Klauzule niedozwolone</a> &rsaquo; <span>wpis nr {{ klauzula.numer or klauzula.id }}</span></nav>
+        <h1>Klauzula niedozwolona nr {{ klauzula.numer or klauzula.id }}</h1>
+    </div>
+</section>
+
+<section class="content-section">
+    <div class="page-container detail-layout">
+        <aside class="detail-sidebar">
+            <div class="info-card">
+                <h2 class="info-card__tytul">Wpis w rejestrze</h2>
+                <dl class="info-list">
+                    {% if klauzula.branza %}<dt>Branża</dt><dd>{{ klauzula.branza }}</dd>{% endif %}
+                    {% if klauzula.data_wpisu %}<dt>Data wpisu</dt><dd>{{ klauzula.data_wpisu }}</dd>{% endif %}
+                    {# Sygnatura prowadzi do wyszukiwarki: wpis rejestru bywa jedynym
+                       śladem wyroku, którego pełnej treści w zbiorze nie ma. #}
+                    {% if klauzula.sygn_sokik %}<dt>Sygnatura wyroku</dt><dd><a href="/szukaj?q={{ klauzula.sygn_sokik|urlencode }}&zakres=orzeczenia">{{ klauzula.sygn_sokik }}</a></dd>{% endif %}
+                    {% if klauzula.data_wyroku %}<dt>Data wyroku</dt><dd>{{ klauzula.data_wyroku }}</dd>{% endif %}
+                    {% if klauzula.sad %}<dt>Sąd</dt><dd>{{ klauzula.sad }}</dd>{% endif %}
+                    {% if klauzula.status_rejestr %}<dt>Status</dt><dd>{{ klauzula.status_rejestr }}</dd>{% endif %}
+                </dl>
+            </div>
+        </aside>
+
+        <div class="detail-main">
+            <div class="ruling-section">
+                <h3>Treść postanowienia uznanego za niedozwolone</h3>
+                <div class="legal-text">{{ klauzula.tresc }}</div>
+            </div>
+
+            {% if klauzula.orzeczenia %}
+            <div class="ruling-section">
+                <h3>Wyroki w bazie ({{ klauzula.orzeczenia|length }})</h3>
+                <ul class="results-list">
+                    {% for o in klauzula.orzeczenia %}
+                    <li class="result-card result-orzeczenia">
+                        <h3><a href="/orzeczenie/{{ o.id }}">{{ o.sygnatura }}</a></h3>
+                        <div class="result-meta">
+                            {% if o.sad %}<span>{{ o.sad }}</span>{% endif %}
+                            {% if o.data_wyroku %}<span>{{ o.data_wyroku }}</span>{% endif %}
+                        </div>
+                    </li>
+                    {% endfor %}
+                </ul>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</section>
+{% endblock %}

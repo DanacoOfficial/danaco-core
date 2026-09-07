@@ -1,0 +1,162 @@
+{% extends "base.html" %}
+{% import "_linia.html" as linia_widok %}
+{% block title %}{{ artykul.cytat or (artykul.jednostka ~ ' — ' ~ akt.nazwa_wlasciwa) }}{% endblock %}
+{% block meta_desc %}{{ artykul.cytat or (artykul.jednostka ~ ' — ' ~ akt.nazwa_wlasciwa) }} — {{ artykul.tekst[:150] if artykul.tekst else '' }}{% endblock %}
+
+{% block content %}
+<section class="page-header page-header-compact">
+    <div class="page-container">
+        <nav class="breadcrumb">
+            <a href="/akty">Akty prawne</a> &rsaquo;
+            <a href="/akt/{{ akt.skrot }}">{{ akt.nazwa_wlasciwa }}</a> &rsaquo;
+            <span>{{ artykul.jednostka or ('art. ' + artykul.numer) }}</span>
+        </nav>
+        <h1>{{ artykul.cytat or (artykul.jednostka ~ ' — ' ~ akt.nazwa_wlasciwa) }}</h1>
+        {% if artykul.tytul and not (artykul.tytul is powtorzony_w artykul.tekst) %}<p>{{ artykul.tytul|naglowek }}</p>{% endif %}
+    </div>
+</section>
+
+<section class="content-section">
+    <div class="page-container detail-layout">
+        <aside class="detail-sidebar">
+            <div class="info-card">
+                {# WCAG 1.3.1 (05.09.2026): po h1 karty artykułu szedł od razu h3 —
+                   przeskok stopnia. Boczna karta i brzmienie przepisu dostają h2. #}
+                <h2 class="info-card__tytul">Akt prawny</h2>
+                <dl>
+                    <dt>Nazwa</dt>
+                    <dd><a href="/akt/{{ akt.skrot }}">{{ akt.nazwa_wlasciwa }}</a></dd>
+                    {% if akt.publikator %}<dt>Publikator</dt>
+                    <dd>{{ akt.publikator }}</dd>{% endif %}
+                    <dt>Status</dt>
+                    <dd>{{ akt.status or '—' }}</dd>
+                </dl>
+            </div>
+        </aside>
+
+        <div class="detail-main">
+            <div class="article-content">
+                <h2 class="tresc-etykieta-blok">Brzmienie przepisu</h2>
+                <div class="legal-text">{{ artykul.tekst|replace('\n', '<br>')|safe }}</div>
+            </div>
+
+            {# C11: karta artykułu przestaje być ślepym zaułkiem — sąsiedztwo
+               jednostek i przejście do orzeczeń stosujących przepis. #}
+            <nav class="pagination" style="margin-top:1.5rem">
+                {% if artykul.poprzedni %}
+                <a href="/artykul/{{ artykul.poprzedni.id }}" class="page-btn">&laquo; {{ artykul.poprzedni.jednostka }}</a>
+                {% endif %}
+                <a href="/akt/{{ akt.skrot }}" class="page-btn">Spis treści aktu</a>
+                {% if artykul.nastepny %}
+                <a href="/artykul/{{ artykul.nastepny.id }}" class="page-btn">{{ artykul.nastepny.jednostka }} &raquo;</a>
+                {% endif %}
+            </nav>
+
+            {# Linia orzecznicza wyliczona z grafu powołań — nie z redakcji.
+               Sekcja podaje liczby policzone; nazwanie stanowiska dominującego
+               i odmiennego należy do omówienia modelu, nie do bazy. #}
+            {% if artykul.linia %}
+            <section class="content-section" style="padding:1.5rem 0 0">
+                <h2>Linia orzecznicza tego przepisu</h2>
+                <p class="linia-meta">
+                    <span>orzeczeń w bazie: {{ artykul.linia.orzeczen }}</span>
+                    <span>w tym z SN, NSA, TK i sądów apelacyjnych: {{ artykul.linia.wysokich }}</span>
+                    {% if artykul.linia.pierwsze %}<span>od {{ artykul.linia.pierwsze }}</span>{% endif %}
+                    {% if artykul.linia.ostatnie %}<span>do {{ artykul.linia.ostatnie }}</span>{% endif %}
+                </p>
+                {# Diagram jest POMOCNICZY: stoi nad wykazem, powtarza jego
+                   dane i nie wnosi żadnej treści, której nie ma w wykazie
+                   poniżej. Bez JavaScriptu — gotowe SVG z serwera. #}
+                {% if artykul.linia.diagram %}
+                {{ linia_widok.style() }}
+                {{ linia_widok.diagram_przepisu(artykul.linia.diagram, artykul.linia.bez_daty) }}
+                {% endif %}
+                <p class="linia-legenda">Znak „filar linii" stoi przy orzeczeniu najczęściej powoływanym w tej grupie i tylko wtedy, gdy powołań jest co najmniej dwadzieścia — poniżej tego progu powołanie jest zbyt rzadkie, by świadczyć o doniosłości. Kolejność wynika z rangi sądu, a w jej obrębie z liczby powołań w uzasadnieniach innych orzeczeń. To jest wyliczenie z bazy, nie opracowanie redakcyjne — ocena, które stanowisko przeważa, należy do czytającego.</p>
+                <ul class="results-list">
+                    {% for o in artykul.linia.pozycje %}
+                    <li class="result-card result-orzeczenia">
+                        <h3><a href="/orzeczenie/{{ o.orzeczenie_id }}">{{ o.sygnatura or 'Orzeczenie' }}</a>{% if artykul.linia.filar_id and o.orzeczenie_id == artykul.linia.filar_id %} <span class="badge-light">filar linii — {{ o.powolan }} {% if o.powolan == 1 %}powołanie{% elif o.powolan % 10 in [2,3,4] and o.powolan % 100 not in [12,13,14] %}powołania{% else %}powołań{% endif %}</span>{% endif %}</h3>
+                        <div class="result-meta">
+                            {% if o.sad %}<span>{{ o.sad }}</span>{% endif %}
+                            {% if o.data_wyroku %}<span>{{ o.data_wyroku }}</span>{% endif %}
+                            {% if o.powolan %}<span>powołane {{ o.powolan }} {% if o.powolan == 1 %}raz{% else %}razy{% endif %}</span>{% endif %}
+                        </div>
+                    </li>
+                    {% endfor %}
+                </ul>
+            </section>
+            {% endif %}
+
+            <section class="content-section" style="padding:1.5rem 0 0">
+                {# Dwie sekcje mówią o tym samym zbiorze, ale o czym innym: wyżej
+                   kanon (orzeczenia najczęściej powoływane), tutaj dzisiejsza
+                   praktyka (najnowsze w obrębie rangi sądu). Nagłówek ma tę
+                   różnicę nazywać, żeby nie wyglądały na powtórzenie. #}
+                <h2>{% if artykul.linia %}Najnowsze orzeczenia stosujące ten przepis{% else %}Orzeczenia stosujące ten przepis{% endif %}</h2>
+                {% if artykul.orzeczenia %}
+                {# Prowenancja listy: para policzona w rejestrze powołań czy
+                   dopasowanie po treści. Czytelnik ma wiedzieć, na czym stoi
+                   trafienie — zapas tekstowy bywa przypadkowy. #}
+                {% if artykul.orzeczenia[0]._zrodlo == 'tekst' %}
+                <p class="linia-legenda">Poniższe orzeczenia dobrano po treści: rejestr powołań nie ma dla tej jednostki ani jednej pary. Dopasowanie tekstowe bywa przypadkowe.</p>
+                {% endif %}
+                <ul class="results-list">
+                    {% for o in artykul.orzeczenia %}
+                    <li class="result-card result-orzeczenia">
+                        <h3><a href="/orzeczenie/{{ o.id }}">{{ o.sygnatura or o.tytul or 'Orzeczenie' }}</a></h3>
+                        <div class="result-meta">
+                            {% if o.sad %}<span>{{ o.sad }}</span>{% endif %}
+                            {% if o.data_wyroku %}<span>{{ o.data_wyroku }}</span>{% endif %}
+                        </div>
+                    </li>
+                    {% endfor %}
+                </ul>
+                <p><a href="/szukaj?q={{ artykul.szukaj_orzeczen }}&zakres=orzeczenia" class="link-primary">Wszystkie orzeczenia powołujące ten przepis</a></p>
+                {% else %}
+                <p class="tresc-brak">W bazie nie odnaleziono orzeczeń powołujących wprost tę jednostkę.
+                    <a href="/szukaj?q={{ artykul.szukaj_orzeczen }}&zakres=orzeczenia" class="link-primary">Sprawdź w wyszukiwarce</a>.</p>
+                {% endif %}
+            </section>
+
+            {# Poprzednie brzmienia jednostki. 370 964 wiersze `artykuly_historyczne`
+               leżały w bazie nieczytane przez witrynę — „stan na dzień" wyglądał
+               jak brak danych, choć dane były policzone. Sekcja rysuje się tylko
+               wtedy, gdy brzmienie różni się od obowiązującego. #}
+            {% if artykul.brzmienia %}
+            <section class="content-section" style="padding:1.5rem 0 0">
+                <h2>Poprzednie brzmienia tej jednostki ({{ artykul.brzmienia|length }})</h2>
+                {% for b in artykul.brzmienia %}
+                <details class="tresc-zwijana">
+                    <summary>{% if b.wersja_od %}od {{ b.wersja_od }}{% else %}data nieustalona{% endif %}{% if b.wersja_do %} do {{ b.wersja_do }}{% endif %}{% if b.typ_tekstu %} — {{ b.typ_tekstu }}{% endif %} ({{ '{:,}'.format(b.tekst|length)|replace(',', ' ') }} znaków)</summary>
+                    <div class="tresc-pelna">{{ b.tekst }}</div>
+                </details>
+                {% endfor %}
+            </section>
+            {% endif %}
+
+            {# Komentarze do jednostki. Sekcja rysuje się tylko wtedy, gdy baza
+               ma opracowanie — pusty nagłówek nad niczym niczego nie wnosi.
+               Każda pozycja podpisana autorem; wydawnictwo jest w bazie puste
+               we wszystkich 3 378 wierszach, więc go tu nie ma. #}
+            {% if artykul.komentarze %}
+            <section class="content-section" style="padding:1.5rem 0 0">
+                <h2>Komentarze do tego przepisu</h2>
+                <ul class="results-list">
+                    {% for k in artykul.komentarze %}
+                    <li class="result-card result-komentarze">
+                        <h3><a href="/komentarz/{{ k.id }}">{{ k.tytul_artykulu or k.publikacja or 'Komentarz' }}</a></h3>
+                        <div class="result-meta">
+                            <span>{{ k.autor or 'autor nieustalony' }}</span>
+                            {% if k.rok_wydania %}<span>{{ k.rok_wydania }}</span>{% endif %}
+                            {% if k.stan_prawny %}<span class="badge-light">stan prawny: {{ k.stan_prawny }}</span>{% endif %}
+                            {% if k.liczba_znakow %}<span>{{ '{:,}'.format(k.liczba_znakow)|replace(',', ' ') }} znaków</span>{% endif %}
+                        </div>
+                    </li>
+                    {% endfor %}
+                </ul>
+            </section>
+            {% endif %}
+        </div>
+    </div>
+</section>
+{% endblock %}

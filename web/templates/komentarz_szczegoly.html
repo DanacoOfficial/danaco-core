@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}{{ kom.tytul_artykulu or kom.publikacja or 'Komentarz' }}{% endblock %}
+{% block meta_desc %}{{ kom.autor }} — {{ kom.publikacja or kom.tytul_artykulu or 'komentarz' }}{% endblock %}
+
+{% block content %}
+<section class="page-header page-header-compact">
+    <div class="page-container">
+        <nav class="breadcrumb">
+            <a href="/szukaj">Wyszukiwarka</a> &rsaquo;
+            {% if kom.przepis %}<a href="/artykul/{{ kom.przepis.id }}">{{ kom.przepis.nazwa_aktu }} art. {{ kom.przepis.numer_druk }}</a> &rsaquo;{% endif %}
+            <span>Komentarz</span>
+        </nav>
+        <h1>{{ kom.tytul_artykulu or kom.publikacja or 'Komentarz' }}</h1>
+    </div>
+</section>
+
+<section class="content-section">
+    <div class="page-container detail-layout">
+        <aside class="detail-sidebar">
+            <div class="info-card">
+                <h2 class="info-card__tytul">Opracowanie</h2>
+                <dl class="info-list">
+                    <dt>Autor</dt>
+                    <dd>{{ kom.autor or 'brak danych' }}</dd>
+                    {% if kom.publikacja %}
+                    <dt>Publikacja</dt>
+                    <dd>{{ kom.publikacja }}</dd>
+                    {% endif %}
+                    {% if kom.rok_wydania %}
+                    <dt>Rok wydania</dt>
+                    <dd>{{ kom.rok_wydania }}</dd>
+                    {% endif %}
+                    {% if kom.stan_prawny %}
+                    <dt>Stan prawny</dt>
+                    <dd>{{ kom.stan_prawny }}</dd>
+                    {% endif %}
+                    {% if kom.kompletnosc %}
+                    <dt>Kompletność</dt>
+                    <dd>{{ kom.kompletnosc }}</dd>
+                    {% endif %}
+                    {% if kom.przepis %}
+                    <dt>Przepis</dt>
+                    <dd><a href="/artykul/{{ kom.przepis.id }}">art. {{ kom.przepis.numer_druk }} — {{ kom.przepis.nazwa_aktu }}</a></dd>
+                    {% endif %}
+                </dl>
+            </div>
+        </aside>
+
+        <div class="detail-main">
+            {# Treść w całości — zakaz ucinania (decyzja Operatora 05.09.2026).
+               Długość obsługuje przewijanie strony, nigdy obcięcie tekstu. #}
+            {% if kom.tresc %}
+            <div class="ruling-section">
+                <h3>Treść komentarza ({{ '{:,}'.format(kom.tresc|length)|replace(',', ' ') }} znaków)</h3>
+                <div class="legal-text">{{ kom.tresc|replace('\n', '<br>')|safe }}</div>
+            </div>
+            {% else %}
+            <p class="tresc-brak">Treści tego opracowania nie ma jeszcze w bazie.</p>
+            {% endif %}
+        </div>
+    </div>
+</section>
+{% endblock %}

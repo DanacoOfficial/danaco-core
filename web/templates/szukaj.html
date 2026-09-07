@@ -1,0 +1,152 @@
+{% extends "base.html" %}
+{% import "_etykiety.html" as etykiety %}
+{% import "_karta_wyniku.html" as karty %}
+{% import "_linia.html" as linia_widok %}
+{% block title %}Wyszukiwarka{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <div class="page-container">
+        <h1>Wyszukiwarka</h1>
+        <p>Wyszukiwanie semantyczne po aktach prawnych i orzecznictwie</p>
+    </div>
+</section>
+
+{# Rejestr klauzul niedozwolonych bywa właściwą odpowiedzią na pytanie o umowę
+   konsumencką, a nie miał jak się pokazać: do 06.09.2026 nie było do niego ani
+   trasy, ani odnośnika. Pasek pojawia się tylko wtedy, gdy fraza faktycznie
+   występuje w treści wpisów. #}
+{% if klauzul %}
+<section class="content-section" style="padding:0.75rem 0 0">
+    <div class="page-container">
+        <p class="linia-legenda">Rejestr klauzul niedozwolonych: <a href="/klauzule?q={{ q|urlencode }}" class="link-primary">{{ klauzul }} {% if klauzul == 1 %}wpis zawiera{% else %}wpisów zawiera{% endif %} tę frazę</a>.</p>
+    </div>
+</section>
+{% endif %}
+
+<section class="search-section">
+    <div class="page-container">
+        <form class="search-form" action="/szukaj" method="get">
+            <div class="search-bar-full">
+                <input type="text" name="q" value="{{ q }}" placeholder="Opisz problem prawny lub wpisz sygnaturę..." autofocus>
+                <button type="submit">Szukaj</button>
+            </div>
+            {# A3 (05.09.2026): przełącznik wymienia WSZYSTKIE obsługiwane zakresy,
+               w tym „Komentarze" i „Linie orzecznicze" — wcześniej działały pod
+               adresem, ale nie było ich w interfejsie. Lista pochodzi z app.py
+               (`_ZAKRESY_STRONY`), tej samej, po której router odrzuca wartości
+               spoza niej kodem 404. #}
+            <div class="search-filters">
+                {% for wartosc, etykieta in zakresy %}
+                <label class="filter-chip {% if zakres == wartosc %}active{% endif %}">
+                    <input type="radio" name="zakres" value="{{ wartosc }}" {% if zakres == wartosc %}checked{% endif %}> {{ etykieta }}
+                </label>
+                {% endfor %}
+            </div>
+        </form>
+
+        {% if q %}
+        {# Dostępność (05.09.2026): licznik trafień jest komunikatem o stanie —
+           czytnik ekranu ma go ogłosić. #}
+        <div class="results-header" role="status" aria-live="polite">
+            <h2 class="results-count">{{ total }} wyników dla: <strong>{{ q }}</strong></h2>
+        </div>
+
+        {# SPEC § 11.1 (05.09.2026): strona wyników to WYDZIELONE SEKCJE, nie jeden
+           blok od góry do dołu. Kolejność sekcji jest danymi z app.py (`sekcje`),
+           a nie strukturą tego szablonu — docelowo ustala ją model (§ 4).
+           Sekcja pusta ZOSTAJE widoczna z komunikatem: jej zniknięcie ukrywa brak. #}
+        {{ linia_widok.style() }}
+        <style>
+        .sekcje-spis{list-style:none;display:flex;flex-wrap:wrap;gap:.5rem;padding:0;margin:1rem 0}
+        .sekcje-spis a{font-size:.9rem;border:1px solid #e2e6ec;border-radius:999px;padding:.2rem .7rem;text-decoration:none;color:#243542}
+        .sekcja-wynikow{margin:2rem 0;scroll-margin-top:1rem}
+        .sekcja-naglowek{display:flex;flex-wrap:wrap;align-items:baseline;gap:.75rem;border-bottom:2px solid #1f4e79;padding-bottom:.35rem;margin-bottom:1rem}
+        .sekcja-naglowek h2{margin:0;font-size:1.25rem}
+        .sekcja-licznik{color:#5a6672;font-size:.9rem;font-variant-numeric:tabular-nums}
+        .sekcja-kluczowa .sekcja-naglowek{border-bottom-color:#c8791f}
+        .sekcja-pusta{color:#5a6672;margin:0}
+        </style>
+
+        <nav aria-label="Sekcje wyników">
+            <ul class="sekcje-spis">
+            {% for s in sekcje %}
+                <li><a href="#sekcja-{{ s.klucz }}">{{ s.tytul }}{% if s.rodzaj != 'analiza' %} ({{ s.pokazano }}){% endif %}</a></li>
+            {% endfor %}
+            </ul>
+        </nav>
+
+        {% for s in sekcje %}
+        <section class="sekcja-wynikow{% if s.klucz == 'linia' %} sekcja-kluczowa{% endif %}" id="sekcja-{{ s.klucz }}" aria-labelledby="tyt-{{ s.klucz }}">
+            <div class="sekcja-naglowek">
+                <h2 id="tyt-{{ s.klucz }}">{{ s.tytul }}</h2>
+                {% if s.rodzaj == 'karty' %}
+                <span class="sekcja-licznik">pokazano {{ s.pokazano }} z {{ s.wszystkich }}</span>
+                {% elif s.rodzaj == 'linia' %}
+                <span class="sekcja-licznik">{{ s.pokazano }} nurtów</span>
+                {% endif %}
+            </div>
+
+            {% if s.rodzaj == 'analiza' %}
+            {# Omówienie modelu (§ 3) powstaje w osobnym nurcie prac. Sekcja stoi
+               na swoim miejscu i mówi wprost, czego w niej nie ma — pusta sekcja
+               nie znika, bo zniknięcie ukrywa brak. #}
+            <p class="sekcja-pusta">Omówienia modelu nie ma w tej odpowiedzi. Poniżej są wyłącznie dane z bazy: liczby, tezy i okresy. Nazwanie stanowiska dominującego i rozbieżności należy do analizy, a nie do wykresu ani do listy.</p>
+
+            {% elif s.rodzaj == 'linia' %}
+            {% if s.linia.stan == 'jest' %}
+            {% if s.linia.diagram %}{{ linia_widok.diagram(s.linia.diagram, q) }}
+            {% else %}<p class="sekcja-pusta">Brak dat wydania w zwróconych orzeczeniach — diagramu osi czasu nie da się narysować. Pełne dane są w wykazie poniżej.</p>{% endif %}
+            {{ linia_widok.wykaz(s.linia, q) }}
+            {% elif s.linia.stan == 'blad' %}
+            <p class="sekcja-pusta">Linii orzeczniczej nie udało się policzyć: {{ s.linia.komunikat }}</p>
+            {% else %}
+            <p class="sekcja-pusta">Brak trafień — dla tej frazy baza nie wskazała orzeczeń powoływanych na tyle często, by wyznaczyły filary linii orzeczniczej.</p>
+            {% endif %}
+
+            {% else %}
+            {% if blad_silnika %}
+            <p class="sekcja-pusta">Wyszukiwarka jest chwilowo niedostępna. Przeglądanie aktów i orzeczeń działa bez zmian.</p>
+            {% elif s.poza_zakresem %}
+            <p class="sekcja-pusta">Brak trafień w tej odpowiedzi — wyszukiwanie zawężono do jednego zakresu. Aby zobaczyć tę sekcję, wybierz zakres „Wszystko".</p>
+            {% elif s.karty %}
+            <ul class="results-list">
+                {% for w in s.karty %}{{ karty.karta(w, q) }}{% endfor %}
+            </ul>
+            {% else %}
+            <p class="sekcja-pusta">Brak trafień.</p>
+            {% endif %}
+            {% endif %}
+        </section>
+        {% endfor %}
+
+        {% if wyniki and total > per_page %}
+        <nav class="pagination" aria-label="Strony wyników">
+            {% if strona > 1 %}
+            <a href="/szukaj?q={{ q }}&zakres={{ zakres }}&strona={{ strona - 1 }}" class="page-btn">&laquo; Poprzednia</a>
+            {% endif %}
+            <span class="page-info">Strona {{ strona }} z {{ liczba_stron }}</span>
+            {% if total > strona * per_page and (max_strona is none or strona < max_strona) %}
+            <a href="/szukaj?q={{ q }}&zakres={{ zakres }}&strona={{ strona + 1 }}" class="page-btn">Następna &raquo;</a>
+            {% endif %}
+        </nav>
+        {% endif %}
+
+        {% else %}
+        <div class="search-suggestions">
+            <h3>Popularne wyszukiwania</h3>
+            <div class="suggestion-tags">
+                <a href="/szukaj?q=odszkodowanie+za+wypadek+komunikacyjny" class="suggestion-tag">odszkodowanie za wypadek komunikacyjny</a>
+                <a href="/szukaj?q=rozwiązanie+umowy+o+pracę" class="suggestion-tag">rozwiązanie umowy o pracę</a>
+                <a href="/szukaj?q=odpowiedzialność+solidarna" class="suggestion-tag">odpowiedzialność solidarna</a>
+                <a href="/szukaj?q=zasiedzenie+nieruchomości" class="suggestion-tag">zasiedzenie nieruchomości</a>
+                <a href="/szukaj?q=przedawnienie+roszczeń" class="suggestion-tag">przedawnienie roszczeń</a>
+                <a href="/szukaj?q=alimenty+na+dziecko" class="suggestion-tag">alimenty na dziecko</a>
+                <a href="/szukaj?q=służebność+przesyłu" class="suggestion-tag">służebność przesyłu</a>
+                <a href="/szukaj?q=skarga+kasacyjna" class="suggestion-tag">skarga kasacyjna</a>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

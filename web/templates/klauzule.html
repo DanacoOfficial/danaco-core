@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Klauzule niedozwolone{% endblock %}
+{% block meta_desc %}Rejestr klauzul niedozwolonych — wyszukiwanie po treści i branży. Danaco LEX.{% endblock %}
+
+{% block content %}
+<section class="page-header page-header-compact">
+    <div class="page-container">
+        <h1>Klauzule niedozwolone</h1>
+        <p>Wpisy z rejestru postanowień wzorców umowy uznanych za niedozwolone. Znalezionych: {{ total }}.</p>
+    </div>
+</section>
+
+<section class="content-section">
+    <div class="page-container">
+        <form method="get" action="/klauzule" class="filtry">
+            <input type="search" name="q" value="{{ q }}" placeholder="fragment treści klauzuli" aria-label="Szukaj w treści klauzul">
+            <select name="branza" aria-label="Branża">
+                <option value="">wszystkie branże</option>
+                {% for b in branze %}
+                <option value="{{ b }}" {% if b == branza %}selected{% endif %}>{{ b }}</option>
+                {% endfor %}
+            </select>
+            <button type="submit">Szukaj</button>
+        </form>
+
+        {% if klauzule %}
+        <ul class="results-list">
+            {% for k in klauzule %}
+            <li class="result-card">
+                <h3><a href="/klauzula/{{ k.id }}">Wpis nr {{ k.numer or k.id }}</a></h3>
+                <div class="result-meta">
+                    {% if k.branza %}<span class="badge-light">{{ k.branza }}</span>{% endif %}
+                    {% if k.sygn_sokik %}<span><a href="/szukaj?q={{ k.sygn_sokik|urlencode }}&zakres=orzeczenia">{{ k.sygn_sokik }}</a></span>{% endif %}
+                    {% if k.data_wyroku %}<span>{{ k.data_wyroku }}</span>{% endif %}
+                    {% if k.status_rejestr %}<span>{{ k.status_rejestr }}</span>{% endif %}
+                </div>
+                {# Treść klauzuli w całości — to jest cały sens wpisu. #}
+                <div class="tresc-pelna">{{ k.tresc }}</div>
+            </li>
+            {% endfor %}
+        </ul>
+
+        {% if max_stron > 1 %}
+        <nav class="pagination">
+            {% for s in strony %}
+            {% if s == strona %}<span class="page-btn active">{{ s }}</span>
+            {% elif s %}<a class="page-btn" href="/klauzule?q={{ q|urlencode }}&branza={{ branza|urlencode }}&strona={{ s }}">{{ s }}</a>
+            {% else %}<span class="page-btn">…</span>{% endif %}
+            {% endfor %}
+        </nav>
+        {% endif %}
+        {% else %}
+        <p class="tresc-brak">Dla tych warunków rejestr nie ma wpisów.</p>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

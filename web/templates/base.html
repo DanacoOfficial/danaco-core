@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    {# C19: sufiks tytułu karty to nazwa własna serwisu; strona główna nadpisuje
+       cały blok `tytul`, żeby nie dublować marki. #}
+    <title>{% block tytul %}{% block title %}Danaco LEX{% endblock %} — Danaco LEX{% endblock %}</title>
+    <meta name="description" content="{% block meta_desc %}Danaco LEX — profesjonalna baza aktów prawnych i orzecznictwa z wyszukiwaniem semantycznym{% endblock %}">
+    <link rel="icon" type="image/svg+xml" href="/static/img/favicon.svg">
+    <link rel="preload" href="/static/fonts/PlusJakartaSans-400-17.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/static/fonts/CormorantGaramond-600-7.woff2" as="font" type="font/woff2" crossorigin>
+    {# Znacznik wydania arkusza — bez niego przeglądarka trzyma poprzedni main.css
+       po zmianie stylów. Bumpować przy każdej zmianie static/css/main.css. #}
+    <link rel="stylesheet" href="/static/css/main.css?v=20260905-1">
+    {% block head_extra %}{% endblock %}
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="/" class="nav-brand">
+                <span class="brand-icon">&#9878;</span>
+                <span class="brand-text">Danaco <strong>LEX</strong></span>
+            </a>
+            <button class="nav-toggle" aria-label="Menu" onclick="document.querySelector('.nav-links').classList.toggle('open')">
+                <span></span><span></span><span></span>
+            </button>
+            <div class="nav-links">
+                <a href="/szukaj" class="{% if aktywna == 'szukaj' %}active{% endif %}">Wyszukiwarka</a>
+                <a href="/akty" class="{% if aktywna == 'akty' %}active{% endif %}">Akty prawne</a>
+                <a href="/orzecznictwo" class="{% if aktywna == 'orzecznictwo' %}active{% endif %}">Orzecznictwo</a>
+                <a href="/instytucje" class="{% if aktywna == 'instytucje' %}active{% endif %}">Repozytorium instytucji</a>
+                <a href="/klauzule" class="{% if aktywna == 'klauzule' %}active{% endif %}">Klauzule niedozwolone</a>
+                <a href="/statystyki" class="{% if aktywna == 'statystyki' %}active{% endif %}">Statystyki</a>
+                <a href="/o-bazie" class="{% if aktywna == 'o-bazie' %}active{% endif %}">O bazie</a>
+            </div>
+        </div>
+    </nav>
+
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="footer">
+        <div class="footer-container">
+            <div class="footer-grid">
+                <div class="footer-col">
+                    <h4><span class="brand-icon">&#9878;</span> Danaco LEX</h4>
+                    <p>Profesjonalna baza aktów prawnych i orzecznictwa sądów polskich z wyszukiwaniem semantycznym.</p>
+                </div>
+                <div class="footer-col">
+                    <h4>Nawigacja</h4>
+                    <ul>
+                        <li><a href="/szukaj">Wyszukiwarka</a></li>
+                        <li><a href="/akty">Akty prawne</a></li>
+                        <li><a href="/orzecznictwo">Orzecznictwo</a></li>
+                        <li><a href="/instytucje">Repozytorium instytucji</a></li>
+                        <li><a href="/statystyki">Statystyki</a></li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h4>Informacje</h4>
+                    <ul>
+                        <li><a href="/o-bazie">O bazie</a></li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h4>Kontakt</h4>
+                    {# A6 (05.09.2026): kolumna nie prowadziła nigdzie, a /kontakt dawał 404. #}
+                    <ul>
+                        <li><a href="/kontakt">Dane operatora serwisu</a></li>
+                    </ul>
+                    <p>Danaco Holding Group sp. z o.o.<br>ul. gen. J. Hallera 81, 43-400 Cieszyn</p>
+                    <p><a href="https://www.danaco-group.pl">www.danaco-group.pl</a></p>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; {{ rok_stopki }} Danaco Holding Group. Wszelkie prawa zastrzeżone.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="/static/js/main.js?v=20260905b"></script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

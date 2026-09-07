@@ -1,0 +1,145 @@
+{% extends "base.html" %}
+{% import "_etykiety.html" as etykiety %}
+{% import "_linia.html" as linia_widok %}
+{% block title %}{{ orz.sygnatura or 'Orzeczenie' }}{% endblock %}
+{% block meta_desc %}{{ orz.sygnatura }} — {{ orz.sad }}, {{ orz.data_wyroku }}. {{ (orz.teza or orz.tytul or '')[:150] }}{% endblock %}
+
+{% block content %}
+<section class="page-header page-header-compact">
+    <div class="page-container">
+        <nav class="breadcrumb">
+            <a href="/orzecznictwo">Orzecznictwo</a> &rsaquo;
+{% set nazwa_typu = etykiety.nazwa_sadu(orz.sad_typ) %}
+            {% if nazwa_typu %}<a href="/orzecznictwo?sad_typ={{ orz.sad_typ }}">{{ nazwa_typu }}</a> &rsaquo;{% endif %}
+            <span>{{ orz.sygnatura or 'Orzeczenie' }}</span>
+        </nav>
+        <h1>{{ orz.sygnatura or orz.tytul or 'Orzeczenie' }}</h1>
+    </div>
+</section>
+
+<section class="content-section">
+    <div class="page-container detail-layout">
+        <aside class="detail-sidebar">
+            <div class="info-card">
+                <h3>Metadane</h3>
+                <dl>
+                    {% if orz.sygnatura %}
+                    <dt>Sygnatura</dt>
+                    <dd>{{ orz.sygnatura }}</dd>
+                    {% endif %}
+                    {% if orz.sad %}
+                    <dt>Sąd</dt>
+                    <dd>{{ orz.sad }}</dd>
+                    {% endif %}
+                    {% if nazwa_typu %}
+                    <dt>Rodzaj sądu</dt>
+                    <dd><span class="badge badge-{{ orz.sad_typ }}">{{ nazwa_typu }}</span></dd>
+                    {% endif %}
+                    {% if orz.data_wyroku %}
+                    <dt>Data orzeczenia</dt>
+                    <dd>{{ orz.data_wyroku }}</dd>
+                    {% endif %}
+                    {% if orz.rodzaj %}
+                    <dt>Rodzaj</dt>
+                    <dd>{{ orz.rodzaj }}</dd>
+                    {% endif %}
+                    {% set nazwa_dziedziny = etykiety.nazwa_dziedziny(orz.dziedzina) %}
+                    {% if nazwa_dziedziny %}
+                    <dt>Dziedzina</dt>
+                    <dd>{{ nazwa_dziedziny }}</dd>
+                    {% endif %}
+                    {% if orz.tekst_znakow %}
+                    <dt>Objętość</dt>
+                    <dd>{{ "{:,}".format(orz.tekst_znakow).replace(",", " ") }} znaków</dd>
+                    {% endif %}
+                </dl>
+            </div>
+        </aside>
+
+        <div class="detail-main">
+            {% if orz.tytul %}
+            <div class="ruling-title">
+                <h2>{{ orz.tytul }}</h2>
+            </div>
+            {% endif %}
+
+            {% if orz.teza %}
+            <div class="ruling-section">
+                <h3>Teza</h3>
+                <div class="ruling-teza">{{ orz.teza|replace('\n', '<br>')|safe }}</div>
+            </div>
+            {% endif %}
+
+            {# DOKUMENT ORZECZENIA — trzy części po własnych znacznikach wyroku
+               (komparycja / sentencja / uzasadnienie). Rozbiór jest po stronie
+               serwera i nie ucina ani jednego znaku: gdy suma części nie zgadza
+               się z długością wejścia, szablon wraca do jednego bloku. #}
+            {% if orz.tekst %}
+            {% if dokument and dokument.rozebrane and dokument._suma_zgodna %}
+            {% if dokument.komparycja.strip() %}
+            <div class="ruling-section">
+                <h3>Metryka sprawy</h3>
+                <div class="legal-text">{{ dokument.komparycja|replace('\n', '<br>')|safe }}</div>
+            </div>
+            {% endif %}
+            {% if dokument.sentencja.strip() %}
+            <div class="ruling-section">
+                <h3>Sentencja — rozstrzygnięcie sądu</h3>
+                <div class="legal-text ruling-sentencja">{{ dokument.sentencja|replace('\n', '<br>')|safe }}</div>
+            </div>
+            {% endif %}
+            {% if dokument.uzasadnienie.strip() %}
+            <div class="ruling-section">
+                <h3>Uzasadnienie</h3>
+                <div class="legal-text ruling-full-text">{{ dokument.uzasadnienie|replace('\n', '<br>')|safe }}</div>
+            </div>
+            {% endif %}
+            {% else %}
+            <div class="ruling-section">
+                <h3>Pełny tekst orzeczenia</h3>
+                <div class="legal-text ruling-full-text">{{ orz.tekst|replace('\n', '<br>')|safe }}</div>
+            </div>
+            {% endif %}
+            {% endif %}
+
+            {# „Gdzie to orzeczenie było powoływane" — trasa API /cytowane_przez.
+               Liczba wszystkich powołań stoi OSOBNO od liczby pokazanych, żeby
+               długość listy nie udawała kompletności. Kolejność ustala
+               `dopasowanie_procent` z API; witryna nie liczy tu żadnej
+               „ważności powołania" (SPEC § 11.3). #}
+            {{ linia_widok.style() }}
+            <div class="ruling-section" id="powolania">
+                <h3>Gdzie to orzeczenie było powoływane</h3>
+                {% if not powolania or powolania.get('blad') %}
+                <p class="linia-brak">Wykazu powołań nie udało się pobrać{% if powolania and powolania.get('blad') %}: {{ powolania.blad }}{% endif %}.</p>
+                {% elif not powolania.get('znaleziono') %}
+                <p class="linia-brak">Baza nie odnotowała powołań tego orzeczenia.</p>
+                {% else %}
+                <p class="linia-meta">
+                    <span>powołań w bazie: {% if powolania.liczba_wszystkich is not none %}{{ powolania.liczba_wszystkich }}{% else %}brak danych{% endif %}</span>
+                    <span>pokazano: {{ powolania.pokazano }}</span>
+                    <span>uszeregowane: {{ powolania.uszeregowane or 'brak danych' }}</span>
+                </p>
+                {% if not powolania.get('zapytanie') %}
+                <p class="linia-legenda">Wejście na tę stronę nie niosło frazy wyszukiwania, więc procentu dopasowania nie ma z czego policzyć — lista jest ułożona chronologicznie ({{ powolania.uszeregowane }}).</p>
+                {% endif %}
+                <ul class="linia-czlonkowie">
+                {% for p in powolania.pozycje or [] %}
+                    <li>
+                        <span><a href="/orzeczenie/{{ p.id }}{% if q %}?q={{ q|urlencode }}{% endif %}">{{ p.sygnatura or 'bez sygnatury' }}</a>
+                            <span class="linia-meta">{{ p.sad or 'brak danych' }}, {{ p.data_wyroku or 'brak danych' }}</span></span>
+                        {{ linia_widok.pasek(p.dopasowanie_procent) }}
+                    </li>
+                {% else %}
+                    <li><span class="linia-brak">Baza nie zwróciła żadnej pozycji.</span></li>
+                {% endfor %}
+                </ul>
+                {% if powolania.get('skala_frazy') %}
+                <p class="linia-legenda">Procent jest liczony w skali frazy „{{ powolania.zapytanie }}": 100% to najlepsze dopasowanie, jakie ta fraza osiąga w bazie (wartość surowa {{ powolania.skala_frazy.gora }}).</p>
+                {% endif %}
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
