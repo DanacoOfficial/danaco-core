@@ -1,0 +1,152 @@
+{
+  "nazwa": "REDAKCJA (wspólny odcinek biegu)",
+  "liczba_czynnosci": 7,
+  "czynnosci": [
+    {
+      "postepowanie": "REDAKCJA",
+      "identyfikator": "redakcja/konspekt",
+      "czynnosc": "Konspekt",
+      "wykonawca": "referent_sprawozdawca",
+      "odrebnie_powolany": false,
+      "material_wejsciowy": "linia utrzymana w sądzie próbnym, wektory ryzyka utrzymane, rejestr szans procesowych, wpisy Mapy Sprawy, Karta Sprawy",
+      "kontrole": [],
+      "kontrole_nierozpoznane": [],
+      "kontrole_uwaga": "",
+      "wymaga_lex": false,
+      "narzedzia": [],
+      "punkty_decyzyjne": "przedłożenie Prowadzącemu sprawę do zatwierdzenia konspektu (o ile nie zarządzono odstąpienia od konspektu); bez zatwierdzenia redakcji nie podejmuje się"
+    },
+    {
+      "postepowanie": "REDAKCJA",
+      "identyfikator": "redakcja/opracowania-sprawy",
+      "czynnosc": "Opracowania sprawy",
+      "wykonawca": "starszy_referent",
+      "odrebnie_powolany": false,
+      "material_wejsciowy": "Karta Sprawy, Mapa Sprawy",
+      "kontrole": [],
+      "kontrole_nierozpoznane": [],
+      "kontrole_uwaga": "",
+      "wymaga_lex": false,
+      "narzedzia": [],
+      "punkty_decyzyjne": "sporządzenie odpisu Karty Sprawy, odpisu Mapy Sprawy, Analizy Prawnej oraz Memorandum Sprawy (na zasadach opracowań sprawy i szablonów)"
+    },
+    {
+      "postepowanie": "REDAKCJA",
+      "identyfikator": "redakcja/redakcja",
+      "czynnosc": "Redakcja",
+      "wykonawca": "referent_sprawozdawca",
+      "odrebnie_powolany": false,
+      "material_wejsciowy": "zatwierdzony konspekt albo — przy odstąpieniu — utrzymana zasadnicza linia procesowa i wpisy Mapy Sprawy",
+      "kontrole": [
+        "kontrola_terminy_koszty",
+        "kontrola_pokrycie_dowodowe",
+        "kontrola_kompletnosc_prekluzja",
+        "kontrola_zgodnosc_konspekt",
+        "kontrola_poprawnosc_zarzutow",
+        "kontrola_poprawnosc_jezykowa",
+        "kontrola_pochodzenie_zrodel",
+        "kontrola_wiernosc_przywolan"
+      ],
+      "kontrole_nierozpoznane": [],
+      "kontrole_uwaga": "",
+      "wymaga_lex": true,
+      "narzedzia": [
+        "kontrola_terminy_koszty",
+        "kontrola_pokrycie_dowodowe",
+        "kontrola_kompletnosc_prekluzja",
+        "kontrola_zgodnosc_konspekt",
+        "kontrola_poprawnosc_zarzutow",
+        "kontrola_poprawnosc_jezykowa",
+        "kontrola_pochodzenie_zrodel",
+        "kontrola_wiernosc_przywolan",
+        "lex_szukaj",
+        "lex_pakiet",
+        "lex_wiernosc_cytatu"
+      ],
+      "punkty_decyzyjne": "wynik negatywny — ponowienie redakcji na zasadach postępowania przy uchybieniach"
+    },
+    {
+      "postepowanie": "REDAKCJA",
+      "identyfikator": "redakcja/weryfikacja-koncowa",
+      "czynnosc": "Weryfikacja końcowa",
+      "wykonawca": "starszy_referent",
+      "odrebnie_powolany": false,
+      "material_wejsciowy": "projekt pisma, konspekt (jeżeli sporządzony), akta sprawy",
+      "kontrole": [
+        "kontrola_terminy_koszty",
+        "kontrola_pokrycie_dowodowe",
+        "kontrola_kompletnosc_prekluzja",
+        "kontrola_zgodnosc_konspekt",
+        "kontrola_poprawnosc_zarzutow",
+        "kontrola_poprawnosc_jezykowa",
+        "kontrola_pochodzenie_zrodel",
+        "kontrola_wiernosc_przywolan",
+        "kontrola_spojnosc_ustalen"
+      ],
+      "kontrole_nierozpoznane": [],
+      "kontrole_uwaga": "",
+      "wymaga_lex": true,
+      "narzedzia": [
+        "kontrola_terminy_koszty",
+        "kontrola_pokrycie_dowodowe",
+        "kontrola_kompletnosc_prekluzja",
+        "kontrola_zgodnosc_konspekt",
+        "kontrola_poprawnosc_zarzutow",
+        "kontrola_poprawnosc_jezykowa",
+        "kontrola_pochodzenie_zrodel",
+        "kontrola_wiernosc_przywolan",
+        "kontrola_spojnosc_ustalen",
+        "lex_szukaj",
+        "lex_pakiet",
+        "lex_wiernosc_cytatu"
+      ],
+      "punkty_decyzyjne": "rozstrzygnięcie: dopuszczenie do wydania / zwrot do poprawy ze wskazaniem / odmowa wydania (przy odmowie — przedłożenie Prowadzącemu sprawę)"
+    },
+    {
+      "postepowanie": "REDAKCJA",
+      "identyfikator": "redakcja/pakiet-redakcyjny",
+      "czynnosc": "Pakiet redakcyjny",
+      "wykonawca": "referent_sprawozdawca",
+      "odrebnie_powolany": false,
+      "material_wejsciowy": "pismo dopuszczone do wydania",
+      "kontrole": [
+        "kontrola_terminy_koszty"
+      ],
+      "kontrole_nierozpoznane": [],
+      "kontrole_uwaga": "",
+      "wymaga_lex": false,
+      "narzedzia": [
+        "kontrola_terminy_koszty"
+      ],
+      "punkty_decyzyjne": "wynik czynności Starszy Referent wpisuje do Rejestru Sprawy"
+    },
+    {
+      "postepowanie": "REDAKCJA",
+      "identyfikator": "redakcja/wydanie-dokumentow",
+      "czynnosc": "Wydanie dokumentów",
+      "wykonawca": "starszy_referent",
+      "odrebnie_powolany": false,
+      "material_wejsciowy": "pismo dopuszczone do wydania, pakiet redakcyjny",
+      "kontrole": [],
+      "kontrole_nierozpoznane": [],
+      "kontrole_uwaga": "",
+      "wymaga_lex": false,
+      "narzedzia": [],
+      "punkty_decyzyjne": "egzemplarz dla Prowadzącego sprawę (PDF na dedykowanym szablonie pisma) oraz odpis do akt elektronicznych; odnotowanie w Rejestrze Sprawy i — w zakresie wysyłki — w Dzienniku Korespondencji"
+    },
+    {
+      "postepowanie": "REDAKCJA",
+      "identyfikator": "redakcja/zlozenie-pisma",
+      "czynnosc": "Złożenie pisma",
+      "wykonawca": "starszy_referent",
+      "odrebnie_powolany": false,
+      "material_wejsciowy": "dyspozycja Prowadzącego sprawę",
+      "kontrole": [],
+      "kontrole_nierozpoznane": [],
+      "kontrole_uwaga": "",
+      "wymaga_lex": false,
+      "narzedzia": [],
+      "punkty_decyzyjne": "złożenie wyłącznie na podstawie dyspozycji Prowadzącego sprawę; dyspozycję i czynność złożenia wpisuje się do Rejestru Sprawy"
+    }
+  ]
+}

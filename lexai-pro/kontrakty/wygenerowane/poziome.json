@@ -1,0 +1,83 @@
+{
+  "nazwa": "POZIOME",
+  "liczba_czynnosci": 4,
+  "czynnosci": [
+    {
+      "postepowanie": "POZIOME",
+      "identyfikator": "poziome/zarejestrowanie-postepowania-incydentalnego",
+      "czynnosc": "Zarejestrowanie postępowania incydentalnego",
+      "wykonawca": "starszy_referent",
+      "odrebnie_powolany": false,
+      "material_wejsciowy": "zarządzenie",
+      "kontrole": [],
+      "kontrole_nierozpoznane": [],
+      "kontrole_uwaga": "",
+      "wymaga_lex": false,
+      "narzedzia": [],
+      "punkty_decyzyjne": "wyodrębnienie postępowania incydentalnego w aktach sprawy z nadaniem numeru toru; wpis do Karty Sprawy"
+    },
+    {
+      "postepowanie": "POZIOME",
+      "identyfikator": "poziome/ustalenie-celu",
+      "czynnosc": "Ustalenie celu",
+      "wykonawca": "referent_sprawozdawca",
+      "odrebnie_powolany": false,
+      "material_wejsciowy": "zarządzenie; wpisy Mapy Sprawy",
+      "kontrole": [
+        "kontrola_dopuszczalnosc",
+        "kontrola_pochodzenie_zrodel",
+        "kontrola_wiernosc_przywolan"
+      ],
+      "kontrole_nierozpoznane": [],
+      "kontrole_uwaga": "",
+      "wymaga_lex": true,
+      "narzedzia": [
+        "kontrola_dopuszczalnosc",
+        "kontrola_pochodzenie_zrodel",
+        "kontrola_wiernosc_przywolan",
+        "lex_szukaj",
+        "lex_pakiet",
+        "lex_wiernosc_cytatu"
+      ],
+      "punkty_decyzyjne": "cel wniosku, oczekiwane rozstrzygnięcie oraz linia wniosku incydentalnego z podstawami"
+    },
+    {
+      "postepowanie": "POZIOME",
+      "identyfikator": "poziome/analiza-formalna",
+      "czynnosc": "Analiza formalna",
+      "wykonawca": "referent_sprawozdawca",
+      "odrebnie_powolany": false,
+      "material_wejsciowy": "wynik czynności Ustalenie celu",
+      "kontrole": [
+        "kontrola_dopuszczalnosc"
+      ],
+      "kontrole_nierozpoznane": [],
+      "kontrole_uwaga": "",
+      "wymaga_lex": false,
+      "narzedzia": [
+        "kontrola_dopuszczalnosc"
+      ],
+      "punkty_decyzyjne": "warunki formalne, dopuszczalność i opłaty od wniosku"
+    },
+    {
+      "postepowanie": "POZIOME",
+      "identyfikator": "poziome/analiza-wplywu",
+      "czynnosc": "Analiza wpływu",
+      "wykonawca": "referent_sprawozdawca",
+      "odrebnie_powolany": false,
+      "material_wejsciowy": "wynik czynności Ustalenie celu; Karta Sprawy i wpisy Mapy Sprawy",
+      "kontrole": [
+        "kontrola_terminy_koszty",
+        "kontrola_spojnosc_ustalen"
+      ],
+      "kontrole_nierozpoznane": [],
+      "kontrole_uwaga": "",
+      "wymaga_lex": false,
+      "narzedzia": [
+        "kontrola_terminy_koszty",
+        "kontrola_spojnosc_ustalen"
+      ],
+      "punkty_decyzyjne": "wpływ na postępowanie główne i jego terminy; po przyjęciu ustaleń bieg kieruje się do sądu próbnego i rozstrzygnięcia Starszego Referenta, na zasadach wspólnych"
+    }
+  ]
+}

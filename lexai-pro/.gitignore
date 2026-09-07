@@ -1,0 +1,43 @@
+# === Akta spraw i dane poufne — NIGDY w repozytorium kodu ===
+# Teczki spraw, dokumenty klientów, magazyn teczek — poza kontrolą wersji.
+/akta/
+/magazyn-teczek/
+/teczki/
+**/teczka-*/
+**/karta-sprawy.md
+**/mapa-sprawy.md
+**/rejestr-sprawy.md
+**/*.klient.*
+**/dane-spraw/**
+
+# === Sekrety i konfiguracja lokalna ===
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+credentials.json
+secrets.*
+token*.txt
+
+# === Baza DANACO LEX (dostarczana osobno, nie przez repozytorium) ===
+lex.db
+lex.db-wal
+lex.db-shm
+*.db.xz
+
+# === Artefakty i środowiska ===
+__pycache__/
+*.pyc
+.venv/
+.danaco-venv/
+node_modules/
+/tmp/
+/cache/
+.pytest_cache/
+*.log
+
+# === Systemowe ===
+.DS_Store
+Thumbs.db
+desktop.ini
