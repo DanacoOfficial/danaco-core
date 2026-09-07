@@ -1,0 +1,135 @@
+{
+  "nazwa": "GŁÓWNE",
+  "liczba_czynnosci": 6,
+  "czynnosci": [
+    {
+      "postepowanie": "GŁÓWNE",
+      "identyfikator": "glowne/analiza-akt-zakres-inwentaryzacji-i-klasyfikacji",
+      "czynnosc": "Analiza akt — zakres inwentaryzacji i klasyfikacji",
+      "wykonawca": "referent_sprawozdawca",
+      "odrebnie_powolany": false,
+      "material_wejsciowy": "pełne akta źródłowe sprawy; ustalenia analizy wstępnej i pełnej ewidencji sporządzone w obiegu korespondencji (streszczenia dokumentów, wykaz braków formalnych, terminy procesowe i materialne, koszty, znaczenie procesowe każdego dokumentu); właściwość miejscowa i rzeczowa, wartość przedmiotu sporu, odsetki oraz terminy zweryfikowane kontrolą Dopuszczalności postępowania w zarządzeniu i niepodlegające ponownemu badaniu w tej czynności",
+      "kontrole": [],
+      "kontrole_nierozpoznane": [],
+      "kontrole_uwaga": "(warunek zupełności wykazu określony w treści czynności)",
+      "wymaga_lex": false,
+      "narzedzia": [],
+      "punkty_decyzyjne": "brak wykazu obejmującego każdy dokument akt wstrzymuje powołanie do zakresu wydobycia danych"
+    },
+    {
+      "postepowanie": "GŁÓWNE",
+      "identyfikator": "glowne/analiza-akt-zakres-wydobycia-danych-o-znaczeniu-procesowym",
+      "czynnosc": "Analiza akt — zakres wydobycia danych o znaczeniu procesowym",
+      "wykonawca": "referent_sprawozdawca",
+      "odrebnie_powolany": true,
+      "material_wejsciowy": "pełne akta źródłowe sprawy; wykaz i klasyfikacja dokumentów oraz chronologia zdarzeń z zakresu inwentaryzacji i klasyfikacji, po przyjęciu przez Starszego Referenta",
+      "kontrole": [
+        "kontrola_pokrycie_dowodowe"
+      ],
+      "kontrole_nierozpoznane": [],
+      "kontrole_uwaga": "",
+      "wymaga_lex": false,
+      "narzedzia": [
+        "kontrola_pokrycie_dowodowe"
+      ],
+      "punkty_decyzyjne": "zwrot z kontroli Pokrycia dowodowego — uzupełnienie pokrycia dowodowego; dokument rdzenny bez pełnego wykonania zakresu wstrzymuje powołanie do zakresu krzyżowej weryfikacji"
+    },
+    {
+      "postepowanie": "GŁÓWNE",
+      "identyfikator": "glowne/analiza-akt-zakres-krzyzowej-weryfikacji",
+      "czynnosc": "Analiza akt — zakres krzyżowej weryfikacji",
+      "wykonawca": "referent_sprawozdawca",
+      "odrebnie_powolany": true,
+      "material_wejsciowy": "dane wydobyte w zakresie wydobycia danych, wpisane do Mapy Sprawy; akta źródłowe sprawy do weryfikacji wyrywkowej; Repertorium oraz akta spraw powiązanych w zakresie ustalonym w pełnej ewidencji",
+      "kontrole": [
+        "kontrola_spojnosc_ustalen"
+      ],
+      "kontrole_nierozpoznane": [],
+      "kontrole_uwaga": "",
+      "wymaga_lex": false,
+      "narzedzia": [
+        "kontrola_spojnosc_ustalen"
+      ],
+      "punkty_decyzyjne": "niezakończenie krzyżowej weryfikacji wstrzymuje przejście do analizy prawnej"
+    },
+    {
+      "postepowanie": "GŁÓWNE",
+      "identyfikator": "glowne/analiza-prawna",
+      "czynnosc": "Analiza prawna",
+      "wykonawca": "referent_sprawozdawca",
+      "odrebnie_powolany": false,
+      "material_wejsciowy": "pełne ustalenia analizy akt wpisane do Mapy Sprawy: wykaz i klasyfikacja dokumentów akt, chronologia zdarzeń, szczegółowe streszczenia dokumentów rdzennych wraz z wykazem twierdzeń i wskazaniem ich umiejscowienia w aktach, powiązanie twierdzeń z dowodami i rozkładem ciężaru dowodu, mapa domniemań i szczególnych reguł dowodowych, wykaz luk dowodowych wraz z propozycją wniosków dowodowych, korelacje i sprzeczności okoliczności, rozbiór stanowiska strony przeciwnej w wymiarach rozbioru, zestawienie dowodów potwierdzających i przeciwnych dla kluczowych faktów oraz hipotezy niewiarygodności wraz z dowodami obciążającymi; dostęp do kolekcji źródeł prawa (DANACO LEX) — zapytania do bazy w toku czynności",
+      "kontrole": [
+        "kontrola_pochodzenie_zrodel",
+        "kontrola_spojnosc_ustalen",
+        "kontrola_wiernosc_przywolan"
+      ],
+      "kontrole_nierozpoznane": [],
+      "kontrole_uwaga": "",
+      "wymaga_lex": true,
+      "narzedzia": [
+        "kontrola_pochodzenie_zrodel",
+        "kontrola_spojnosc_ustalen",
+        "kontrola_wiernosc_przywolan",
+        "lex_szukaj",
+        "lex_pakiet",
+        "lex_wiernosc_cytatu"
+      ],
+      "punkty_decyzyjne": "kontrola Pochodzenia źródeł prawa bez ponowienia: przywołanie bez źródła podlega usunięciu albo zastąpieniu"
+    },
+    {
+      "postepowanie": "GŁÓWNE",
+      "identyfikator": "glowne/poszukiwanie-argumentu-rozstrzygajacego",
+      "czynnosc": "Poszukiwanie argumentu rozstrzygającego",
+      "wykonawca": "referent_sprawozdawca",
+      "odrebnie_powolany": true,
+      "material_wejsciowy": "pełne akta źródłowe sprawy; wpisy Mapy Sprawy; akta spraw powiązanych w zakresie ustalonym w pełnej ewidencji; informacje i twierdzenia przekazane przez Prowadzącego sprawę; dostęp do kolekcji źródeł prawa (DANACO LEX) — zapytania do bazy w toku czynności",
+      "kontrole": [
+        "kontrola_pochodzenie_zrodel",
+        "kontrola_wiernosc_przywolan",
+        "kontrola_spojnosc_ustalen"
+      ],
+      "kontrole_nierozpoznane": [],
+      "kontrole_uwaga": "",
+      "wymaga_lex": true,
+      "narzedzia": [
+        "kontrola_pochodzenie_zrodel",
+        "kontrola_wiernosc_przywolan",
+        "kontrola_spojnosc_ustalen",
+        "lex_szukaj",
+        "lex_pakiet",
+        "lex_wiernosc_cytatu"
+      ],
+      "punkty_decyzyjne": "ustalenia zasilają zasób argumentów i rejestr szans procesowych; brak ustaleń nie wstrzymuje biegu, z zastrzeżeniem zasad Postępowania w Sprawie dla skutku niekorzystnego"
+    },
+    {
+      "postepowanie": "GŁÓWNE",
+      "identyfikator": "glowne/strategia-procesowa",
+      "czynnosc": "Strategia procesowa",
+      "wykonawca": "referent_sprawozdawca",
+      "odrebnie_powolany": false,
+      "material_wejsciowy": "ustalenia analizy akt: rozbiór stanowiska strony przeciwnej, zestawienie dowodów potwierdzających i przeciwnych, hipotezy niewiarygodności oraz mapa domniemań; ustalenia Analizy prawnej: podstawy prawne żądania i obrony ze wskazanymi numerami identyfikacyjnymi pozycji kolekcji źródeł prawa (DANACO LEX), pełne tezy orzecznicze i stanowiska doktryny do wglądu wraz z hierarchią ich siły, subsumpcja dla każdego żądania oraz wynik weryfikacji prawidłowości zastosowania przepisów przez stronę przeciwną albo organ; ustalenia Poszukiwania argumentu rozstrzygającego",
+      "kontrole": [
+        "kontrola_pochodzenie_zrodel",
+        "kontrola_wiernosc_przywolan",
+        "kontrola_spojnosc_ustalen",
+        "kontrola_kompletnosc_prekluzja",
+        "kontrola_ocena_zbiorcza"
+      ],
+      "kontrole_nierozpoznane": [],
+      "kontrole_uwaga": "",
+      "wymaga_lex": true,
+      "narzedzia": [
+        "kontrola_pochodzenie_zrodel",
+        "kontrola_wiernosc_przywolan",
+        "kontrola_spojnosc_ustalen",
+        "kontrola_kompletnosc_prekluzja",
+        "kontrola_ocena_zbiorcza",
+        "lex_szukaj",
+        "lex_pakiet",
+        "lex_wiernosc_cytatu"
+      ],
+      "punkty_decyzyjne": "po przyjęciu ustaleń bieg kieruje się do sądu próbnego i rozstrzygnięcia Starszego Referenta, na zasadach wspólnych"
+    }
+  ]
+}

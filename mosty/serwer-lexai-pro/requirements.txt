@@ -1,0 +1,12 @@
+# Danaco Core LexAI Pro — zależności serwera MCP (mirror pyproject.toml).
+mcp>=1.2.0,<2          # SDK MCP (FastMCP) — serwer narzędzi; górna granica chroni przed łamiącym major
+python-docx>=1.1.0,<2  # generacja DOCX (generatory dokumentów)
+numpy>=1.24,<3         # warstwa semantyczna kolekcji źródeł prawa (TF-IDF+SVD offline)
+pypdfium2>=4,<5        # rasteryzacja PDF→obraz dla OCR skanów — PDFium wkompilowany w wheel
+                     # (bez poppler; licencja Apache-2.0/BSD-3, bezpieczna we wdrożeniu)
+# Opcjonalne (degradacja łagodna, raportowane przez narzędzie `srodowisko`):
+#   pytesseract, Pillow   — OCR skanów (wymaga systemowego tesseract-ocr-pol)
+#   pdfplumber            — natywny PDF (tekst/tabele)
+#   pdf2image (+ poppler) — alternatywny backend rasteryzacji
+#   LibreOffice (soffice) — skład DOCX→PDF 1:1 (pakiet systemowy)
+#   docx2pdf (+ MS Word)  — fallback składu DOCX→PDF (Windows/macOS)
