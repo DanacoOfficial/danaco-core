@@ -1,0 +1,17 @@
+{"debug":"Initializing HTTP transport to http://127.0.0.1:8760/mcp","timestamp":"2026-07-22T16:44:49.553Z","sessionId":"51d97535-a20d-42ad-800d-58898c26fc85","cwd":"/opt/danaco/lex-asystent"}
+{"debug":"Node version: v26.3.0, Platform: linux","timestamp":"2026-07-22T16:44:49.554Z","sessionId":"51d97535-a20d-42ad-800d-58898c26fc85","cwd":"/opt/danaco/lex-asystent"}
+{"debug":"Environment: {\"NODE_OPTIONS\":\"not set\",\"UV_THREADPOOL_SIZE\":\"default\",\"HTTP_PROXY\":\"not set\",\"HTTPS_PROXY\":\"not set\",\"NO_PROXY\":\"not set\"}","timestamp":"2026-07-22T16:44:49.554Z","sessionId":"51d97535-a20d-42ad-800d-58898c26fc85","cwd":"/opt/danaco/lex-asystent"}
+{"debug":"HTTP transport options: {\"url\":\"http://127.0.0.1:8760/mcp\",\"headers\":{\"User-Agent\":\"claude-code/2.1.207 (sdk-cli)\",\"Accept-Encoding\":\"identity\",\"Authorization\":\"[REDACTED]\"},\"hasAuthProvider\":false,\"timeoutMs\":60000}","timestamp":"2026-07-22T16:44:49.554Z","sessionId":"51d97535-a20d-42ad-800d-58898c26fc85","cwd":"/opt/danaco/lex-asystent"}
+{"debug":"HTTP transport created successfully","timestamp":"2026-07-22T16:44:49.554Z","sessionId":"51d97535-a20d-42ad-800d-58898c26fc85","cwd":"/opt/danaco/lex-asystent"}
+{"debug":"Client created, setting up request handler","timestamp":"2026-07-22T16:44:49.558Z","sessionId":"51d97535-a20d-42ad-800d-58898c26fc85","cwd":"/opt/danaco/lex-asystent"}
+{"debug":"Starting connection with timeout of 30000ms","timestamp":"2026-07-22T16:44:49.558Z","sessionId":"51d97535-a20d-42ad-800d-58898c26fc85","cwd":"/opt/danaco/lex-asystent"}
+{"debug":"Testing basic HTTP connectivity to http://127.0.0.1:8760/mcp","timestamp":"2026-07-22T16:44:49.558Z","sessionId":"51d97535-a20d-42ad-800d-58898c26fc85","cwd":"/opt/danaco/lex-asystent"}
+{"debug":"Parsed URL: host=127.0.0.1, port=8760, protocol=http:","timestamp":"2026-07-22T16:44:49.558Z","sessionId":"51d97535-a20d-42ad-800d-58898c26fc85","cwd":"/opt/danaco/lex-asystent"}
+{"debug":"Using loopback address: 127.0.0.1","timestamp":"2026-07-22T16:44:49.558Z","sessionId":"51d97535-a20d-42ad-800d-58898c26fc85","cwd":"/opt/danaco/lex-asystent"}
+{"debug":"Successfully connected (transport: http) in 98ms","timestamp":"2026-07-22T16:44:49.651Z","sessionId":"51d97535-a20d-42ad-800d-58898c26fc85","cwd":"/opt/danaco/lex-asystent"}
+{"debug":"Connection established with capabilities: {\"hasTools\":true,\"hasPrompts\":true,\"hasResources\":true,\"hasResourceSubscribe\":false,\"serverVersion\":{\"name\":\"danaco-lexai-pro\",\"version\":\"1.28.1\"}}","timestamp":"2026-07-22T16:44:49.651Z","sessionId":"51d97535-a20d-42ad-800d-58898c26fc85","cwd":"/opt/danaco/lex-asystent"}
+{"debug":"HTTP connection closed after 14s (cleanly)","timestamp":"2026-07-22T16:45:04.319Z","sessionId":"51d97535-a20d-42ad-800d-58898c26fc85","cwd":"/opt/danaco/lex-asystent"}
+{"debug":"Cleared connection cache for reconnection","timestamp":"2026-07-22T16:45:04.319Z","sessionId":"51d97535-a20d-42ad-800d-58898c26fc85","cwd":"/opt/danaco/lex-asystent"}
+{"debug":"HTTP connection dropped after 14s uptime","timestamp":"2026-07-22T16:45:04.327Z","sessionId":"51d97535-a20d-42ad-800d-58898c26fc85","cwd":"/opt/danaco/lex-asystent"}
+{"debug":"Connection error: SSE stream disconnected: AbortError: The operation was aborted.","timestamp":"2026-07-22T16:45:04.327Z","sessionId":"51d97535-a20d-42ad-800d-58898c26fc85","cwd":"/opt/danaco/lex-asystent"}
+{"debug":"Terminal connection error 1/3","timestamp":"2026-07-22T16:45:04.327Z","sessionId":"51d97535-a20d-42ad-800d-58898c26fc85","cwd":"/opt/danaco/lex-asystent"}

@@ -1,0 +1,194 @@
+{
+  "nazwa": "W_SPRAWIE",
+  "liczba_czynnosci": 9,
+  "czynnosci": [
+    {
+      "postepowanie": "W_SPRAWIE",
+      "identyfikator": "w-sprawie/odczyt-akt-glownych",
+      "czynnosc": "Odczyt akt głównych",
+      "wykonawca": "referent_sprawozdawca",
+      "odrebnie_powolany": false,
+      "material_wejsciowy": "`karta-sprawy.md`, `mapa-sprawy.md`, `rejestr-sprawy.md`",
+      "kontrole": [],
+      "kontrole_nierozpoznane": [],
+      "kontrole_uwaga": "",
+      "wymaga_lex": false,
+      "narzedzia": [],
+      "punkty_decyzyjne": "przywrócenie kontekstu ewidencyjnego, ustaleń sprawy i przebiegu czynności w ramach jednej czynności jednego wykonawcy; badanie bezczynności — stwierdzona bezczynność organu stanowi przesłankę czynności na wypadek przewlekłości"
+    },
+    {
+      "postepowanie": "W_SPRAWIE",
+      "identyfikator": "w-sprawie/analiza-zdarzenia",
+      "czynnosc": "Analiza zdarzenia",
+      "wykonawca": "referent_sprawozdawca",
+      "odrebnie_powolany": false,
+      "material_wejsciowy": "zdarzenie; ustalenia Odczytu akt głównych",
+      "kontrole": [
+        "kontrola_terminy_koszty",
+        "kontrola_spojnosc_ustalen"
+      ],
+      "kontrole_nierozpoznane": [],
+      "kontrole_uwaga": "",
+      "wymaga_lex": false,
+      "narzedzia": [
+        "kontrola_terminy_koszty",
+        "kontrola_spojnosc_ustalen"
+      ],
+      "punkty_decyzyjne": "treść zdarzenia, jego skutki procesowe, wpływ na zasadniczą linię procesową oraz na terminy i koszty; monit terminowy na zasadach przedłożeń obligatoryjnych"
+    },
+    {
+      "postepowanie": "W_SPRAWIE",
+      "identyfikator": "w-sprawie/rozstrzygniecie-o-zakresie-dalszych-czynnosci",
+      "czynnosc": "Rozstrzygnięcie o zakresie dalszych czynności",
+      "wykonawca": "starszy_referent",
+      "odrebnie_powolany": false,
+      "material_wejsciowy": "Referat Analizy zdarzenia",
+      "kontrole": [],
+      "kontrole_nierozpoznane": [],
+      "kontrole_uwaga": "",
+      "wymaga_lex": false,
+      "narzedzia": [],
+      "punkty_decyzyjne": "zakres czynności podlegających ponowieniu; przy skutku korzystnym albo neutralnym — praca na aktach głównych i streszczeniach; przy skutku niekorzystnym (zakwalifikowanym w zarządzeniu albo ujawnionym w toku) — zarządzenie pełnej ponownej analizy, wykonywanej przed ujęciem zmian w aktach sprawy, wraz z obowiązkiem rezultatu"
+    },
+    {
+      "postepowanie": "W_SPRAWIE",
+      "identyfikator": "w-sprawie/analiza-akt-trzy-zakresy-pelna-ponowna-analiza",
+      "czynnosc": "Analiza akt — trzy zakresy (pełna ponowna analiza)",
+      "wykonawca": "trzej_referenci_sprawozdawcy",
+      "odrebnie_powolany": true,
+      "material_wejsciowy": "pełne akta źródłowe sprawy; zakresy i materiał według zasad Postępowania Głównego",
+      "kontrole": [],
+      "kontrole_nierozpoznane": [],
+      "kontrole_uwaga": "według zasad Postępowania Głównego",
+      "wymaga_lex": false,
+      "narzedzia": [],
+      "punkty_decyzyjne": "wykonuje się wyłącznie przy skutku niekorzystnym"
+    },
+    {
+      "postepowanie": "W_SPRAWIE",
+      "identyfikator": "w-sprawie/analiza-prawna-pelna-ponowna-analiza",
+      "czynnosc": "Analiza prawna (pełna ponowna analiza)",
+      "wykonawca": "referent_sprawozdawca",
+      "odrebnie_powolany": false,
+      "material_wejsciowy": "według zasad Postępowania Głównego",
+      "kontrole": [
+        "kontrola_pochodzenie_zrodel",
+        "kontrola_spojnosc_ustalen",
+        "kontrola_wiernosc_przywolan"
+      ],
+      "kontrole_nierozpoznane": [],
+      "kontrole_uwaga": "",
+      "wymaga_lex": true,
+      "narzedzia": [
+        "kontrola_pochodzenie_zrodel",
+        "kontrola_spojnosc_ustalen",
+        "kontrola_wiernosc_przywolan",
+        "lex_szukaj",
+        "lex_pakiet",
+        "lex_wiernosc_cytatu"
+      ],
+      "punkty_decyzyjne": "wykonuje się wyłącznie przy skutku niekorzystnym"
+    },
+    {
+      "postepowanie": "W_SPRAWIE",
+      "identyfikator": "w-sprawie/poszukiwanie-argumentu-rozstrzygajacego-pelna-ponowna-analiza",
+      "czynnosc": "Poszukiwanie argumentu rozstrzygającego (pełna ponowna analiza)",
+      "wykonawca": "referent_sprawozdawca",
+      "odrebnie_powolany": true,
+      "material_wejsciowy": "według zasad Postępowania Głównego, z rozszerzeniem o informacje i twierdzenia Prowadzącego sprawę",
+      "kontrole": [
+        "kontrola_pochodzenie_zrodel",
+        "kontrola_wiernosc_przywolan",
+        "kontrola_spojnosc_ustalen"
+      ],
+      "kontrole_nierozpoznane": [],
+      "kontrole_uwaga": "",
+      "wymaga_lex": true,
+      "narzedzia": [
+        "kontrola_pochodzenie_zrodel",
+        "kontrola_wiernosc_przywolan",
+        "kontrola_spojnosc_ustalen",
+        "lex_szukaj",
+        "lex_pakiet",
+        "lex_wiernosc_cytatu"
+      ],
+      "punkty_decyzyjne": "obligatoryjne przy skutku niekorzystnym; obowiązek rezultatu według zasad niniejszego postępowania"
+    },
+    {
+      "postepowanie": "W_SPRAWIE",
+      "identyfikator": "w-sprawie/strategia-procesowa-pelna-ponowna-analiza",
+      "czynnosc": "Strategia procesowa (pełna ponowna analiza)",
+      "wykonawca": "referent_sprawozdawca",
+      "odrebnie_powolany": false,
+      "material_wejsciowy": "według zasad Postępowania Głównego",
+      "kontrole": [
+        "kontrola_pochodzenie_zrodel",
+        "kontrola_wiernosc_przywolan",
+        "kontrola_spojnosc_ustalen",
+        "kontrola_kompletnosc_prekluzja",
+        "kontrola_ocena_zbiorcza"
+      ],
+      "kontrole_nierozpoznane": [],
+      "kontrole_uwaga": "",
+      "wymaga_lex": true,
+      "narzedzia": [
+        "kontrola_pochodzenie_zrodel",
+        "kontrola_wiernosc_przywolan",
+        "kontrola_spojnosc_ustalen",
+        "kontrola_kompletnosc_prekluzja",
+        "kontrola_ocena_zbiorcza",
+        "lex_szukaj",
+        "lex_pakiet",
+        "lex_wiernosc_cytatu"
+      ],
+      "punkty_decyzyjne": "wykonuje się wyłącznie przy skutku niekorzystnym; aktualizuje zasadniczą linię procesową"
+    },
+    {
+      "postepowanie": "W_SPRAWIE",
+      "identyfikator": "w-sprawie/ujecie-zmian-w-aktach-sprawy",
+      "czynnosc": "Ujęcie zmian w aktach sprawy",
+      "wykonawca": "referent_sprawozdawca",
+      "odrebnie_powolany": false,
+      "material_wejsciowy": "zakres ustalony w rozstrzygnięciu o zakresie dalszych czynności; przy pełnej ponownej analizie — jej wyniki",
+      "kontrole": [
+        "kontrola_pokrycie_dowodowe",
+        "kontrola_pochodzenie_zrodel",
+        "kontrola_spojnosc_ustalen",
+        "kontrola_wiernosc_przywolan"
+      ],
+      "kontrole_nierozpoznane": [],
+      "kontrole_uwaga": "",
+      "wymaga_lex": true,
+      "narzedzia": [
+        "kontrola_pokrycie_dowodowe",
+        "kontrola_pochodzenie_zrodel",
+        "kontrola_spojnosc_ustalen",
+        "kontrola_wiernosc_przywolan",
+        "lex_szukaj",
+        "lex_pakiet",
+        "lex_wiernosc_cytatu"
+      ],
+      "punkty_decyzyjne": "ujęcie zmian jednym z czterech sposobów albo cofnięciem czynności, zgodnie z zasadami prowadzenia akt; cofnięcie czynności — obligatoryjne przedłożenie; gdy zmiany obejmują zasadniczą linię procesową, bieg kieruje się do sądu próbnego i rozstrzygnięcia Starszego Referenta, na zasadach wspólnych"
+    },
+    {
+      "postepowanie": "W_SPRAWIE",
+      "identyfikator": "w-sprawie/przygotowanie-posiedzenia",
+      "czynnosc": "Przygotowanie posiedzenia",
+      "wykonawca": "referent_sprawozdawca",
+      "odrebnie_powolany": false,
+      "material_wejsciowy": "wpisy Mapy Sprawy; zasadnicza linia procesowa; powiązanie twierdzeń z dowodami; hipotezy niewiarygodności; zasób argumentów",
+      "kontrole": [
+        "kontrola_pokrycie_dowodowe",
+        "kontrola_spojnosc_ustalen"
+      ],
+      "kontrole_nierozpoznane": [],
+      "kontrole_uwaga": "",
+      "wymaga_lex": false,
+      "narzedzia": [
+        "kontrola_pokrycie_dowodowe",
+        "kontrola_spojnosc_ustalen"
+      ],
+      "punkty_decyzyjne": "wykonuje się, gdy zdarzeniem jest wyznaczenie posiedzenia albo rozprawy bądź gdy zarządzi tak Starszy Referent"
+    }
+  ]
+}
