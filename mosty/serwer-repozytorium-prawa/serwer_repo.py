@@ -97,6 +97,28 @@ def z_bufora(klucz: str, ttl_s: int, licz, znak=None):
     return wynik
 
 
+def znak_czola(c) -> str:
+    """Znak wodny tabeli pochodnej `przepis_orzeczen_czolo` — czas przeliczenia.
+
+    ZMIANA 08.09.2026 (W-52): wykaz orzeczeń do jednostki siedział w buforze
+    24 h z samym wygasaniem czasowym. Bieg podnoszenia zapowiedzi zdejmuje
+    pseudo-tezy z przerabianych orzeczeń (`lex_dedup.teza_po_wymianie`), więc
+    czoło listy starzeje się w środku doby; po przeliczeniu tabeli usługa i tak
+    oddawała wpis sprzed przeliczenia. Pomiar 08.09.2026: tabela przeliczona
+    o 20:24:26 miała dla art. 286 Kodeksu karnego zero pozycji bez tezy, a karta
+    z bufora dalej pokazywała jedną — bramka `test_w35_czolo_listy_orzeczen_ma_tezy`
+    czerwieniła się mimo poprawnych danych.
+
+    Odczyt jednego wiersza ze stanu tabeli pochodnej; brak tabeli oddaje pusty
+    znak, czyli zachowanie sprzed zmiany."""
+    try:
+        w = c.execute("SELECT wartosc FROM aut.przepis_orzeczen_stan "
+                      "WHERE klucz='policzono'").fetchone()
+        return w[0] if w else ""
+    except sqlite3.Error:
+        return ""
+
+
 def znak_orzeczen(c) -> int:
     """Znak wodny tabeli orzeczeń — największy identyfikator.
 
@@ -337,7 +359,8 @@ def op_jednostka(c, skrot, numer):
                 "lista_zrodlo": zrodlo_listy,
                 "lista": [z_danaco_sygnatura(dict(o)) for o in lista]}
     # Zlaczenie 13 tys. powiazan dla art. 118 KC trwa 3,5 s; wynik zmienia sie raz na dobe.
-    orzeczenia = z_bufora(f"orz_jedn:{skrot}:{numer}", 24 * 3600, orzeczenia_do_jednostki)
+    orzeczenia = z_bufora(f"orz_jedn:{skrot}:{numer}", 24 * 3600,
+                          orzeczenia_do_jednostki, znak_czola(c))
     kom = c.execute("SELECT id, autor, publikacja, rok_wydania, wydawnictwo, stan_prawny, tytul_artykulu, liczba_znakow FROM komentarze WHERE kodeks=? AND numer_artykulu=? ORDER BY rok_wydania DESC", (skrot, numer)).fetchall()
     return {"akt": {"skrot": a["skrot"], "nazwa": a["nazwa"], "status": a["status"], "status_grupa": grupa_statusu(a["status"]),
                     "wersja_od": a["wersja_od"], "wersja_do": a["wersja_do"], "publikator": a["publikator"]},
