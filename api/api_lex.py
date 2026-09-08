@@ -57,6 +57,14 @@ przy orzeczeniach i przepisach; GET /openapi (także /openapi.json,
 `brzmienie_na_dzien` (lex_wersje). Wszystko DOPISANE — bez pól filtrów
 odpowiedzi mają kształt sprzed zmiany.
 
+Kontrakt 1.8 (07.09.2026, W-25 i W-21): `jednostka` w każdym zapisie
+(„art. 415", „Art. 415", „52 § 1 pkt 1") z polami jednostka_zapytana /
+jednostka_numer / czlony / fragment; /aktualnosc przed najstarszą znaną
+wersją oddaje najstarsze brzmienie z zastrzezeniem zamiast „nie znaleziono";
+`liczba_wszystkich` liczone w SQL z filtrami w zapytaniu; bufor wyników
+w procesie (z_bufora, bufor_wiek_s, liczniki w /zdrowie); puste zapytanie
+i zapytanie z samych wyrazów pospolitych odrzucane na wejściu (400).
+
 Uruchomienie produkcyjne: usługa systemd danaco-lex-api.service.
 """
 from __future__ import annotations
@@ -71,7 +79,8 @@ import sqlite3
 import sys
 import threading
 import time
-from datetime import datetime
+from collections import OrderedDict
+from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -88,7 +97,8 @@ import lex_nazwy  # noqa: E402  (pełne nazwy aktów — krok 2, 05.09.2026)
 import lex_aktualnosc  # noqa: E402
 import lex_prog_trafnosci  # noqa: E402  (próg listy — zzzqqqxxx, 05.09.2026)
 from lex_wspolne import (TYPY_PAKIETU, TYPY_SZUKAJ, NAZWY_ZAKRESOW,  # noqa: E402
-                         typ_zakresu, bez_diakrytykow)
+                         typ_zakresu, bez_diakrytykow,
+                         parsuj_odwolanie_kanon)
 
 SCIEZKA_BAZY = os.environ.get("DANACO_LEX_DB",
                               str(Path(KATALOG_SILNIKA) / "lex.db"))
@@ -247,6 +257,10 @@ def zdrowie() -> dict:
         "bramka_rownolegle": _ROWNOLEGLE,
         "bramka_wolne": wolne,
         "stan_bufor_wiek_s": (round(time.time() - b[0]) if b else None),
+        # ZMIANA 07.09.2026 (W-25): bufor wyników wyszukiwania — bez licznika
+        # nie da się dowieść, że działa (audyt żąda pomiaru, nie deklaracji).
+        "bufor_wynikow": {"pozycji": len(_bufor_wynikow),
+                          "ttl_s": BUFOR_TTL_S, **_bufor_liczniki},
         "liczniki": liczniki,
         "czas": datetime.now(STREFA_PL).isoformat(timespec="seconds"),
     }
@@ -281,6 +295,38 @@ def _tekst(dane: dict, pole: str, wymagane: bool = True,
     if len(wartosc) > maks:
         raise BladWejscia(f"pole '{pole}' jest za długie (najwyżej {maks} znaków)")
     return wartosc
+
+
+# ZMIANA 07.09.2026 (W-21): pomiar 20:22 — puste zapytanie dawało 200 i listę
+# przypadkowych trafień (0,35 s), same spacje 0,05 s, same wyrazy pospolite
+# 2,24 s. Odrzucamy wejście z powodem, zanim pójdzie do silnika. Budowa
+# zapytania z frazy przyjętej należy do lex_query.py — kopii tamtego tu nie ma.
+_RE_TOKEN_FRAZY = re.compile(r"[0-9a-ząćęłńóśźż]+", re.IGNORECASE)
+_SLOWA_POSPOLITE = frozenset("""
+a albo ale ani az aż bo by byc być co czy dla do gdy gdyz gdyż i ich ile im
+iz iż ja jak jako je jego jej jest jeszcze juz już kto ktora która ktore które
+ktory który lub ma na nad nie niz niż o od oraz po pod ponad przed przez przy
+raz sie się tak te tego tej ten to tu tylko tym w we z za ze ze ze zeby żeby
+zas zaś ktorych których jednak lecz""".split())
+
+
+def _fraza(dane: dict, pole: str = "zapytanie") -> str:
+    """Fraza wyszukiwania z bramką wejścia: puste pole, same spacje i sama
+    interpunkcja albo wyłącznie wyrazy pospolite → 400 z powodem."""
+    surowa = _tekst(dane, pole)
+    if not str(surowa).strip():
+        raise BladWejscia(
+            f"pole '{pole}' jest puste — podaj frazę do wyszukania "
+            "(zagadnienie, nazwę instytucji prawnej, sygnaturę albo przepis)")
+    tokeny = _RE_TOKEN_FRAZY.findall(surowa.lower())
+    tresciwe = [t for t in tokeny
+                if len(t) > 1 and bez_diakrytykow(t) not in _SLOWA_POSPOLITE]
+    if not tresciwe:
+        raise BladWejscia(
+            f"pole '{pole}' nie niesie słowa wyszukiwania — same wyrazy "
+            "pospolite albo znaki interpunkcyjne; podaj zagadnienie, nazwę "
+            "instytucji prawnej, sygnaturę albo przepis")
+    return surowa
 
 
 def _typy(dane: dict) -> tuple[str, ...] | None:
@@ -352,8 +398,12 @@ def _liczba(dane: dict, pole: str, domyslna: int | None,
 # Koszt jest PŁASKI (dominuje rozgrzanie ścieżki, nie liczba zwróconych
 # rekordów), więc szersze okno kupujemy za darmo. Sufit chroni pamięć rekordów
 # i rozmiar zapytania uzupełniającego (IN (...) po kluczu głównym).
-_NADMIAR = int(os.environ.get("DANACO_LEX_NADMIAR", "8"))
-_MAKS_KANDYDATOW = int(os.environ.get("DANACO_LEX_MAKS_KANDYDATOW", "300"))
+
+# ZMIANA 07.09.2026 (W-25): okno 80 odsiewało za wcześnie. Pomiar 20:26
+# („zasiedzenie służebności przesyłu", TK): 80 → 5 dopasowań, 296 → 7;
+# SN 20 → 39. Koszt okna w silniku: 80 → 0,11 s, 300 → 0,18 s, 600 → 0,22 s.
+_NADMIAR = int(os.environ.get("DANACO_LEX_NADMIAR", "30"))
+_MAKS_KANDYDATOW = int(os.environ.get("DANACO_LEX_MAKS_KANDYDATOW", "600"))
 
 # Dziedziny prawa przyjmowane w polu `dziedzina` (kolumna orzeczenia.dziedzina
 # i akty.dziedzina). Wartości w bazie stoją bez ogonków i z myślnikiem
@@ -539,6 +589,127 @@ class Filtry:
                 "rodzaj": list(self.rodzaj) if self.rodzaj else None,
                 "dziedzina": list(self.dziedzina) if self.dziedzina else None,
                 "rok_od": self.rok_od, "rok_do": self.rok_do}
+
+    def sql_warunki(self, alias: str = "o") -> tuple[list[str], list]:
+        """Te same filtry jako warunki SQL — do policzenia trafień W BAZIE,
+        a nie w oknie. Kolumna `rodzaj` niesie warianty ('uchwala', 'wyrok sn'),
+        więc porównanie idzie po pierwszym członie i po postaci bez ogonków."""
+        warunki: list[str] = []
+        param: list = []
+        if self.sad_typ:
+            warunki.append(f"LOWER({alias}.sad_typ) IN "
+                           f"({','.join('?' * len(self.sad_typ))})")
+            param.extend(self.sad_typ)
+        if self.rodzaj:
+            czlony = []
+            for r in self.rodzaj:
+                for wariant in dict.fromkeys((r, bez_diakrytykow(r))):
+                    czlony.append(f"LOWER({alias}.rodzaj)=? OR "
+                                  f"LOWER({alias}.rodzaj) LIKE ?")
+                    param.extend((wariant, wariant + " %"))
+            warunki.append("(" + " OR ".join(czlony) + ")")
+        if self.dziedzina:
+            warunki.append(f"LOWER({alias}.dziedzina) IN "
+                           f"({','.join('?' * len(self.dziedzina))})")
+            param.extend(self.dziedzina)
+        if self.rok_od is not None:
+            warunki.append(f"substr({alias}.data_wyroku,1,4) >= ?")
+            param.append(str(self.rok_od))
+        if self.rok_do is not None:
+            warunki.append(f"substr({alias}.data_wyroku,1,4) <= ?")
+            param.append(str(self.rok_do))
+        return warunki, param
+
+
+# ZMIANA 07.09.2026 (W-25): odpowiedzi nie niosły `liczba_wszystkich` — klient
+# widział 5 orzeczeń TK i `wiecej: false`, choć frazę „zasiedzenie służebności
+# przesyłu" trafiają 42 orzeczenia TK (pomiar 20:32). Liczbę daje osobne
+# zapytanie z filtrem WSTAWIONYM DO SQL, nie odsiew okna.
+_RE_TOKEN_LICZENIA = re.compile(r"[0-9a-ząćęłńóśźż]+", re.IGNORECASE)
+
+
+def _fraza_pelnotekstowa(fraza: str) -> str | None:
+    """Fraza jako bezpieczne zapytanie FTS5 do POLICZENIA trafień: tokeny od
+    3 znaków, cytowane, złączone AND. To zapytanie liczące — o kształcie
+    zapytania wyszukującego rozstrzyga silnik (lex_query.py)."""
+    tokeny = [t for t in _RE_TOKEN_LICZENIA.findall((fraza or "").lower())
+              if len(t) >= 3]
+    if not tokeny:
+        return None
+    return " AND ".join(f'"{t}"' for t in dict.fromkeys(tokeny))
+
+
+# ZMIANA 07.09.2026 (W-25): pomiar 20:57 („wypowiedzenie umowy o pracę") —
+# licznik samej frazy 0,04 s przy 19 101 trafieniach, ten sam ze złączeniem
+# `orzeczenia` 2,23 s (wiersz na trafienie) podnosił /szukaj_pakiet z 0,47 s
+# do 2,91 s. Stąd sufit („co najmniej N") i próg złączenia: 2 000 = 0,39 s.
+_LICZNIK_SUFIT = int(os.environ.get("DANACO_LEX_LICZNIK_SUFIT", "20000"))
+_LICZNIK_ZLACZEN = int(os.environ.get("DANACO_LEX_LICZNIK_ZLACZEN", "4000"))
+
+
+def _policz(con, sql: str, param: tuple, budzet_s: float):
+    """COUNT pod zegarem. (liczba, None) albo (None, powód)."""
+    try:
+        with _budzet_czasu(con, budzet_s):
+            return int(con.execute(sql, param).fetchone()[0]), None
+    except sqlite3.OperationalError as blad:
+        if "interrupted" in str(blad).lower():
+            return None, f"licznik przerwany po {budzet_s} s"
+        return None, "fraza nie jest przyjmowana przez indeks pełnotekstowy"
+
+
+def liczba_trafien(con, fraza: str, filtry: "Filtry | None",
+                   budzet_s: float = 1.0) -> dict:
+    """Ile orzeczeń w bazie trafia frazę — z filtrem WSTAWIONYM DO ZAPYTANIA,
+    nie odsiewem okna. Zwraca pola odpowiedzi: liczba_wszystkich,
+    liczba_wszystkich_dokladna, liczba_wszystkich_podstawa i (gdy filtr jest,
+    a policzyć go za drogo) liczba_wszystkich_bez_filtrow. Nigdy liczby
+    zmyślonej: czego nie policzono, to jest null z powodem."""
+    zapytanie = _fraza_pelnotekstowa(fraza)
+    if zapytanie is None:
+        return {"liczba_wszystkich": None, "liczba_wszystkich_dokladna": False,
+                "liczba_wszystkich_podstawa": "fraza bez tokenu od 3 znaków — "
+                                              "nie ma czego policzyć"}
+    ogolem, powod = _policz(
+        con, "SELECT COUNT(*) FROM (SELECT 1 FROM fts_orzeczenia "
+             "WHERE fts_orzeczenia MATCH ? LIMIT ?)",
+        (zapytanie, _LICZNIK_SUFIT), budzet_s)
+    if ogolem is None:
+        return {"liczba_wszystkich": None, "liczba_wszystkich_dokladna": False,
+                "liczba_wszystkich_podstawa": powod}
+    sufit = ogolem >= _LICZNIK_SUFIT
+    ogon = ("; warstwa znaczeniowa nie ma przeliczalnej liczby wszystkich")
+    warunki, param = filtry.sql_warunki("o") if filtry is not None else ([], [])
+    if not warunki:
+        podstawa = "warstwa pełnotekstowa (fts_orzeczenia)"
+        if sufit:
+            podstawa += (f"; licznik zatrzymany na sufitze {_LICZNIK_SUFIT} — "
+                         "trafień jest co najmniej tyle")
+        return {"liczba_wszystkich": ogolem,
+                "liczba_wszystkich_dokladna": not sufit,
+                "liczba_wszystkich_podstawa": podstawa + ogon}
+    if ogolem >= _LICZNIK_ZLACZEN:
+        return {"liczba_wszystkich": None,
+                "liczba_wszystkich_dokladna": False,
+                "liczba_wszystkich_bez_filtrow": ogolem,
+                "liczba_wszystkich_podstawa":
+                    f"fraza ma {ogolem}{'+' if sufit else ''} trafień — licznik "
+                    f"z filtrem (próg {_LICZNIK_ZLACZEN}) kosztowałby sekundy, "
+                    "więc go nie liczono; podano liczbę trafień samej frazy" + ogon}
+    ile, powod = _policz(
+        con, "SELECT COUNT(*) FROM (SELECT 1 FROM fts_orzeczenia f "
+             "JOIN orzeczenia o ON o.id=f.rowid WHERE fts_orzeczenia MATCH ? "
+             "AND " + " AND ".join(warunki) + " LIMIT ?)",
+        (zapytanie, *param, _LICZNIK_SUFIT), budzet_s)
+    if ile is None:
+        return {"liczba_wszystkich": None, "liczba_wszystkich_dokladna": False,
+                "liczba_wszystkich_bez_filtrow": ogolem,
+                "liczba_wszystkich_podstawa": powod + ogon}
+    return {"liczba_wszystkich": ile, "liczba_wszystkich_dokladna": True,
+            "liczba_wszystkich_podstawa":
+                "warstwa pełnotekstowa (fts_orzeczenia) z filtrami w zapytaniu "
+                f"SQL; sama fraza trafia {ogolem}{'+' if sufit else ''} orzeczeń"
+                + ogon}
 
 
 _POLA_UZUPELNIENIA = ("sygnatura", "sad", "sad_typ", "rodzaj", "data_wyroku",
@@ -1056,22 +1227,150 @@ def znormalizuj_akt(akt: str) -> str:
     return akt.replace(".", "").replace(" ", "").upper() if "." in akt else akt
 
 
+# ZMIANA 07.09.2026 (W-25): pomiar 20:15 — /artykul z `jednostka` „art. 415",
+# „Art. 415" (KC) i „52 § 1 pkt 1" (KP) wracał `znaleziono: false`; działał
+# sam numer „415". Numer wyjmuje `lex_wspolne.parsuj_odwolanie_kanon` (ta sama
+# funkcja co w silniku), człony niższe — osobny wzorzec.
+_RE_CZLONY_JEDNOSTKI = re.compile(
+    r"§\s*(?P<paragraf>\d+[a-z]?)"
+    r"|\bust\.?\s*(?P<ustep>\d+[a-z]?)"
+    r"|\bpkt\.?\s*(?P<punkt>\d+[a-z]?)"
+    r"|\blit\.?\s*(?P<litera>[a-z])\)?"
+    r"|\bzd\.?\s*(?P<zdanie>\d+)", re.IGNORECASE)
+_RE_ARTYKUL_SLOWNIE = re.compile(r"^artyku[łl]\.?\s*", re.IGNORECASE)
+
+
+def czlony_jednostki(surowa: str | None) -> dict:
+    """Człony niższe niż artykuł: „52 § 1 pkt 1" → {'paragraf': '1',
+    'punkt': '1'}. Pusty słownik, gdy podano sam artykuł."""
+    wynik: dict[str, str] = {}
+    for m in _RE_CZLONY_JEDNOSTKI.finditer(surowa or ""):
+        for nazwa, wartosc in m.groupdict().items():
+            if wartosc:
+                wynik.setdefault(nazwa, wartosc.strip().lower())
+    return wynik
+
+
+def numer_jednostki(surowa: str | None) -> str | None:
+    """Numer artykułu w kanonie bazy z dowolnej postaci zapisu: „art. 415",
+    „Art. 415", „artykuł 415", „52 § 1 pkt 1", „385¹" → „415", „52", „385^1".
+    None, gdy w tekście nie widać numeru."""
+    tekst = (surowa or "").strip()
+    if not tekst:
+        return None
+    tekst = _RE_ARTYKUL_SLOWNIE.sub("art. ", tekst)
+    if not tekst.lower().startswith("art"):
+        tekst = "art. " + tekst
+    return parsuj_odwolanie_kanon(tekst)[1]
+
+
 def artykul_z_normalizacja(akt: str, jednostka: str):
     """Jedna droga „akt użytkownika → przepis" dla /artykul, /aktualnosc,
     /eksport: najpierw postać kanoniczna, przy chybieniu — oznaczenie podane
-    przez klienta (gdy różne)."""
+    przez klienta (gdy różne), na końcu sam numer wyjęty z zapisu jednostki."""
     nawig = nawigator()
     kanon = znormalizuj_akt(akt)
     wynik = nawig.pokaz_artykul(kanon, jednostka)
     if wynik is None and kanon != akt:
         wynik = nawig.pokaz_artykul(akt, jednostka)
+    # ZMIANA 07.09.2026 (W-25): trzecie podejście DOPISANE za dotychczasowymi —
+    # tor trafiający dotąd (goły numer) idzie tą samą drogą co przed zmianą.
+    if wynik is None:
+        numer = numer_jednostki(jednostka)
+        if numer and numer != str(jednostka or "").strip():
+            wynik = nawig.pokaz_artykul(kanon, numer)
+            if wynik is None and kanon != akt:
+                wynik = nawig.pokaz_artykul(akt, numer)
     return wynik
+
+
+_RE_PARAGRAF_LINIA = re.compile(r"^\s*§\s*(\d+[a-z]?)\s*\.", re.M)
+_RE_USTEP_LINIA = re.compile(r"^\s*(\d+[a-z]?)\s*\.\s", re.M)
+_RE_PUNKT_LINIA = re.compile(r"^\s*(\d+[a-z]?)\s*\)", re.M)
+_RE_LITERA_LINIA = re.compile(r"^\s*([a-z])\s*\)", re.M)
+
+
+def _wytnij_czlon(tekst: str, wzorzec: "re.Pattern", szukany: str) -> str | None:
+    """Wycinek od członu `szukany` do następnego członu tego samego rzędu.
+    None, gdy członu nie ma — nigdy „mniej więcej ten"."""
+    trafienia = list(wzorzec.finditer(tekst))
+    for i, m in enumerate(trafienia):
+        if m.group(1).lower() == szukany:
+            koniec = trafienia[i + 1].start() if i + 1 < len(trafienia) else len(tekst)
+            return tekst[m.start():koniec].strip()
+    return None
+
+
+def fragment_jednostki(tekst: str | None, czlony: dict) -> str | None:
+    """Tekst członu wskazanego w zapytaniu („52 § 1 pkt 1" → punkt 1 z § 1).
+    None, gdy któregokolwiek członu nie ma w treści artykułu."""
+    if not tekst or not czlony:
+        return None
+    biezacy = tekst
+    for nazwa, wzorzec in (("paragraf", _RE_PARAGRAF_LINIA),
+                           ("ustep", _RE_USTEP_LINIA),
+                           ("punkt", _RE_PUNKT_LINIA),
+                           ("litera", _RE_LITERA_LINIA)):
+        szukany = czlony.get(nazwa)
+        if not szukany:
+            continue
+        biezacy = _wytnij_czlon(biezacy, wzorzec, szukany)
+        if biezacy is None:
+            return None
+    return biezacy if biezacy != tekst else None
+
+
+def opis_jednostki(surowa: str | None, rekord: dict) -> dict:
+    """Pola DOPISYWANE, gdy jednostkę podano inaczej niż samym numerem
+    artykułu. Przy gołym numerze zwraca pusty słownik — odpowiedź zostaje
+    dokładnie taka jak przed zmianą (kontrakt e-kancelarii)."""
+    if not surowa or not isinstance(rekord, dict):
+        return {}
+    czlony = czlony_jednostki(surowa)
+    if not czlony and str(surowa).strip() == str(rekord.get("numer") or ""):
+        return {}
+    opis = {"jednostka_zapytana": surowa,
+            "jednostka_numer": rekord.get("numer")}
+    if czlony:
+        opis["czlony"] = czlony
+        opis["fragment"] = fragment_jednostki(rekord.get("tekst"), czlony)
+        opis["zastrzezenie_jednostki"] = (
+            "baza przechowuje jednostki w rozdzielczości artykułu; `tekst` to "
+            "cały artykuł, `fragment` to wskazany człon wycięty z jego treści "
+            "(null, gdy członu nie ma w tekście)")
+    return opis
+
+
+def brzmienie_najstarsze(con, skrot: str, jednostka: str, dzien: str,
+                         brzmienie: dict) -> dict:
+    """ZMIANA 07.09.2026 (W-25): pytanie o dzień sprzed najstarszej znanej
+    wersji dostawało `znaleziono: false` (pomiar: PrGeol/2010-01-01,
+    USport/2005-01-01) — czyli „brak" tam, gdzie brak jest w bazie, a nie
+    w prawie. Zamiast tego najstarsze znane brzmienie z jawnym zastrzeżeniem."""
+    import lex_wersje                                   # noqa: PLC0415
+    wersje = lex_wersje.wersje_aktu(con, skrot)
+    if not wersje:
+        return brzmienie
+    najstarsza = min((w["wersja_od"] or "0000-00-00") for w in wersje)
+    if not dzien or str(dzien)[:10] >= najstarsza:
+        return brzmienie                                # data w zasięgu historii
+    stare = lex_wersje.brzmienie_na_dzien(con, skrot, jednostka, najstarsza)
+    if not stare.get("znaleziono"):
+        return brzmienie
+    stare["z_najstarszej_wersji"] = True
+    stare["najstarsza_znana_wersja"] = najstarsza
+    stare["data_zapytania"] = str(dzien)[:10]
+    stare["zastrzezenie"] = (
+        f"baza nie zna brzmienia aktu {skrot} na dzień {str(dzien)[:10]}; "
+        f"podano najstarszą znaną wersję, obowiązującą od {najstarsza} — "
+        "to nie jest potwierdzenie, że przepis brzmiał tak w dacie zapytania")
+    return stare
 
 
 # ── opis OpenAPI 3 (etap 5 audytu bazy, poz. 20) ───────────────────────────
 # Specyfikacja jest budowana w kodzie, żeby nie rozjechała się z trasami:
 # lista ścieżek pochodzi z tego samego pliku, w którym stoi ich obsługa.
-WERSJA_KONTRAKTU = "1.7"
+WERSJA_KONTRAKTU = "1.8"
 
 _FILTRY_OPENAPI = {
     "sad_typ": {"description": "typ sądu — tekst albo lista (np. \"SN\" lub "
@@ -1102,6 +1401,15 @@ _FILTRY_OPENAPI = {
 }
 
 
+_JEDNOSTKA_OPENAPI = {
+    "type": "string",
+    "description": "jednostka redakcyjna w dowolnym zapisie: \"415\", "
+                   "\"art. 415\", \"Art. 415\", \"artykuł 415\", \"385¹\" "
+                   "(także 385^1, 385(1), 385[1]) oraz zapis z członem "
+                   "niższym: \"52 § 1 pkt 1\", \"12 ust. 2 lit. a\"",
+}
+
+
 def _cialo(wlasciwosci: dict, wymagane: list[str]) -> dict:
     return {"required": True, "content": {"application/json": {"schema": {
         "type": "object", "required": wymagane, "properties": wlasciwosci}}}}
@@ -1125,7 +1433,32 @@ def opis_openapi() -> dict:
                 "(sad_typ, rodzaj, dziedzina, rok_od/rok_do) i stronicowanie (od) w "
                 "/szukaj, /orzecznictwo i /szukaj_pakiet; pole `przypis` "
                 "(gotowa postać do cytowania) przy orzeczeniach i przepisach; "
-                "blok `brzmienie_na_dzien` w /aktualnosc przy podanej dacie.",
+                "blok `brzmienie_na_dzien` w /aktualnosc przy podanej dacie.\n\n"
+                "Rozszerzenia 1.8 (07.09.2026, W-25 i W-21):\n"
+                "• pole `jednostka` przyjmuje każdą postać zapisu — „415”, "
+                "„art. 415”, „Art. 415”, „artykuł 415”, „385¹” oraz zapis "
+                "z członem niższym („52 § 1 pkt 1”); przy postaci innej niż "
+                "goły numer odpowiedź niesie `jednostka_zapytana`, "
+                "`jednostka_numer`, `czlony` i `fragment` (człon wycięty "
+                "z treści artykułu; null, gdy członu w niej nie ma);\n"
+                "• `/aktualnosc` przy dacie sprzed najstarszej znanej wersji "
+                "aktu podaje NAJSTARSZE ZNANE brzmienie z polami "
+                "`z_najstarszej_wersji`, `najstarsza_znana_wersja` "
+                "i `zastrzezenie` zamiast `znaleziono: false`;\n"
+                "• odpowiedzi wyszukiwania niosą `liczba_wszystkich` "
+                "(w /szukaj_pakiet: `liczba_wszystkich_orzecznictwo`) — "
+                "dokładną liczbę orzeczeń trafiających frazę w warstwie "
+                "pełnotekstowej, z filtrami wstawionymi do zapytania SQL — "
+                "oraz `liczba_wszystkich_dokladna` i "
+                "`liczba_wszystkich_podstawa` mówiące, co policzono (przy "
+                "frazie pospolitej licznik zatrzymuje się na sufitze i podaje "
+                "„co najmniej”, a przy przekroczeniu budżetu — null);\n"
+                "• bufor wyników w procesie: powtórzone zapytanie wraca "
+                "z polami `z_bufora` i `bufor_wiek_s`, unieważniany zmianą "
+                "bazy i TTL (liczniki w /zdrowie);\n"
+                "• puste zapytanie, same spacje i sama interpunkcja albo "
+                "wyłącznie wyrazy pospolite → 400 z powodem (dawniej 200 "
+                "i lista przypadkowych trafień).",
         },
         "servers": [{"url": "http://10.66.0.2:8761",
                      "description": "danaco-data, łącze prywatne WireGuard"}],
@@ -1189,8 +1522,11 @@ def opis_openapi() -> dict:
                     **z_filtrami}, ["zapytanie"]),
                 "responses": {"200": {"description":
                     "przepis, orzecznictwo, komentarze, linie, znaleziono, "
-                    "fraza, trasa; przy podanych filtrach dochodzą `filtry` "
-                    "i `stronicowanie`"}}}},
+                    "fraza, trasa, liczba_wszystkich_orzecznictwo, "
+                    "liczba_wszystkich_podstawa; przy podanych filtrach "
+                    "dochodzą `filtry` i `stronicowanie`"},
+                              "400": {"description": "zapytanie bez słowa "
+                                      "wyszukiwania"}}}},
             "/szukaj": {"post": {
                 "summary": "Lista jednego zakresu (albo pakiet dla „wszystko”)",
                 "requestBody": _cialo({
@@ -1200,26 +1536,38 @@ def opis_openapi() -> dict:
                                               "orzeczenia | komentarze | linie"},
                     "liczba": {"type": "integer"},
                     **z_filtrami}, ["zapytanie"]),
-                "responses": {"200": {"description": "tekstowo, pojeciowo"},
-                              "400": {"description": "nieznany zakres"}}}},
+                "responses": {"200": {"description":
+                    "tekstowo, pojeciowo, liczba_wszystkich, "
+                    "liczba_wszystkich_dokladna, liczba_wszystkich_podstawa; "
+                    "przy powtórzeniu z bufora "
+                    "z_bufora i bufor_wiek_s"},
+                              "400": {"description": "nieznany zakres albo "
+                                      "zapytanie bez słowa wyszukiwania"}}}},
             "/orzecznictwo": {"post": {
                 "summary": "Wyszukiwanie w orzecznictwie",
                 "requestBody": _cialo({"zapytanie": {"type": "string"},
                                        "liczba": {"type": "integer"},
                                        **z_filtrami}, ["zapytanie"]),
-                "responses": {"200": {"description": "tekstowo, pojeciowo"}}}},
+                "responses": {"200": {"description":
+                    "tekstowo, pojeciowo, liczba_wszystkich, "
+                    "liczba_wszystkich_dokladna, liczba_wszystkich_podstawa"},
+                              "400": {"description": "zapytanie bez słowa "
+                                      "wyszukiwania"}}}},
             "/artykul": {"post": {
                 "summary": "Jednostka redakcyjna aktu po kluczu",
                 "requestBody": _cialo({"akt": {"type": "string"},
-                                       "jednostka": {"type": "string"}},
+                                       "jednostka": _JEDNOSTKA_OPENAPI},
                                       ["akt"]),
-                "responses": {"200": {"description": "znaleziono, treść"}}}},
+                "responses": {"200": {"description":
+                    "znaleziono, treść; przy zapisie innym niż goły numer — "
+                    "jednostka_zapytana, jednostka_numer, czlony, fragment, "
+                    "zastrzezenie_jednostki"}}}},
             "/aktualnosc": {"post": {
                 "summary": "Metryka aktu; przy podanej dacie — brzmienie "
                            "jednostki na ten dzień",
                 "requestBody": _cialo({
                     "akt": {"type": "string"},
-                    "jednostka": {"type": "string"},
+                    "jednostka": _JEDNOSTKA_OPENAPI,
                     "data": {"type": "string", "format": "date",
                              "description": "RRRR-MM-DD; z jednostką włącza "
                                             "blok `brzmienie_na_dzien` "
@@ -1229,7 +1577,10 @@ def opis_openapi() -> dict:
                     ["akt"]),
                 "responses": {"200": {"description":
                     "znaleziono, artykul, metryka_aktu, data_zapytania, "
-                    "zastrzezenie; opcjonalnie brzmienie_na_dzien"}}}},
+                    "zastrzezenie; opcjonalnie brzmienie_na_dzien — a przy "
+                    "dacie sprzed najstarszej znanej wersji aktu także "
+                    "z_najstarszej_wersji, najstarsza_znana_wersja "
+                    "i zastrzezenie w tym bloku"}}}},
             "/orzeczenie": {"post": {
                 "summary": "Orzeczenie po sygnaturze albo id, ze stronicowaniem "
                            "tekstu",
@@ -1380,10 +1731,24 @@ i sygnatury.</p>
 
 
 def _szukaj_po_filtrach(nawig, odp: dict, filtry: "Filtry",
-                        limit: int) -> dict:
+                        limit: int, fraza: str | None = None) -> dict:
     """Odsiew i strona dla odpowiedzi /szukaj i /orzecznictwo (listy
-    `tekstowo` i `pojeciowo`). Bez aktywnych filtrów — bez zmian."""
-    if not filtry.aktywne or not isinstance(odp, dict):
+    `tekstowo` i `pojeciowo`). Bez aktywnych filtrów zostaje sam licznik
+    `liczba_wszystkich` (W-25) — kolejność i treść pozycji bez zmian."""
+    if not isinstance(odp, dict):
+        return odp
+    if fraza:
+        odp.update(liczba_trafien(nawig.con, fraza, filtry))
+    if not filtry.aktywne:
+        # ZMIANA 07.09.2026 (W-36): bez filtrów lista wracała w całości, jaką
+        # oddał silnik — dla `art. 415 kc` 50 orzeczeń przy `liczba: 10`, bo
+        # trasa klucza w silniku nie stosuje limitu. Pole `liczba` jest umową
+        # z klientem, więc API przycina listę niezależnie od tego, ile pozycji
+        # policzył silnik. Nadmiar zostaje policzony w `liczba_wszystkich`.
+        for klucz in ("tekstowo", "pojeciowo"):
+            rekordy = odp.get(klucz)
+            if isinstance(rekordy, list) and len(rekordy) > limit:
+                odp[klucz] = rekordy[:limit]
         return odp
     stronicowanie = {}
     for klucz in ("tekstowo", "pojeciowo"):
@@ -1398,11 +1763,16 @@ def _szukaj_po_filtrach(nawig, odp: dict, filtry: "Filtry",
 
 
 def _pakiet_po_filtrach(nawig, odp: dict, filtry: "Filtry",
-                        limit: int) -> dict:
+                        limit: int, fraza: str | None = None) -> dict:
     """Odsiew i strona dla sekcji `orzecznictwo` pakietu. Pozostałe sekcje
     (przepis, komentarze, linie) nietknięte — filtry dotyczą orzecznictwa."""
     if not isinstance(odp, dict):
         return odp
+    if fraza:
+        licznik = liczba_trafien(nawig.con, fraza, filtry)
+        licznik["liczba_wszystkich_orzecznictwo"] = licznik.pop(
+            "liczba_wszystkich")            # w pakiecie licznik dotyczy sekcji
+        odp.update(licznik)
     if filtry.aktywne:
         rekordy = odp.get("orzecznictwo")
         if isinstance(rekordy, list):
@@ -1410,22 +1780,125 @@ def _pakiet_po_filtrach(nawig, odp: dict, filtry: "Filtry",
             odp["orzecznictwo"], opis = filtry.zastosuj(rekordy, limit)
             odp["filtry"] = filtry.opis()
             odp["stronicowanie"] = {"orzecznictwo": opis}
+    else:
+        # ZMIANA 07.09.2026 (W-36): patrz `_szukaj_po_filtrach` — limit sekcji
+        # obowiązuje także wtedy, gdy nie podano żadnego filtru.
+        rekordy = odp.get("orzecznictwo")
+        if isinstance(rekordy, list) and len(rekordy) > limit:
+            odp["orzecznictwo"] = rekordy[:limit]
     return _dopisz_przypisy(nawig.con, odp)
+
+
+# ZMIANA 07.09.2026 (W-25): te same zapytania liczyły się od zera — pomiar
+# 20:26 („zasiedzenie służebności przesyłu"): 0,60 s i 0,61 s pod rząd. Bufor
+# w procesie: klucz trasa+ciało, unieważnia go znak wodny bazy (MAX(id), 0,00 s)
+# i TTL. Trafienie omija bramkę i silnik.
+BUFOR_TTL_S = float(os.environ.get("DANACO_LEX_BUFOR_TTL_S", "300"))
+BUFOR_POZYCJI = int(os.environ.get("DANACO_LEX_BUFOR_POZYCJI", "128"))
+BUFOR_MAKS_ZNAKOW = int(os.environ.get("DANACO_LEX_BUFOR_MAKS_ZNAKOW", "200000"))
+TRASY_BUFOROWANE = frozenset({"/szukaj", "/szukaj_pakiet", "/orzecznictwo",
+                              "/pakiet"})
+_ZNAK_BAZY_TTL_S = 5.0
+_bufor_rygiel = threading.Lock()
+_bufor_wynikow: "OrderedDict[str, tuple]" = OrderedDict()
+_bufor_liczniki = {"trafienia": 0, "chybienia": 0, "zapisy": 0,
+                   "pominiete_rozmiarem": 0}
+_znak_bazy_stan: tuple[float, str] | None = None
+
+
+def _znak_bazy() -> str:
+    """Znak wodny bazy — po jego zmianie bufor wyników jest nieważny.
+    Odświeżany najwyżej co _ZNAK_BAZY_TTL_S, żeby nie pytać bazy co żądanie."""
+    global _znak_bazy_stan
+    b = _znak_bazy_stan
+    if b is not None and time.time() - b[0] < _ZNAK_BAZY_TTL_S:
+        return b[1]
+    try:
+        w = nawigator().con.execute(
+            "SELECT (SELECT MAX(id) FROM orzeczenia), "
+            "(SELECT MAX(id) FROM artykuly)").fetchone()
+        znak = f"{w[0]}/{w[1]}"
+    except sqlite3.Error:
+        znak = ""
+    _znak_bazy_stan = (time.time(), znak)
+    return znak
+
+
+def _klucz_bufora(sciezka: str, dane: dict) -> str | None:
+    try:
+        return sciezka + "|" + json.dumps(dane, sort_keys=True,
+                                          ensure_ascii=False)
+    except (TypeError, ValueError):
+        return None
+
+
+def _wynik_z_bufora(sciezka: str, dane: dict):
+    if sciezka not in TRASY_BUFOROWANE or BUFOR_TTL_S <= 0:
+        return None
+    klucz = _klucz_bufora(sciezka, dane)
+    if klucz is None:
+        return None
+    with _bufor_rygiel:
+        wpis = _bufor_wynikow.get(klucz)
+        if wpis is None:
+            _bufor_liczniki["chybienia"] += 1
+            return None
+        policzono, znak, odp = wpis
+        wiek = time.time() - policzono
+        if wiek > BUFOR_TTL_S or znak != _znak_bazy():
+            _bufor_wynikow.pop(klucz, None)
+            _bufor_liczniki["chybienia"] += 1
+            return None
+        _bufor_wynikow.move_to_end(klucz)
+        _bufor_liczniki["trafienia"] += 1
+    kopia = dict(odp)
+    kopia["z_bufora"] = True
+    kopia["bufor_wiek_s"] = round(wiek, 1)
+    return kopia
+
+
+def _wynik_do_bufora(sciezka: str, dane: dict, odp) -> None:
+    if (sciezka not in TRASY_BUFOROWANE or BUFOR_TTL_S <= 0
+            or not isinstance(odp, dict)):
+        return
+    klucz = _klucz_bufora(sciezka, dane)
+    if klucz is None:
+        return
+    try:
+        if len(json.dumps(odp, ensure_ascii=False)) > BUFOR_MAKS_ZNAKOW:
+            with _bufor_rygiel:
+                _bufor_liczniki["pominiete_rozmiarem"] += 1
+            return
+    except (TypeError, ValueError):
+        return
+    with _bufor_rygiel:
+        _bufor_wynikow[klucz] = (time.time(), _znak_bazy(), odp)
+        _bufor_wynikow.move_to_end(klucz)
+        _bufor_liczniki["zapisy"] += 1
+        while len(_bufor_wynikow) > BUFOR_POZYCJI:
+            _bufor_wynikow.popitem(last=False)
 
 
 def obsluz(sciezka: str, dane: dict) -> dict:
     """Rozdział żądań na czynności silnika. Zwraca treść odpowiedzi.
-    Trasy ciężkie przechodzą przez bramkę współbieżności."""
+    Trasy ciężkie przechodzą przez bramkę współbieżności; odpowiedź z bufora
+    omija i bramkę, i silnik."""
+    z_bufora = _wynik_z_bufora(sciezka, dane)
+    if z_bufora is not None:
+        return z_bufora
     if sciezka in TRASY_CIEZKIE:
         if not _rozgrzany:
             raise Rozgrzewka()
         if not _BRAMKA.acquire(timeout=BRAMKA_CZEKAJ_S):
             raise Przeciazenie()
         try:
-            return _obsluz(sciezka, dane)
+            odp = _obsluz(sciezka, dane)
         finally:
             _BRAMKA.release()
-    return _obsluz(sciezka, dane)
+    else:
+        odp = _obsluz(sciezka, dane)
+    _wynik_do_bufora(sciezka, dane, odp)
+    return odp
 
 
 class _CzasMinal(Exception):
@@ -1480,6 +1953,193 @@ def _odsiej_pakiet(fraza, pakiet):
         pakiet["powod_pustki"] = ("zadne trafienie nie przeszlo progu trafnosci "
                                   "— fraza nie ma pokrycia w bazie")
     return pakiet
+
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# LINIA ORZECZNICZA — jeden skan frazy zamiast sześciu (P-8, 07.09.2026, W-26)
+#
+# Stan zastany: trasa `/linia_orzecznicza` wykonywała SZEŚĆ niezależnych skanów
+# `fts_orzeczenia MATCH` na tę samą frazę — jeden na filary (LIMIT 400), jeden
+# na skalę (LIMIT 5000) i po jednym na każdy z czterech filarów. Pomiar 07.09:
+# „wypowiedzenie umowy o pracę" 28,15 s (limit 25 s, wynik ucięty),
+# „odsetki za opóźnienie w transakcjach handlowych" 20,68 s. Strona `/szukaj`
+# witryny czeka na tę trasę, więc jej koszt widział użytkownik: 19 s.
+#
+# Pomiar przyczyny (07.09, baza w spoczynku): pojedynczy skan tej samej frazy
+# kosztuje 4,35 s przy zimnym buforze stron i 0,39 s przy ciepłym; liczba trafień
+# to 19 101, nie setki tysięcy. Wąskim gardłem jest WEJŚCIE-WYJŚCIE indeksu, nie
+# ocena bm25 — więc sześć skanów to sześciokrotnie zapłacony ten sam koszt.
+#
+# Rozwiązanie: JEDEN skan frazy (pula kandydatów), z którego biorą się i skala,
+# i filary, i dopasowanie powołań; liczba powołań filaru z gotowej tabeli
+# pochodnej `aut.orzeczenia_autorytet` zamiast `COUNT(*)` po `orzeczenie_cytuje`.
+# Do tego bufor wyniku w osobnym pliku (`lex_linie_bufor.db`), unieważniany
+# znakiem wodnym grafu powołań — powtórzenie frazy kosztuje milisekundy.
+#
+# Granica, którą trzeba nazwać wprost: procent dopasowania liczy się w PULI
+# `LINIA_PULA` najlepiej dopasowanych orzeczeń. Powołanie spoza puli dostaje
+# `dopasowanie_procent: null` i pole `poza_pula: true` — nie udajemy pomiaru,
+# którego nie zrobiliśmy.
+LINIA_PULA = int(os.environ.get("DANACO_LEX_LINIA_PULA", "20000"))
+LINIA_BUFOR_PLIK = os.environ.get(
+    "DANACO_LEX_LINIA_BUFOR", "/srv/danaco/baza-lex/dane/lex_linie_bufor.db")
+LINIA_BUFOR_TTL_S = int(os.environ.get("DANACO_LEX_LINIA_BUFOR_TTL", "604800"))
+_LINIA_BUFOR_LOCK = threading.Lock()
+_LINIA_BUFOR_CON = None
+
+
+def _linia_bufor_con():
+    """Połączenie do bufora linii. Osobny plik, bo API otwiera lex.db i plik
+    autorytetu tylko do odczytu, a bufor jest jedyną rzeczą, którą API zapisuje.
+    Poza `lex.db`, więc nie dotyka rygla zapisu i nie konkuruje z zasilaniem."""
+    global _LINIA_BUFOR_CON
+    if _LINIA_BUFOR_CON is not None:
+        return _LINIA_BUFOR_CON
+    try:
+        con = sqlite3.connect(LINIA_BUFOR_PLIK, check_same_thread=False, timeout=5)
+        con.execute("PRAGMA journal_mode=WAL")
+        con.execute("PRAGMA busy_timeout=3000")
+        con.execute("CREATE TABLE IF NOT EXISTS linia_bufor("
+                    "klucz TEXT PRIMARY KEY, wynik TEXT NOT NULL, "
+                    "policzono TEXT NOT NULL, znak_grafu TEXT)")
+        _LINIA_BUFOR_CON = con
+    except sqlite3.Error:
+        _LINIA_BUFOR_CON = None
+    return _LINIA_BUFOR_CON
+
+
+def _znak_grafu(con) -> str:
+    """Znak wodny grafu powołań — po jego zmianie bufor linii jest nieważny."""
+    try:
+        w = con.execute("SELECT wartosc FROM lex_konfig "
+                        "WHERE klucz='graf_powolan.max_id'").fetchone()
+        return str(w[0]) if w else ""
+    except sqlite3.Error:
+        return ""
+
+
+def _linia_z_bufora(klucz: str, znak: str):
+    con = _linia_bufor_con()
+    if con is None:
+        return None
+    try:
+        with _LINIA_BUFOR_LOCK:
+            w = con.execute("SELECT wynik, policzono, znak_grafu FROM linia_bufor "
+                            "WHERE klucz=?", (klucz,)).fetchone()
+        if not w or (w[2] or "") != znak:
+            return None
+        wiek = time.time() - datetime.fromisoformat(w[1]).timestamp()
+        if wiek > LINIA_BUFOR_TTL_S:
+            return None
+        odp = json.loads(w[0])
+        odp["z_bufora"] = True
+        return odp
+    except (sqlite3.Error, ValueError, TypeError):
+        return None
+
+
+def _linia_do_bufora(klucz: str, znak: str, odp: dict) -> None:
+    con = _linia_bufor_con()
+    if con is None or not odp.get("znaleziono") or odp.get("przerwano_czas"):
+        return
+    try:
+        with _LINIA_BUFOR_LOCK:
+            con.execute(
+                "INSERT INTO linia_bufor(klucz,wynik,policzono,znak_grafu) "
+                "VALUES(?,?,?,?) ON CONFLICT(klucz) DO UPDATE SET "
+                "wynik=excluded.wynik, policzono=excluded.policzono, "
+                "znak_grafu=excluded.znak_grafu",
+                (klucz, json.dumps(odp, ensure_ascii=False),
+                 datetime.now(timezone.utc).isoformat(), znak))
+            con.commit()
+    except (sqlite3.Error, TypeError):
+        pass
+
+
+def _skan_frazy(con, zapytanie, bm25, pula=None):
+    """JEDEN skan FTS dla frazy. Zwraca listę (rowid, waga) malejąco po wadze —
+    pulę kandydatów, z której korzystają wszystkie części liczenia linii."""
+    pula = LINIA_PULA if pula is None else pula
+    return con.execute(
+        f"SELECT f.rowid, -{bm25} AS w FROM fts_orzeczenia f "
+        f"WHERE fts_orzeczenia MATCH ? ORDER BY w DESC LIMIT ?",
+        (zapytanie, pula)).fetchall()
+
+
+def _powolania_filarow(con, ident):
+    """Liczba powołań dla kandydatów — z gotowej tabeli pochodnej, gdy jest.
+    `aut.orzeczenia_autorytet` ma 534 221 wierszy z policzonymi powołaniami;
+    `COUNT(*)` po `orzeczenie_cytuje` (6,4 mln krawędzi) liczyłby to od nowa."""
+    if not ident:
+        return {}
+    znaki = ",".join("?" * len(ident))
+    try:
+        return dict(con.execute(
+            f"SELECT id, powolan FROM aut.orzeczenia_autorytet "
+            f"WHERE id IN ({znaki})", ident).fetchall())
+    except sqlite3.Error:
+        return dict(con.execute(
+            f"SELECT cel_id, COUNT(*) FROM orzeczenie_cytuje "
+            f"WHERE cel_id IN ({znaki}) GROUP BY cel_id", ident).fetchall())
+
+
+def _filary_z_puli(con, pula_wierszy, ile=6, kandydatow=400):
+    """FILARY linii z gotowej puli skanu — bez powtórnego skanu FTS.
+    Reguła oceny bez zmian: dopasowanie do frazy × log10(1 + powołania),
+    z progiem trzech powołań (bez powołań nie ma linii, jest pojedynczy wyrok)."""
+    import math as _m
+    if not pula_wierszy:
+        return []
+    czolo = pula_wierszy[:kandydatow]
+    ident = [r[0] for r in czolo]
+    dopas = {r[0]: float(r[1]) for r in czolo}
+    powolania = _powolania_filarow(con, ident)
+    najlepsze = max(dopas.values()) if dopas else 0.0
+    ocenione = []
+    for i in ident:
+        ile_pow = int(powolania.get(i, 0) or 0)
+        if ile_pow < 3:
+            continue
+        waga = (dopas[i] / najlepsze) if najlepsze else 0.0
+        ocenione.append((waga * _m.log10(1 + ile_pow), i, ile_pow))
+    ocenione.sort(reverse=True)
+    wynik = []
+    for _punkty, i, ile_pow in ocenione[:ile]:
+        o = con.execute(
+            "SELECT sygnatura, COALESCE(sad_norm, sad), sad_typ, rodzaj, "
+            "data_wyroku, teza FROM orzeczenia WHERE id=?", (i,)).fetchone()
+        if not o:
+            continue
+        wynik.append({"id": i, "sygnatura": o[0], "sad": o[1], "sad_typ": o[2],
+                      "rodzaj": o[3], "data_wyroku": o[4], "teza": o[5],
+                      "powolan": ile_pow})
+    return wynik
+
+
+def _powolania_z_puli(con, cel_id, mapa_wag, limit):
+    """Powołania filaru uszeregowane dopasowaniem do frazy — bez skanu FTS.
+    Zbiór cytujących bierzemy z indeksu `idx_oc_cel`, a wagę z puli skanu.
+    Cytujące spoza puli idą na koniec z wagą `None` i znacznikiem `poza_pula`."""
+    cytujace = [r[0] for r in con.execute(
+        "SELECT DISTINCT zrodlo_id FROM orzeczenie_cytuje WHERE cel_id=?",
+        (cel_id,)).fetchall()]
+    if not cytujace:
+        return []
+    w_puli = [(mapa_wag[i], i) for i in cytujace if i in mapa_wag]
+    w_puli.sort(reverse=True)
+    wybrane = [(i, w) for w, i in w_puli[:limit]]
+    if len(wybrane) < limit:
+        brak = [i for i in cytujace if i not in mapa_wag][:limit - len(wybrane)]
+        wybrane += [(i, None) for i in brak]
+    if not wybrane:
+        return []
+    znaki = ",".join("?" * len(wybrane))
+    idy = [i for i, _ in wybrane]
+    dane = {r[0]: r for r in con.execute(
+        f"SELECT id, sygnatura, COALESCE(sad_norm, sad), sad_typ, rodzaj, "
+        f"data_wyroku FROM orzeczenia WHERE id IN ({znaki})", idy).fetchall()}
+    return [tuple(dane[i]) + (w,) for i, w in wybrane if i in dane]
 
 
 def _filary_linii(con, zapytanie, bm25, ile=6, kandydatow=400):
@@ -1654,15 +2314,15 @@ def _obsluz(sciezka: str, dane: dict) -> dict:
         return odp
 
     if sciezka == "/szukaj":
-        zapytanie = _tekst(dane, "zapytanie")
+        zapytanie = _fraza(dane)              # W-21: bramka wejścia
         zakres = _tekst(dane, "zakres", wymagane=False, domyslne="wszystko",
                         dozwol_none=True)
-        liczba = _liczba(dane, "liczba", 10)
+        liczba = _liczba(dane, "liczba", 10, 1, 50)
         filtry = Filtry(dane)                  # etap 5: filtry + stronicowanie
         if zakres is None or zakres.strip().lower() in ("wszystko", ""):
             odp = nawig.szukaj_pakiet(
                 zapytanie, limit_orzeczenia=filtry.okno(liczba))
-            return _pakiet_po_filtrach(nawig, odp, filtry, liczba)
+            return _pakiet_po_filtrach(nawig, odp, filtry, liczba, zapytanie)
         typ = typ_zakresu(zakres)
         if typ is None:                        # dawniej 200 z `_blad: nieznany typ`
             raise BladWejscia(f"nieznany zakres {zakres.strip()!r}; dozwolone: "
@@ -1680,7 +2340,7 @@ def _obsluz(sciezka: str, dane: dict) -> dict:
             raise BladWejscia(f"zakres {zakres.strip()!r} nie ma listy w /szukaj — "
                               "użyj /szukaj_pakiet z polem typy: [\"linie\"]")
         if typ == "orzeczenie":
-            odp = _szukaj_po_filtrach(nawig, odp, filtry, liczba)
+            odp = _szukaj_po_filtrach(nawig, odp, filtry, liczba, zapytanie)
         return _dopisz_przypisy(nawig.con, odp)
 
     if sciezka == "/artykul":
@@ -1688,8 +2348,9 @@ def _obsluz(sciezka: str, dane: dict) -> dict:
         jednostka = _tekst(dane, "jednostka", dozwol_none=True)
         wynik = artykul_z_normalizacja(akt, jednostka)
         if wynik is None:
-            return {"znaleziono": False, "akt": akt, "jednostka": jednostka}
-        return {"znaleziono": True, **wynik}
+            return {"znaleziono": False, "akt": akt, "jednostka": jednostka,
+                    "powod": "nie odnaleziono jednostki w tym akcie"}
+        return {"znaleziono": True, **wynik, **opis_jednostki(jednostka, wynik)}
 
     if sciezka == "/komentarz":
         return {"komentarze": nawig.pokaz_komentarz(
@@ -1697,12 +2358,14 @@ def _obsluz(sciezka: str, dane: dict) -> dict:
             _tekst(dane, "jednostka", dozwol_none=True))}
 
     if sciezka == "/orzecznictwo":
-        liczba = _liczba(dane, "liczba", 10)
+        liczba = _liczba(dane, "liczba", 10, 1, 50)
         filtry = Filtry(dane)                  # etap 5: filtry + stronicowanie
-        odp = nawig.szukaj(_tekst(dane, "zapytanie"), typ="orzeczenie",
+        zapytanie = _fraza(dane)              # W-21: bramka wejścia
+        odp = nawig.szukaj(zapytanie, typ="orzeczenie",
                            limit=filtry.okno(liczba))
         return _dopisz_przypisy(nawig.con,
-                                _szukaj_po_filtrach(nawig, odp, filtry, liczba))
+                                _szukaj_po_filtrach(nawig, odp, filtry, liczba,
+                                                    zapytanie))
 
     if sciezka == "/aktualnosc":
         akt = _tekst(dane, "akt")
@@ -1734,6 +2397,9 @@ def _obsluz(sciezka: str, dane: dict) -> dict:
                 import lex_wersje                      # noqa: PLC0415
                 brzmienie = lex_wersje.brzmienie_na_dzien(
                     nawig.con, akt_kanoniczny, jednostka, dzien)
+                if not brzmienie["znaleziono"]:
+                    brzmienie = brzmienie_najstarsze(
+                        nawig.con, akt_kanoniczny, jednostka, dzien, brzmienie)
                 odpowiedz["brzmienie_na_dzien"] = {
                     "znaleziono": brzmienie["znaleziono"],
                     "tekst": brzmienie["tekst"],
@@ -1745,6 +2411,12 @@ def _obsluz(sciezka: str, dane: dict) -> dict:
                     "zrodlo": brzmienie["zrodlo_eli"],
                     "uwaga": brzmienie["uwaga"],
                 }
+                # ZMIANA 07.09.2026 (W-25): pola najstarszej znanej wersji
+                # dopisywane tylko wtedy, gdy sięgnięto po nią zamiast „brak".
+                for pole in ("z_najstarszej_wersji", "najstarsza_znana_wersja",
+                             "zastrzezenie"):
+                    if pole in brzmienie:
+                        odpowiedz["brzmienie_na_dzien"][pole] = brzmienie[pole]
             except Exception as e:                     # noqa: BLE001
                 odpowiedz["brzmienie_na_dzien"] = None
                 odpowiedz["uwaga_wersjonowania"] = (
@@ -1754,7 +2426,7 @@ def _obsluz(sciezka: str, dane: dict) -> dict:
     if sciezka == "/szukaj_pakiet":
         # Pełny pakiet z kompletem limitów — dla cienkich klientów (lex-web,
         # mosty MCP) zastępujących własny nawigator (konsolidacja 05.09.2026).
-        zapytanie = _tekst(dane, "zapytanie")
+        zapytanie = _fraza(dane)              # W-21: bramka wejścia
         limity = {}
         for pole in ("limit_przepisy", "limit_orzeczenia",
                      "limit_komentarze", "limit_linie"):
@@ -1769,7 +2441,7 @@ def _obsluz(sciezka: str, dane: dict) -> dict:
         if filtry.aktywne:
             limity["limit_orzeczenia"] = filtry.okno(limit_orz)
         odp = nawig.szukaj_pakiet(zapytanie, **limity)
-        return _pakiet_po_filtrach(nawig, odp, filtry, limit_orz)
+        return _pakiet_po_filtrach(nawig, odp, filtry, limit_orz, zapytanie)
 
     if sciezka == "/orzeczenie":
         # Orzeczenie po sygnaturze albo id, ze stronicowaniem tekstu.
@@ -1853,10 +2525,16 @@ def _obsluz(sciezka: str, dane: dict) -> dict:
         # dopasowaniem do frazy) wraz z zakresem lat. NAZWANIE stanowiska
         # dominujacego i odmiennego oraz wskazanie rozbieznosci nalezy do MODELU —
         # baza podaje liczby i tresci, nie orzeka o poglądach.
-        zapytanie = _tekst(dane, "zapytanie")
+        zapytanie = _fraza(dane)              # W-21: bramka wejścia
         filarow = _liczba(dane, "filary", 4, lo=1, hi=10)
         na_filar = _liczba(dane, "na_filar", 5, lo=1, hi=20)
         con = nawig.con
+        # Bufor wyniku (P-8): ta sama fraza pytana drugi raz nie płaci za skan.
+        _klucz_linii = f"{zapytanie.strip().lower()}|{filarow}|{na_filar}"
+        _znak = _znak_grafu(con)
+        _z_bufora = _linia_z_bufora(_klucz_linii, _znak)
+        if _z_bufora is not None:
+            return _z_bufora
         # Zegar na calosc liczenia: fraza pospolita ("wypowiedzenie umowy o
         # pracę") kazala bm25 ocenic setki tysiecy orzeczen i trasa nie konczyla
         # sie w 120 s. Po limicie oddajemy material zebrany do tej pory.
@@ -1864,39 +2542,55 @@ def _obsluz(sciezka: str, dane: dict) -> dict:
         koniec = time.monotonic() + limit_s
         przerwano = False
         filary = []
+        pula = []
+        # JEDEN skan frazy zamiast sześciu (P-8): pula kandydatów służy naraz
+        # skali, filarom i dopasowaniu powołań.
+        blad_skladni = None
         try:
             with _budzet_czasu(con, limit_s):
-                filary = _filary_linii(
-                    con, zapytanie, nawig._bm25_orz, ile=filarow)
-        except sqlite3.OperationalError:
-            przerwano = True
+                pula = _skan_frazy(con, zapytanie, nawig._bm25_orz)
+                filary = _filary_z_puli(con, pula, ile=filarow)
+        except sqlite3.OperationalError as e:
+            # Rozróżnienie wprowadzone w P-8: do 07.09 każdy OperationalError
+            # trafiał do worka „przerwano czas", więc fraza z kropką („art. 415
+            # kc"), którą FTS5 odrzuca składniowo, wracała jako „fraza zbyt
+            # pospolita". Użytkownik dostawał nieprawdziwy powód.
+            if "interrupted" in str(e).lower():
+                przerwano = True
+            else:
+                blad_skladni = str(e)
         if not filary:
+            if blad_skladni:
+                powod = ("zapytanie nie jest fraza wyszukiwania pelnotekstowego "
+                         "(znaki interpunkcyjne rozdzielaja wyrazenie) — linia "
+                         "liczy sie dla zagadnienia opisanego slowami, nie dla "
+                         "oznaczenia jednostki redakcyjnej")
+            elif przerwano:
+                powod = (f"fraza jest zbyt pospolita, zeby policzyc linie "
+                         f"w {limit_s} s — zawez zapytanie")
+            else:
+                powod = ("brak orzeczen, ktore trafiaja we fraze i sa "
+                         "powolywane przez inne — to za malo na linie")
             return {"znaleziono": False, "zapytanie": zapytanie,
-                    "przerwano_czas": przerwano,
-                    "powod": (f"fraza jest zbyt pospolita, zeby policzyc linie "
-                              f"w {limit_s} s — zawez zapytanie"
-                              if przerwano else
-                              "brak orzeczen, ktore trafiaja we fraze i sa "
-                              "powolywane przez inne — to za malo na linie")}
-        gora = dol = None
-        try:
-            with _budzet_czasu(con, max(1.0, koniec - time.monotonic())):
-                gora, dol = _skala_frazy(con, zapytanie, nawig._bm25_orz)
-        except sqlite3.OperationalError:
-            przerwano = True
+                    "przerwano_czas": przerwano, "powod": powod}
+        # Skala frazy z tej samej puli: górą jest najlepsze dopasowanie w bazie,
+        # dołem najsłabsze w puli. Do 07.09 liczył ją osobny skan z LIMIT 5000.
+        gora = float(pula[0][1]) if pula else None
+        dol = float(pula[-1][1]) if pula else None
+        mapa_wag = {r[0]: float(r[1]) for r in pula}
         nurty = []
         for f in filary:
             w = []
             try:
                 with _budzet_czasu(con, max(1.0, koniec - time.monotonic())):
-                    w = _dopasowanie_powolan(
-                        con, f["id"], zapytanie, na_filar, nawig._bm25_orz)
+                    w = _powolania_z_puli(con, f["id"], mapa_wag, na_filar)
             except sqlite3.OperationalError:
                 przerwano = True
             czlonkowie = [{
                 "id": r[0], "sygnatura": r[1], "sad": r[2], "sad_typ": r[3],
                 "rodzaj": r[4], "data_wyroku": r[5],
                 "dopasowanie_procent": _procent_w_skali(r[6], gora, dol),
+                "poza_pula": r[6] is None,
             } for r in w]
             lata = sorted(x["data_wyroku"][:4] for x in czlonkowie
                           if x["data_wyroku"])
@@ -1907,14 +2601,18 @@ def _obsluz(sciezka: str, dane: dict) -> dict:
                 "okres": ({"od": lata[0], "do": lata[-1]} if lata else None),
                 "czlonkowie": czlonkowie,
             })
-        return {"znaleziono": True, "zapytanie": zapytanie,
-                "przerwano_czas": przerwano,
-                "limit_s": limit_s,
-                "skala_frazy": ({"gora": round(gora, 3), "dol": round(dol, 3)}
-                                if gora is not None else None),
-                "nurtow": len(nurty), "nurty": nurty,
-                "uwaga": "material do linii; stanowisko dominujace, odmienne "
-                         "i rozbieznosc nazywa model"}
+        _odp_linii = {"znaleziono": True, "zapytanie": zapytanie,
+                      "przerwano_czas": przerwano,
+                      "limit_s": limit_s,
+                      "pula_kandydatow": len(pula),
+                      "skala_frazy": ({"gora": round(gora, 3), "dol": round(dol, 3)}
+                                      if gora is not None else None),
+                      "nurtow": len(nurty), "nurty": nurty,
+                      "z_bufora": False,
+                      "uwaga": "material do linii; stanowisko dominujace, odmienne "
+                               "i rozbieznosc nazywa model"}
+        _linia_do_bufora(_klucz_linii, _znak, _odp_linii)
+        return _odp_linii
 
     if sciezka == "/prowenancja":
         sygnatura = _tekst(dane, "sygnatura")
@@ -1931,7 +2629,7 @@ def _obsluz(sciezka: str, dane: dict) -> dict:
                                      _tekst(dane, "sygnatura"))
 
     if sciezka == "/pakiet":
-        zagadnienie = _tekst(dane, "zagadnienie")
+        zagadnienie = _fraza(dane, "zagadnienie")   # W-21: bramka wejścia
         # Zagadnienie w postaci "akt art. numer" → pakiet przepisu;
         # w pozostałych wypadkach — pakiet wyszukiwania.
         czlony = zagadnienie.split()
@@ -1971,7 +2669,7 @@ def _obsluz(sciezka: str, dane: dict) -> dict:
 
 
 class Obsluga(BaseHTTPRequestHandler):
-    server_version = "DanacoLexAPI/1.7"
+    server_version = "DanacoLexAPI/1.8"
     # limit czasu gniazda (odczyt nagłówków/ciała, zapis odpowiedzi) — klient
     # trzymający połączenie bez nagłówków nie zajmuje wątku bez końca (4.2);
     # nie ogranicza czasu samej obsługi (bramka + wyszukiwanie)

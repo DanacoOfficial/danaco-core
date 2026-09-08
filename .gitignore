@@ -49,3 +49,9 @@ konfiguracja.env.*
 
 # bufory czasu wykonania witryny (odtwarzalne)
 web/bufor/
+
+# --- Plan B krok B-5 (08.09.2026) -------------------------------------------
+# `api/bufor-stanu.json` to pamięć podręczna statystyk bazy przepisywana przez
+# proces API przy każdym przeliczeniu. Śledzona dawała fałszywy wpis w stanie
+# repozytorium po każdym biegu. Odtwarza się sama z bazy.
+api/bufor-stanu.json
