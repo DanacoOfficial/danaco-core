@@ -231,6 +231,18 @@ def _liczba_fd() -> int | None:
         return None
 
 
+def _stan_ekspansji() -> dict | None:
+    """Obraz mostu ekspansji zapytań dla /zdrowie (wada W-45, naprawa
+    08.09.2026). Bez tego licznika nie da się z zewnątrz odróżnić „ekspansja
+    działa" od „bezpiecznik ją wyciszył i nikt tego nie widzi". Nie dotyka
+    robotników i nie rzuca: przy wyłączonej ekspansji oddaje None."""
+    try:
+        import lex_ekspansja_most                        # noqa: PLC0415
+        return lex_ekspansja_most.stan()
+    except Exception:
+        return None
+
+
 def zdrowie() -> dict:
     """Tania kontrola procesu — BEZ dotykania bazy ani nawigatora, żeby
     odpowiadała w milisekundy także podczas rozgrzewki i pod obciążeniem."""
@@ -261,6 +273,7 @@ def zdrowie() -> dict:
         # nie da się dowieść, że działa (audyt żąda pomiaru, nie deklaracji).
         "bufor_wynikow": {"pozycji": len(_bufor_wynikow),
                           "ttl_s": BUFOR_TTL_S, **_bufor_liczniki},
+        "ekspansja": _stan_ekspansji(),
         "liczniki": liczniki,
         "czas": datetime.now(STREFA_PL).isoformat(timespec="seconds"),
     }
