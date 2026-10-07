@@ -1,0 +1,11 @@
+{
+  "$opis": "Wsad firmowy do generatorow dokumentow (naglowek, stopka, akcent, logo). Wszystkie pola sa czytane przez serwer/generatory/wspolne/oznaczenia_firmowe.py. Brzmienie i kolory sa do potwierdzenia przez Prowadzacego; logo dodaje sie jako plik w assets/.",
+  "wydawca": "Danaco Core CRS",
+  "klasyfikator": "Danaco Holding Group Sp. z o.o.",
+  "naglowek_tekst": "sporządzono przez Danaco Core CRS",
+  "stopka_tekst": "Dokument sporządzony przez Danaco Core CRS (Danaco Holding Group Sp. z o.o.)",
+  "akcent": "0F6E56",
+  "akcent_pomocniczy": "5F5E5A",
+  "krój": "Arial",
+  "logo": "danaco_logo.png"
+}
