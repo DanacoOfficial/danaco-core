@@ -1,0 +1,10 @@
+# Normalizacja końców linii — spójność między systemami
+* text=auto eol=lf
+
+# Pliki binarne — bez normalizacji
+*.pdf binary
+*.png binary
+*.jpg binary
+*.docx binary
+*.db binary
+*.xz binary

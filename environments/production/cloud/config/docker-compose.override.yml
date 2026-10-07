@@ -1,0 +1,10 @@
+volumes:
+  cloud_db:
+    driver: local
+    driver_opts: {type: none, o: bind, device: /danaco-server/danaco-projects/danaco-core/environments/production/cloud/data/db}
+  cloud_redis:
+    driver: local
+    driver_opts: {type: none, o: bind, device: /danaco-server/danaco-projects/danaco-core/environments/production/cloud/data/redis}
+  cloud_html:
+    driver: local
+    driver_opts: {type: none, o: bind, device: /danaco-server/danaco-projects/danaco-core/environments/production/cloud/app/html}

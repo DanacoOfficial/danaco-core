@@ -1,0 +1,19 @@
+# /danaco-projects/danaco-core/environments/production
+
+## Cel
+Produkcja aplikacji danaco-core przeniesionych z VPS.
+
+## Kto korzysta
+Usługi produkcyjne przeniesione z VPS (danaco-web, danaco-data, danaco-system), właściciel, konta admin i agent.
+
+## Wykaz
+| Plik/katalog | Rola | Kto tworzy | Trwały |
+|---|---|---|---|
+| `README.md` | opis katalogu | przeprowadzka VPS | tak |
+| `cloud/` | Nextcloud cloud.danaco-core.pl (app/html, config/, data/{files,db,redis}); kontenery danaco-core-cloud-{app,db,redis} (127.0.0.1:8201), zadania w tle: timer danaco-core-cloud-cron (cron.php co 5 min) | przeprowadzka VPS | tak |
+| `lexai-pro/` | serwer MCP lexai-pro na lex.db (app/, data/baza-lex) | przeprowadzka VPS | tak |
+| `cloud/app/scripts/kopia-bazy.sh` | dobowa kopia bazy nextcloud (pg_dump -Fc z danaco-core-cloud-db-1, kontrola pg_restore -l) i config.php; timer danaco-core-cloud-kopia (02:50 UTC, Persistent) | fala 2 audytu 07.10.2026 | tak |
+| `cloud/data/kopie/` | kopie: nextcloud-<dzień>.dump, config-<dzień>.php (rotacja 7 dni przez nadpisanie; katalog 2770, pliki 0640 - config.php zawiera sekrety; bez plików użytkowników data/files). Odtworzenie: komentarz w kopia-bazy.sh | timer danaco-core-cloud-kopia | tak |
+
+## Sprzątanie
+Bez automatycznego czyszczenia; kasowanie wyłącznie przez kosz, decyzją właściciela.
