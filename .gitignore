@@ -16,12 +16,12 @@ environments/*/app/programs/
 *.db
 *.sqlite*
 *.log
-/mosty-mcp/
-/serwer-mcp-stdio/
-/baza-lex-asystent-pdf/
-/wspolne/
-/baza-lex-silnik/dane/
-/baza-lex-silnik/
 # Drzewo aplikacji Nextcloud (html/) i wydane binarki poza gitem.
 environments/*/*/app/html/
 environments/*/app/html/
+/repositories/mosty-mcp/
+/repositories/serwer-mcp-stdio/
+/repositories/baza-lex-asystent-pdf/
+/repositories/wspolne/
+/repositories/baza-lex-silnik/dane/
+/repositories/baza-lex-silnik/
