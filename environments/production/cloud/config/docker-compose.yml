@@ -21,7 +21,7 @@ services:
     volumes:
       - cloud_redis:/data
   cloud-app:
-    image: nextcloud:apache
+    image: nextcloud:34.0.4-apache
     restart: unless-stopped
     depends_on:
       cloud-db:
