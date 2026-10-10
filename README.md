@@ -16,7 +16,8 @@ Usługi produkcyjne projektu na danaco-server, właściciel, konta admin i agent
 | `.git/` | repozytorium git projektu (opisy i układ katalogów; kod, dane i sekrety poza nim według `.gitignore`). Zawartość zarządzana przez git. | admin (08.10.2026) | tak |
 | `.gitignore` | wykluczenia repozytorium projektu: dane środowisk, wydania, sekrety, zagnieżdżone repozytoria | admin (08.10.2026) | tak |
 | `repositories/` | repozytoria Danaco Core: `mosty-mcp/` (usługa danaco-mcp, 127.0.0.1:8766), `serwer-mcp-stdio/` (MCP na stdio: healthcheck, rotacja tokenu, transport awaryjny), `baza-lex-silnik/` (API, silnik, witryna, zasilanie bazy LEX), `baza-lex-asystent-pdf/` (asystent, LexAI Pro, PDF; usługa danaco-lex-pdf), `wspolne/` (narzędzia, monitoring, design system, lustra repozytoriów). Zawartość zarządzana przez git. | przeprowadzka | tak |
-| `docs/` | `Danaco-Core-LexAI-Pro-0.1.0.zip` (paczka wydania LexAI Pro 0.1.0) i `USTALENIA-MIGRACJA-20260911.md` (ustalenia migracji z 11.09.2026, dokument historyczny) | właściciel | tak |
+| `docs/Danaco-Core-LexAI-Pro-0.1.0.zip` | paczka wydania LexAI Pro 0.1.0 | właściciel | tak |
+| `docs/USTALENIA-MIGRACJA-20260911.md` | ustalenia migracji z 11.09.2026 (dokument historyczny) | właściciel | tak |
 
 ## Sprzątanie
 Bez automatycznego czyszczenia; kasowanie wyłącznie przez kosz, decyzją właściciela.
