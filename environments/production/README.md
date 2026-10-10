@@ -1,4 +1,4 @@
-# /danaco-projects/danaco-core/environments/production
+# /danaco-server/danaco-projects/danaco-core/environments/production
 
 ## Cel
 Produkcja aplikacji danaco-core przeniesionych z VPS.

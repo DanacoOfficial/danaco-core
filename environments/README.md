@@ -1,4 +1,4 @@
-# /danaco-projects/danaco-core/environments
+# /danaco-server/danaco-projects/danaco-core/environments
 
 ## Cel
 Działające środowiska projektu (poza git).

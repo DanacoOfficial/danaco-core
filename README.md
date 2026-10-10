@@ -1,4 +1,4 @@
-# /danaco-projects/danaco-core
+# /danaco-server/danaco-projects/danaco-core
 
 ## Cel
 Projekt danaco-core: LexAI Pro (serwer MCP na bazie LEX), mosty MCP, narzędzia wspólne oraz aplikacje produkcyjne przeniesione z VPS (Nextcloud cloud.danaco-core.pl, lexai-pro).
@@ -17,7 +17,7 @@ Usługi produkcyjne projektu na danaco-server, właściciel, konta admin i agent
 | `baza-lex-silnik/` | baza LEX: API, silnik, witryna, zasilanie, dane. Zawartość zarządzana przez git. | przeprowadzka | tak |
 | `baza-lex-asystent-pdf/` | baza LEX: asystent, LexAI Pro, PDF (usługa danaco-lex-pdf z pdf/). Zawartość zarządzana przez git. | przeprowadzka | tak |
 | `wspolne/` | narzędzia, monitoring, środowiska, design system i dokumentacja wspólne (lustra repozytoriów w narzedzia/lustra-repozytoriow). Zawartość zarządzana przez git (część katalogów spoza historii). | przeprowadzka | tak |
-| `.venv-most/` | środowisko Pythona mostów LEX: interpreter usług danaco-lex-api, danaco-lex-repo, danaco-lex-most-{ekancelaria,pp,witryna} (kod w /danaco-projects/danaco-lex/most). Nie usuwać bez przepięcia tych usług. | przeprowadzka | tak |
+| `.venv-most/` | środowisko Pythona mostów LEX: interpreter usług danaco-lex-api, danaco-lex-repo, danaco-lex-most-{ekancelaria,pp,witryna} (kod w /danaco-server/danaco-projects/danaco-lex/most). Nie usuwać bez przepięcia tych usług. | przeprowadzka | tak |
 | `Danaco-Core-LexAI-Pro-0.1.0.zip`, `USTALENIA-MIGRACJA-20260911.md` | paczka wydania LexAI Pro 0.1.0 i ustalenia migracji z 11.09.2026 | właściciel | tak |
 
 ## Sprzątanie
