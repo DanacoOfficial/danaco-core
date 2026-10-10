@@ -14,6 +14,11 @@ Usługi produkcyjne przeniesione z VPS (danaco-web, danaco-data, danaco-system),
 | `lexai-pro/` | serwer MCP lexai-pro na lex.db (app/, data/baza-lex) | przeprowadzka VPS | tak |
 | `cloud/app/scripts/kopia-bazy.sh` | dobowa kopia bazy nextcloud (pg_dump -Fc z danaco-core-cloud-db-1, kontrola pg_restore -l) i config.php; timer danaco-core-cloud-kopia (02:50 UTC, Persistent) | fala 2 audytu 07.10.2026 | tak |
 | `cloud/data/kopie/` | kopie: nextcloud-<dzień>.dump, config-<dzień>.php (rotacja 7 dni przez nadpisanie; katalog 2770, pliki 0640 - config.php zawiera sekrety; bez plików użytkowników data/files). Odtworzenie: komentarz w kopia-bazy.sh | timer danaco-core-cloud-kopia | tak |
+| `cloud/app/html/` | kod Nextcloud (wolumen kontenera danaco-core-cloud-app). Zawartość zarządzana przez Nextcloud (obraz kontenera). | przeprowadzka VPS | tak |
+| `cloud/config/` | `docker-compose.yml`, `docker-compose.override.yml` i `.env` (dowiązanie do `/danaco-server/danaco-config/secrets/danaco-core/cloud/compose.env`) | przeprowadzka VPS | tak |
+| `cloud/data/db/` | dane PostgreSQL Nextcloud. Zawartość zarządzana przez PostgreSQL (kontener danaco-core-cloud-db). | przeprowadzka VPS | tak |
+| `cloud/data/files/` | pliki użytkowników Nextcloud. Zawartość zarządzana przez Nextcloud. | przeprowadzka VPS | tak |
+| `cloud/data/redis/` | dane Redis Nextcloud. Zawartość zarządzana przez Redis (kontener danaco-core-cloud-redis). | przeprowadzka VPS | tak |
 
 ## Sprzątanie
 Bez automatycznego czyszczenia; kasowanie wyłącznie przez kosz, decyzją właściciela.
