@@ -3,13 +3,13 @@
 
 Osobny moduł, żeby app.py (edytowany równolegle przez inną orkiestrację) dostał
 tylko dwie linie: import i `app.include_router(...)`. Sekcja jest cienkim klientem
-API Repozytorium Instytucji (api_instytucje.py, 10.66.0.2:8772) — witryna nie
+API Repozytorium Instytucji (api_instytucje.py, 127.0.0.1:8772) — witryna nie
 otwiera bazy instytucje.db, tak jak nie otwiera indeksu bazy prawa.
 
 Trasy HTML:  /instytucje, /instytucje/wlasciwosc, /instytucje/jednostka/{id}
 Trasy JSON:  /api/instytucje/wlasciwosc, /api/instytucje/szukaj
 
-Token: DANACO_INSTYTUCJE_TOKEN ze środowiska albo z /srv/danaco/danaco-instytucje/.env
+Token: DANACO_INSTYTUCJE_TOKEN ze środowiska albo z /etc/danaco/secrets/danaco-lex-instytucje/instytucje-api.env
 (jednostka danaco-lex-web nie była zmieniana — plik jest czytelny dla użytkownika
 ubuntu, pod którym działa witryna). Każdy błąd API wraca jako komunikat na stronie,
 nigdy jako wyjątek — reguła KlientLexApi.
@@ -35,8 +35,8 @@ from fastapi.templating import Jinja2Templates
 import instytucje_zapas
 
 WEB_DIR = Path(__file__).parent
-ADRES_API = os.environ.get("DANACO_INSTYTUCJE_API_URL", "http://10.66.0.2:8772").rstrip("/")
-PLIK_ENV = Path(os.environ.get("DANACO_INSTYTUCJE_ENV", "/srv/danaco/danaco-instytucje/.env"))
+ADRES_API = os.environ.get("DANACO_INSTYTUCJE_API_URL", "http://127.0.0.1:8772").rstrip("/")
+PLIK_ENV = Path(os.environ.get("DANACO_INSTYTUCJE_ENV", "/etc/danaco/secrets/danaco-lex-instytucje/instytucje-api.env"))
 LIMIT_S = float(os.environ.get("DANACO_INSTYTUCJE_KLIENT_LIMIT_S", "8"))
 TTL_STANU_S = 600
 
