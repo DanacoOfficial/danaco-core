@@ -19,7 +19,7 @@ Usługi produkcyjne przeniesione z VPS (danaco-web, danaco-data, danaco-system),
 | `cloud/data/files/` | pliki użytkowników Nextcloud. Zawartość zarządzana przez Nextcloud. | przeprowadzka VPS | tak |
 | `cloud/data/redis/` | dane Redis Nextcloud. Zawartość zarządzana przez Redis (kontener danaco-core-cloud-redis). | przeprowadzka VPS | tak |
 | `cloud/config/docker-compose.yml`, `cloud/config/docker-compose.override.yml` | definicja kontenerów Nextcloud i nakładka wolumenów | przeprowadzka VPS | tak |
-| `cloud/config/.env` | dowiązanie do pliku środowiska z sekretami `/danaco-server/danaco-config/secrets/danaco-core/cloud/compose.env` | przeprowadzka | tak |
+| `cloud/config/compose.sh` | uruchamia docker compose stosu przez `sudo ./compose.sh ...` z `--env-file /etc/danaco/secrets/danaco-core/cloud/compose.env` (plik root 0600; w katalogu nie ma dowiązania `.env`) | admin (11.10.2026) | tak |
 
 ## Sprzątanie
 Bez automatycznego czyszczenia; kasowanie wyłącznie przez kosz, decyzją właściciela.

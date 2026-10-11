@@ -10,7 +10,7 @@ Usługi produkcyjne projektu na danaco-server, właściciel, konta admin i agent
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
 | `README.md` | opis katalogu | admin | tak |
-| `environments/production/cloud/` | Nextcloud cloud.danaco-core.pl: app/html, config/ (compose, override, .env → /danaco-server/danaco-config/secrets/danaco-core/cloud/compose.env), data/{files,db,redis} — z danaco-web | przeprowadzka VPS | tak |
+| `environments/production/cloud/` | Nextcloud cloud.danaco-core.pl: app/html, config/ (compose, override, compose.sh z --env-file /etc/danaco/secrets/danaco-core/cloud/compose.env; bez dowiązania .env), data/{files,db,redis} — z danaco-web | przeprowadzka VPS | tak |
 | `environments/production/lexai-pro/` | serwer MCP lexai-pro (usługa danaco-mcp-lex, 127.0.0.1:8765): app/ (kod z danaco-data), data/baza-lex (lex.db i pozostałe pliki bazy) | przeprowadzka VPS | tak |
 | `.venv-most/` | środowisko Pythona mostów LEX: interpreter usług danaco-lex-api, danaco-lex-repo, danaco-lex-most-{ekancelaria,pp,witryna} (kod w /danaco-server/danaco-projects/danaco-lex/most). Nie usuwać bez przepięcia tych usług. Zawartość zarządzana przez venv (Python 3.13 z danaco-services/runtimes). | przeprowadzka | tak |
 | `.git/` | repozytorium git projektu (opisy i układ katalogów; kod, dane i sekrety poza nim według `.gitignore`). Zawartość zarządzana przez git. | admin (08.10.2026) | tak |
