@@ -1,0 +1,169 @@
+{
+  "nazwa": "PIONOWE",
+  "liczba_czynnosci": 8,
+  "czynnosci": [
+    {
+      "postepowanie": "PIONOWE",
+      "identyfikator": "pionowe/dopisanie-sygnatury-do-sprawy-glownej",
+      "czynnosc": "Dopisanie sygnatury do sprawy głównej",
+      "wykonawca": "starszy_referent",
+      "odrebnie_powolany": false,
+      "material_wejsciowy": "zarządzenie; doręczone orzeczenie",
+      "kontrole": [],
+      "kontrole_nierozpoznane": [],
+      "kontrole_uwaga": "",
+      "wymaga_lex": false,
+      "narzedzia": [],
+      "punkty_decyzyjne": "sygnatura szczebla odwoławczego dopisana do sprawy głównej; wpis do Repertorium i Karty Sprawy"
+    },
+    {
+      "postepowanie": "PIONOWE",
+      "identyfikator": "pionowe/analiza-akt-zakres-inwentaryzacji-i-klasyfikacji",
+      "czynnosc": "Analiza akt — zakres inwentaryzacji i klasyfikacji",
+      "wykonawca": "referent_sprawozdawca",
+      "odrebnie_powolany": false,
+      "material_wejsciowy": "pełne akta źródłowe sprawy wraz z aktami postępowania zakończonego orzeczeniem; orzeczenie z uzasadnieniem jako dokument rdzenny",
+      "kontrole": [],
+      "kontrole_nierozpoznane": [],
+      "kontrole_uwaga": "(warunek zupełności wykazu)",
+      "wymaga_lex": false,
+      "narzedzia": [],
+      "punkty_decyzyjne": "według zasad Postępowania Głównego"
+    },
+    {
+      "postepowanie": "PIONOWE",
+      "identyfikator": "pionowe/analiza-akt-zakres-wydobycia-danych-o-znaczeniu-procesowym",
+      "czynnosc": "Analiza akt — zakres wydobycia danych o znaczeniu procesowym",
+      "wykonawca": "referent_sprawozdawca",
+      "odrebnie_powolany": true,
+      "material_wejsciowy": "pełne akta źródłowe; wykaz i chronologia z zakresu inwentaryzacji, po przyjęciu przez Starszego Referenta",
+      "kontrole": [
+        "kontrola_pokrycie_dowodowe"
+      ],
+      "kontrole_nierozpoznane": [],
+      "kontrole_uwaga": "",
+      "wymaga_lex": false,
+      "narzedzia": [
+        "kontrola_pokrycie_dowodowe"
+      ],
+      "punkty_decyzyjne": "według zasad Postępowania Głównego"
+    },
+    {
+      "postepowanie": "PIONOWE",
+      "identyfikator": "pionowe/analiza-akt-zakres-krzyzowej-weryfikacji",
+      "czynnosc": "Analiza akt — zakres krzyżowej weryfikacji",
+      "wykonawca": "referent_sprawozdawca",
+      "odrebnie_powolany": true,
+      "material_wejsciowy": "dane wydobyte, wpisane do Mapy Sprawy; akta do weryfikacji wyrywkowej; Repertorium i akta spraw powiązanych",
+      "kontrole": [
+        "kontrola_spojnosc_ustalen"
+      ],
+      "kontrole_nierozpoznane": [],
+      "kontrole_uwaga": "",
+      "wymaga_lex": false,
+      "narzedzia": [
+        "kontrola_spojnosc_ustalen"
+      ],
+      "punkty_decyzyjne": "według zasad Postępowania Głównego; obejmuje weryfikację kompletności i poprawności wcześniejszych ustaleń sprawy w świetle treści orzeczenia"
+    },
+    {
+      "postepowanie": "PIONOWE",
+      "identyfikator": "pionowe/analiza-orzeczenia",
+      "czynnosc": "Analiza orzeczenia",
+      "wykonawca": "referent_sprawozdawca",
+      "odrebnie_powolany": false,
+      "material_wejsciowy": "orzeczenie wraz z uzasadnieniem; ustalenia analizy akt wpisane do Mapy Sprawy",
+      "kontrole": [
+        "kontrola_spojnosc_ustalen"
+      ],
+      "kontrole_nierozpoznane": [],
+      "kontrole_uwaga": "",
+      "wymaga_lex": false,
+      "narzedzia": [
+        "kontrola_spojnosc_ustalen"
+      ],
+      "punkty_decyzyjne": "treść rozstrzygnięcia i jego motywy; punkty podlegające zaskarżeniu; wykaz rozbieżności między orzeczeniem a ustaleniami sprawy"
+    },
+    {
+      "postepowanie": "PIONOWE",
+      "identyfikator": "pionowe/analiza-zarzutow",
+      "czynnosc": "Analiza zarzutów",
+      "wykonawca": "referent_sprawozdawca",
+      "odrebnie_powolany": false,
+      "material_wejsciowy": "ustalenia Analizy orzeczenia i analizy akt; dostęp do kolekcji źródeł prawa (DANACO LEX) — zapytania do bazy w toku czynności",
+      "kontrole": [
+        "kontrola_pochodzenie_zrodel",
+        "kontrola_poprawnosc_zarzutow",
+        "kontrola_spojnosc_ustalen",
+        "kontrola_wiernosc_przywolan"
+      ],
+      "kontrole_nierozpoznane": [],
+      "kontrole_uwaga": "",
+      "wymaga_lex": true,
+      "narzedzia": [
+        "kontrola_pochodzenie_zrodel",
+        "kontrola_poprawnosc_zarzutow",
+        "kontrola_spojnosc_ustalen",
+        "kontrola_wiernosc_przywolan",
+        "lex_szukaj",
+        "lex_pakiet",
+        "lex_wiernosc_cytatu"
+      ],
+      "punkty_decyzyjne": "sformułowanie każdego zarzutu wraz z podstawą, uzasadnieniem, dowodem i wnioskiem"
+    },
+    {
+      "postepowanie": "PIONOWE",
+      "identyfikator": "pionowe/poszukiwanie-argumentu-rozstrzygajacego",
+      "czynnosc": "Poszukiwanie argumentu rozstrzygającego",
+      "wykonawca": "referent_sprawozdawca",
+      "odrebnie_powolany": true,
+      "material_wejsciowy": "pełne akta źródłowe sprawy; orzeczenie wraz z uzasadnieniem; wpisy Mapy Sprawy; akta spraw powiązanych; informacje i twierdzenia przekazane przez Prowadzącego sprawę; dostęp do kolekcji źródeł prawa (DANACO LEX)",
+      "kontrole": [
+        "kontrola_pochodzenie_zrodel",
+        "kontrola_wiernosc_przywolan",
+        "kontrola_spojnosc_ustalen"
+      ],
+      "kontrole_nierozpoznane": [],
+      "kontrole_uwaga": "",
+      "wymaga_lex": true,
+      "narzedzia": [
+        "kontrola_pochodzenie_zrodel",
+        "kontrola_wiernosc_przywolan",
+        "kontrola_spojnosc_ustalen",
+        "lex_szukaj",
+        "lex_pakiet",
+        "lex_wiernosc_cytatu"
+      ],
+      "punkty_decyzyjne": "badanie ukierunkowane w pierwszej kolejności na bezwzględne przyczyny odwoławcze, przesłanki nieważności postępowania oraz wady orzeczenia i postępowania zakończonego orzeczeniem; ustalenia zasilają zarzuty, zasób argumentów i rejestr szans procesowych"
+    },
+    {
+      "postepowanie": "PIONOWE",
+      "identyfikator": "pionowe/strategia-zaskarzenia",
+      "czynnosc": "Strategia zaskarżenia",
+      "wykonawca": "referent_sprawozdawca",
+      "odrebnie_powolany": false,
+      "material_wejsciowy": "zarzuty z Analizy zarzutów; ustalenia Poszukiwania argumentu rozstrzygającego; wpisy Mapy Sprawy",
+      "kontrole": [
+        "kontrola_pochodzenie_zrodel",
+        "kontrola_wiernosc_przywolan",
+        "kontrola_spojnosc_ustalen",
+        "kontrola_kompletnosc_prekluzja",
+        "kontrola_ocena_zbiorcza"
+      ],
+      "kontrole_nierozpoznane": [],
+      "kontrole_uwaga": "",
+      "wymaga_lex": true,
+      "narzedzia": [
+        "kontrola_pochodzenie_zrodel",
+        "kontrola_wiernosc_przywolan",
+        "kontrola_spojnosc_ustalen",
+        "kontrola_kompletnosc_prekluzja",
+        "kontrola_ocena_zbiorcza",
+        "lex_szukaj",
+        "lex_pakiet",
+        "lex_wiernosc_cytatu"
+      ],
+      "punkty_decyzyjne": "dobór zasadniczej linii procesowej zaskarżenia z Oceną linii procesowej; postać podstawowa linii i zasób argumentów; po przyjęciu ustaleń bieg kieruje się do sądu próbnego i rozstrzygnięcia Starszego Referenta, na zasadach wspólnych"
+    }
+  ]
+}

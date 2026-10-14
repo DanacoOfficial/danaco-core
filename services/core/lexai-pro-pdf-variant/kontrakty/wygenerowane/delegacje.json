@@ -1,0 +1,796 @@
+{
+  "wersja_kanonu": "3.0",
+  "wygenerowano_z": "docs/architektura/danaco-architektura-merytoryczna.md",
+  "kontrole_kanon": [
+    {
+      "kod": "kontrola_dopuszczalnosc",
+      "nazwa": "Dopuszczalność postępowania",
+      "kategoria": "krytyczna"
+    },
+    {
+      "kod": "kontrola_terminy_koszty",
+      "nazwa": "Terminy i koszty",
+      "kategoria": "krytyczna"
+    },
+    {
+      "kod": "kontrola_pokrycie_dowodowe",
+      "nazwa": "Pokrycie dowodowe",
+      "kategoria": "krytyczna"
+    },
+    {
+      "kod": "kontrola_kompletnosc_prekluzja",
+      "nazwa": "Kompletność i prekluzja",
+      "kategoria": "krytyczna"
+    },
+    {
+      "kod": "kontrola_pochodzenie_zrodel",
+      "nazwa": "Pochodzenie źródeł prawa",
+      "kategoria": "blokująca"
+    },
+    {
+      "kod": "kontrola_zgodnosc_konspekt",
+      "nazwa": "Zgodność z konspektem",
+      "kategoria": "wysoka"
+    },
+    {
+      "kod": "kontrola_poprawnosc_zarzutow",
+      "nazwa": "Poprawność zarzutów",
+      "kategoria": "warunkowa"
+    },
+    {
+      "kod": "kontrola_poprawnosc_jezykowa",
+      "nazwa": "Poprawność językowa",
+      "kategoria": "średnia"
+    },
+    {
+      "kod": "kontrola_spojnosc_ustalen",
+      "nazwa": "Spójność ustaleń",
+      "kategoria": "wysoka"
+    },
+    {
+      "kod": "kontrola_wiernosc_przywolan",
+      "nazwa": "Wierność przywołań",
+      "kategoria": "wysoka"
+    },
+    {
+      "kod": "kontrola_ocena_zbiorcza",
+      "nazwa": "Ocena zbiorcza",
+      "kategoria": "ocena"
+    }
+  ],
+  "postepowania": {
+    "glowne": {
+      "nazwa": "GŁÓWNE",
+      "liczba_czynnosci": 6,
+      "czynnosci": [
+        {
+          "postepowanie": "GŁÓWNE",
+          "identyfikator": "glowne/analiza-akt-zakres-inwentaryzacji-i-klasyfikacji",
+          "czynnosc": "Analiza akt — zakres inwentaryzacji i klasyfikacji",
+          "wykonawca": "referent_sprawozdawca",
+          "odrebnie_powolany": false,
+          "material_wejsciowy": "pełne akta źródłowe sprawy; ustalenia analizy wstępnej i pełnej ewidencji sporządzone w obiegu korespondencji (streszczenia dokumentów, wykaz braków formalnych, terminy procesowe i materialne, koszty, znaczenie procesowe każdego dokumentu); właściwość miejscowa i rzeczowa, wartość przedmiotu sporu, odsetki oraz terminy zweryfikowane kontrolą Dopuszczalności postępowania w zarządzeniu i niepodlegające ponownemu badaniu w tej czynności",
+          "kontrole": [],
+          "kontrole_nierozpoznane": [],
+          "kontrole_uwaga": "(warunek zupełności wykazu określony w treści czynności)",
+          "wymaga_lex": false,
+          "narzedzia": [],
+          "punkty_decyzyjne": "brak wykazu obejmującego każdy dokument akt wstrzymuje powołanie do zakresu wydobycia danych"
+        },
+        {
+          "postepowanie": "GŁÓWNE",
+          "identyfikator": "glowne/analiza-akt-zakres-wydobycia-danych-o-znaczeniu-procesowym",
+          "czynnosc": "Analiza akt — zakres wydobycia danych o znaczeniu procesowym",
+          "wykonawca": "referent_sprawozdawca",
+          "odrebnie_powolany": true,
+          "material_wejsciowy": "pełne akta źródłowe sprawy; wykaz i klasyfikacja dokumentów oraz chronologia zdarzeń z zakresu inwentaryzacji i klasyfikacji, po przyjęciu przez Starszego Referenta",
+          "kontrole": [
+            "kontrola_pokrycie_dowodowe"
+          ],
+          "kontrole_nierozpoznane": [],
+          "kontrole_uwaga": "",
+          "wymaga_lex": false,
+          "narzedzia": [
+            "kontrola_pokrycie_dowodowe"
+          ],
+          "punkty_decyzyjne": "zwrot z kontroli Pokrycia dowodowego — uzupełnienie pokrycia dowodowego; dokument rdzenny bez pełnego wykonania zakresu wstrzymuje powołanie do zakresu krzyżowej weryfikacji"
+        },
+        {
+          "postepowanie": "GŁÓWNE",
+          "identyfikator": "glowne/analiza-akt-zakres-krzyzowej-weryfikacji",
+          "czynnosc": "Analiza akt — zakres krzyżowej weryfikacji",
+          "wykonawca": "referent_sprawozdawca",
+          "odrebnie_powolany": true,
+          "material_wejsciowy": "dane wydobyte w zakresie wydobycia danych, wpisane do Mapy Sprawy; akta źródłowe sprawy do weryfikacji wyrywkowej; Repertorium oraz akta spraw powiązanych w zakresie ustalonym w pełnej ewidencji",
+          "kontrole": [
+            "kontrola_spojnosc_ustalen"
+          ],
+          "kontrole_nierozpoznane": [],
+          "kontrole_uwaga": "",
+          "wymaga_lex": false,
+          "narzedzia": [
+            "kontrola_spojnosc_ustalen"
+          ],
+          "punkty_decyzyjne": "niezakończenie krzyżowej weryfikacji wstrzymuje przejście do analizy prawnej"
+        },
+        {
+          "postepowanie": "GŁÓWNE",
+          "identyfikator": "glowne/analiza-prawna",
+          "czynnosc": "Analiza prawna",
+          "wykonawca": "referent_sprawozdawca",
+          "odrebnie_powolany": false,
+          "material_wejsciowy": "pełne ustalenia analizy akt wpisane do Mapy Sprawy: wykaz i klasyfikacja dokumentów akt, chronologia zdarzeń, szczegółowe streszczenia dokumentów rdzennych wraz z wykazem twierdzeń i wskazaniem ich umiejscowienia w aktach, powiązanie twierdzeń z dowodami i rozkładem ciężaru dowodu, mapa domniemań i szczególnych reguł dowodowych, wykaz luk dowodowych wraz z propozycją wniosków dowodowych, korelacje i sprzeczności okoliczności, rozbiór stanowiska strony przeciwnej w wymiarach rozbioru, zestawienie dowodów potwierdzających i przeciwnych dla kluczowych faktów oraz hipotezy niewiarygodności wraz z dowodami obciążającymi; dostęp do kolekcji źródeł prawa (DANACO LEX) — zapytania do bazy w toku czynności",
+          "kontrole": [
+            "kontrola_pochodzenie_zrodel",
+            "kontrola_spojnosc_ustalen",
+            "kontrola_wiernosc_przywolan"
+          ],
+          "kontrole_nierozpoznane": [],
+          "kontrole_uwaga": "",
+          "wymaga_lex": true,
+          "narzedzia": [
+            "kontrola_pochodzenie_zrodel",
+            "kontrola_spojnosc_ustalen",
+            "kontrola_wiernosc_przywolan",
+            "lex_szukaj",
+            "lex_pakiet",
+            "lex_wiernosc_cytatu"
+          ],
+          "punkty_decyzyjne": "kontrola Pochodzenia źródeł prawa bez ponowienia: przywołanie bez źródła podlega usunięciu albo zastąpieniu"
+        },
+        {
+          "postepowanie": "GŁÓWNE",
+          "identyfikator": "glowne/poszukiwanie-argumentu-rozstrzygajacego",
+          "czynnosc": "Poszukiwanie argumentu rozstrzygającego",
+          "wykonawca": "referent_sprawozdawca",
+          "odrebnie_powolany": true,
+          "material_wejsciowy": "pełne akta źródłowe sprawy; wpisy Mapy Sprawy; akta spraw powiązanych w zakresie ustalonym w pełnej ewidencji; informacje i twierdzenia przekazane przez Prowadzącego sprawę; dostęp do kolekcji źródeł prawa (DANACO LEX) — zapytania do bazy w toku czynności",
+          "kontrole": [
+            "kontrola_pochodzenie_zrodel",
+            "kontrola_wiernosc_przywolan",
+            "kontrola_spojnosc_ustalen"
+          ],
+          "kontrole_nierozpoznane": [],
+          "kontrole_uwaga": "",
+          "wymaga_lex": true,
+          "narzedzia": [
+            "kontrola_pochodzenie_zrodel",
+            "kontrola_wiernosc_przywolan",
+            "kontrola_spojnosc_ustalen",
+            "lex_szukaj",
+            "lex_pakiet",
+            "lex_wiernosc_cytatu"
+          ],
+          "punkty_decyzyjne": "ustalenia zasilają zasób argumentów i rejestr szans procesowych; brak ustaleń nie wstrzymuje biegu, z zastrzeżeniem zasad Postępowania w Sprawie dla skutku niekorzystnego"
+        },
+        {
+          "postepowanie": "GŁÓWNE",
+          "identyfikator": "glowne/strategia-procesowa",
+          "czynnosc": "Strategia procesowa",
+          "wykonawca": "referent_sprawozdawca",
+          "odrebnie_powolany": false,
+          "material_wejsciowy": "ustalenia analizy akt: rozbiór stanowiska strony przeciwnej, zestawienie dowodów potwierdzających i przeciwnych, hipotezy niewiarygodności oraz mapa domniemań; ustalenia Analizy prawnej: podstawy prawne żądania i obrony ze wskazanymi numerami identyfikacyjnymi pozycji kolekcji źródeł prawa (DANACO LEX), pełne tezy orzecznicze i stanowiska doktryny do wglądu wraz z hierarchią ich siły, subsumpcja dla każdego żądania oraz wynik weryfikacji prawidłowości zastosowania przepisów przez stronę przeciwną albo organ; ustalenia Poszukiwania argumentu rozstrzygającego",
+          "kontrole": [
+            "kontrola_pochodzenie_zrodel",
+            "kontrola_wiernosc_przywolan",
+            "kontrola_spojnosc_ustalen",
+            "kontrola_kompletnosc_prekluzja",
+            "kontrola_ocena_zbiorcza"
+          ],
+          "kontrole_nierozpoznane": [],
+          "kontrole_uwaga": "",
+          "wymaga_lex": true,
+          "narzedzia": [
+            "kontrola_pochodzenie_zrodel",
+            "kontrola_wiernosc_przywolan",
+            "kontrola_spojnosc_ustalen",
+            "kontrola_kompletnosc_prekluzja",
+            "kontrola_ocena_zbiorcza",
+            "lex_szukaj",
+            "lex_pakiet",
+            "lex_wiernosc_cytatu"
+          ],
+          "punkty_decyzyjne": "po przyjęciu ustaleń bieg kieruje się do sądu próbnego i rozstrzygnięcia Starszego Referenta, na zasadach wspólnych"
+        }
+      ]
+    },
+    "pionowe": {
+      "nazwa": "PIONOWE",
+      "liczba_czynnosci": 8,
+      "czynnosci": [
+        {
+          "postepowanie": "PIONOWE",
+          "identyfikator": "pionowe/dopisanie-sygnatury-do-sprawy-glownej",
+          "czynnosc": "Dopisanie sygnatury do sprawy głównej",
+          "wykonawca": "starszy_referent",
+          "odrebnie_powolany": false,
+          "material_wejsciowy": "zarządzenie; doręczone orzeczenie",
+          "kontrole": [],
+          "kontrole_nierozpoznane": [],
+          "kontrole_uwaga": "",
+          "wymaga_lex": false,
+          "narzedzia": [],
+          "punkty_decyzyjne": "sygnatura szczebla odwoławczego dopisana do sprawy głównej; wpis do Repertorium i Karty Sprawy"
+        },
+        {
+          "postepowanie": "PIONOWE",
+          "identyfikator": "pionowe/analiza-akt-zakres-inwentaryzacji-i-klasyfikacji",
+          "czynnosc": "Analiza akt — zakres inwentaryzacji i klasyfikacji",
+          "wykonawca": "referent_sprawozdawca",
+          "odrebnie_powolany": false,
+          "material_wejsciowy": "pełne akta źródłowe sprawy wraz z aktami postępowania zakończonego orzeczeniem; orzeczenie z uzasadnieniem jako dokument rdzenny",
+          "kontrole": [],
+          "kontrole_nierozpoznane": [],
+          "kontrole_uwaga": "(warunek zupełności wykazu)",
+          "wymaga_lex": false,
+          "narzedzia": [],
+          "punkty_decyzyjne": "według zasad Postępowania Głównego"
+        },
+        {
+          "postepowanie": "PIONOWE",
+          "identyfikator": "pionowe/analiza-akt-zakres-wydobycia-danych-o-znaczeniu-procesowym",
+          "czynnosc": "Analiza akt — zakres wydobycia danych o znaczeniu procesowym",
+          "wykonawca": "referent_sprawozdawca",
+          "odrebnie_powolany": true,
+          "material_wejsciowy": "pełne akta źródłowe; wykaz i chronologia z zakresu inwentaryzacji, po przyjęciu przez Starszego Referenta",
+          "kontrole": [
+            "kontrola_pokrycie_dowodowe"
+          ],
+          "kontrole_nierozpoznane": [],
+          "kontrole_uwaga": "",
+          "wymaga_lex": false,
+          "narzedzia": [
+            "kontrola_pokrycie_dowodowe"
+          ],
+          "punkty_decyzyjne": "według zasad Postępowania Głównego"
+        },
+        {
+          "postepowanie": "PIONOWE",
+          "identyfikator": "pionowe/analiza-akt-zakres-krzyzowej-weryfikacji",
+          "czynnosc": "Analiza akt — zakres krzyżowej weryfikacji",
+          "wykonawca": "referent_sprawozdawca",
+          "odrebnie_powolany": true,
+          "material_wejsciowy": "dane wydobyte, wpisane do Mapy Sprawy; akta do weryfikacji wyrywkowej; Repertorium i akta spraw powiązanych",
+          "kontrole": [
+            "kontrola_spojnosc_ustalen"
+          ],
+          "kontrole_nierozpoznane": [],
+          "kontrole_uwaga": "",
+          "wymaga_lex": false,
+          "narzedzia": [
+            "kontrola_spojnosc_ustalen"
+          ],
+          "punkty_decyzyjne": "według zasad Postępowania Głównego; obejmuje weryfikację kompletności i poprawności wcześniejszych ustaleń sprawy w świetle treści orzeczenia"
+        },
+        {
+          "postepowanie": "PIONOWE",
+          "identyfikator": "pionowe/analiza-orzeczenia",
+          "czynnosc": "Analiza orzeczenia",
+          "wykonawca": "referent_sprawozdawca",
+          "odrebnie_powolany": false,
+          "material_wejsciowy": "orzeczenie wraz z uzasadnieniem; ustalenia analizy akt wpisane do Mapy Sprawy",
+          "kontrole": [
+            "kontrola_spojnosc_ustalen"
+          ],
+          "kontrole_nierozpoznane": [],
+          "kontrole_uwaga": "",
+          "wymaga_lex": false,
+          "narzedzia": [
+            "kontrola_spojnosc_ustalen"
+          ],
+          "punkty_decyzyjne": "treść rozstrzygnięcia i jego motywy; punkty podlegające zaskarżeniu; wykaz rozbieżności między orzeczeniem a ustaleniami sprawy"
+        },
+        {
+          "postepowanie": "PIONOWE",
+          "identyfikator": "pionowe/analiza-zarzutow",
+          "czynnosc": "Analiza zarzutów",
+          "wykonawca": "referent_sprawozdawca",
+          "odrebnie_powolany": false,
+          "material_wejsciowy": "ustalenia Analizy orzeczenia i analizy akt; dostęp do kolekcji źródeł prawa (DANACO LEX) — zapytania do bazy w toku czynności",
+          "kontrole": [
+            "kontrola_pochodzenie_zrodel",
+            "kontrola_poprawnosc_zarzutow",
+            "kontrola_spojnosc_ustalen",
+            "kontrola_wiernosc_przywolan"
+          ],
+          "kontrole_nierozpoznane": [],
+          "kontrole_uwaga": "",
+          "wymaga_lex": true,
+          "narzedzia": [
+            "kontrola_pochodzenie_zrodel",
+            "kontrola_poprawnosc_zarzutow",
+            "kontrola_spojnosc_ustalen",
+            "kontrola_wiernosc_przywolan",
+            "lex_szukaj",
+            "lex_pakiet",
+            "lex_wiernosc_cytatu"
+          ],
+          "punkty_decyzyjne": "sformułowanie każdego zarzutu wraz z podstawą, uzasadnieniem, dowodem i wnioskiem"
+        },
+        {
+          "postepowanie": "PIONOWE",
+          "identyfikator": "pionowe/poszukiwanie-argumentu-rozstrzygajacego",
+          "czynnosc": "Poszukiwanie argumentu rozstrzygającego",
+          "wykonawca": "referent_sprawozdawca",
+          "odrebnie_powolany": true,
+          "material_wejsciowy": "pełne akta źródłowe sprawy; orzeczenie wraz z uzasadnieniem; wpisy Mapy Sprawy; akta spraw powiązanych; informacje i twierdzenia przekazane przez Prowadzącego sprawę; dostęp do kolekcji źródeł prawa (DANACO LEX)",
+          "kontrole": [
+            "kontrola_pochodzenie_zrodel",
+            "kontrola_wiernosc_przywolan",
+            "kontrola_spojnosc_ustalen"
+          ],
+          "kontrole_nierozpoznane": [],
+          "kontrole_uwaga": "",
+          "wymaga_lex": true,
+          "narzedzia": [
+            "kontrola_pochodzenie_zrodel",
+            "kontrola_wiernosc_przywolan",
+            "kontrola_spojnosc_ustalen",
+            "lex_szukaj",
+            "lex_pakiet",
+            "lex_wiernosc_cytatu"
+          ],
+          "punkty_decyzyjne": "badanie ukierunkowane w pierwszej kolejności na bezwzględne przyczyny odwoławcze, przesłanki nieważności postępowania oraz wady orzeczenia i postępowania zakończonego orzeczeniem; ustalenia zasilają zarzuty, zasób argumentów i rejestr szans procesowych"
+        },
+        {
+          "postepowanie": "PIONOWE",
+          "identyfikator": "pionowe/strategia-zaskarzenia",
+          "czynnosc": "Strategia zaskarżenia",
+          "wykonawca": "referent_sprawozdawca",
+          "odrebnie_powolany": false,
+          "material_wejsciowy": "zarzuty z Analizy zarzutów; ustalenia Poszukiwania argumentu rozstrzygającego; wpisy Mapy Sprawy",
+          "kontrole": [
+            "kontrola_pochodzenie_zrodel",
+            "kontrola_wiernosc_przywolan",
+            "kontrola_spojnosc_ustalen",
+            "kontrola_kompletnosc_prekluzja",
+            "kontrola_ocena_zbiorcza"
+          ],
+          "kontrole_nierozpoznane": [],
+          "kontrole_uwaga": "",
+          "wymaga_lex": true,
+          "narzedzia": [
+            "kontrola_pochodzenie_zrodel",
+            "kontrola_wiernosc_przywolan",
+            "kontrola_spojnosc_ustalen",
+            "kontrola_kompletnosc_prekluzja",
+            "kontrola_ocena_zbiorcza",
+            "lex_szukaj",
+            "lex_pakiet",
+            "lex_wiernosc_cytatu"
+          ],
+          "punkty_decyzyjne": "dobór zasadniczej linii procesowej zaskarżenia z Oceną linii procesowej; postać podstawowa linii i zasób argumentów; po przyjęciu ustaleń bieg kieruje się do sądu próbnego i rozstrzygnięcia Starszego Referenta, na zasadach wspólnych"
+        }
+      ]
+    },
+    "poziome": {
+      "nazwa": "POZIOME",
+      "liczba_czynnosci": 4,
+      "czynnosci": [
+        {
+          "postepowanie": "POZIOME",
+          "identyfikator": "poziome/zarejestrowanie-postepowania-incydentalnego",
+          "czynnosc": "Zarejestrowanie postępowania incydentalnego",
+          "wykonawca": "starszy_referent",
+          "odrebnie_powolany": false,
+          "material_wejsciowy": "zarządzenie",
+          "kontrole": [],
+          "kontrole_nierozpoznane": [],
+          "kontrole_uwaga": "",
+          "wymaga_lex": false,
+          "narzedzia": [],
+          "punkty_decyzyjne": "wyodrębnienie postępowania incydentalnego w aktach sprawy z nadaniem numeru toru; wpis do Karty Sprawy"
+        },
+        {
+          "postepowanie": "POZIOME",
+          "identyfikator": "poziome/ustalenie-celu",
+          "czynnosc": "Ustalenie celu",
+          "wykonawca": "referent_sprawozdawca",
+          "odrebnie_powolany": false,
+          "material_wejsciowy": "zarządzenie; wpisy Mapy Sprawy",
+          "kontrole": [
+            "kontrola_dopuszczalnosc",
+            "kontrola_pochodzenie_zrodel",
+            "kontrola_wiernosc_przywolan"
+          ],
+          "kontrole_nierozpoznane": [],
+          "kontrole_uwaga": "",
+          "wymaga_lex": true,
+          "narzedzia": [
+            "kontrola_dopuszczalnosc",
+            "kontrola_pochodzenie_zrodel",
+            "kontrola_wiernosc_przywolan",
+            "lex_szukaj",
+            "lex_pakiet",
+            "lex_wiernosc_cytatu"
+          ],
+          "punkty_decyzyjne": "cel wniosku, oczekiwane rozstrzygnięcie oraz linia wniosku incydentalnego z podstawami"
+        },
+        {
+          "postepowanie": "POZIOME",
+          "identyfikator": "poziome/analiza-formalna",
+          "czynnosc": "Analiza formalna",
+          "wykonawca": "referent_sprawozdawca",
+          "odrebnie_powolany": false,
+          "material_wejsciowy": "wynik czynności Ustalenie celu",
+          "kontrole": [
+            "kontrola_dopuszczalnosc"
+          ],
+          "kontrole_nierozpoznane": [],
+          "kontrole_uwaga": "",
+          "wymaga_lex": false,
+          "narzedzia": [
+            "kontrola_dopuszczalnosc"
+          ],
+          "punkty_decyzyjne": "warunki formalne, dopuszczalność i opłaty od wniosku"
+        },
+        {
+          "postepowanie": "POZIOME",
+          "identyfikator": "poziome/analiza-wplywu",
+          "czynnosc": "Analiza wpływu",
+          "wykonawca": "referent_sprawozdawca",
+          "odrebnie_powolany": false,
+          "material_wejsciowy": "wynik czynności Ustalenie celu; Karta Sprawy i wpisy Mapy Sprawy",
+          "kontrole": [
+            "kontrola_terminy_koszty",
+            "kontrola_spojnosc_ustalen"
+          ],
+          "kontrole_nierozpoznane": [],
+          "kontrole_uwaga": "",
+          "wymaga_lex": false,
+          "narzedzia": [
+            "kontrola_terminy_koszty",
+            "kontrola_spojnosc_ustalen"
+          ],
+          "punkty_decyzyjne": "wpływ na postępowanie główne i jego terminy; po przyjęciu ustaleń bieg kieruje się do sądu próbnego i rozstrzygnięcia Starszego Referenta, na zasadach wspólnych"
+        }
+      ]
+    },
+    "w-sprawie": {
+      "nazwa": "W_SPRAWIE",
+      "liczba_czynnosci": 9,
+      "czynnosci": [
+        {
+          "postepowanie": "W_SPRAWIE",
+          "identyfikator": "w-sprawie/odczyt-akt-glownych",
+          "czynnosc": "Odczyt akt głównych",
+          "wykonawca": "referent_sprawozdawca",
+          "odrebnie_powolany": false,
+          "material_wejsciowy": "`karta-sprawy.md`, `mapa-sprawy.md`, `rejestr-sprawy.md`",
+          "kontrole": [],
+          "kontrole_nierozpoznane": [],
+          "kontrole_uwaga": "",
+          "wymaga_lex": false,
+          "narzedzia": [],
+          "punkty_decyzyjne": "przywrócenie kontekstu ewidencyjnego, ustaleń sprawy i przebiegu czynności w ramach jednej czynności jednego wykonawcy; badanie bezczynności — stwierdzona bezczynność organu stanowi przesłankę czynności na wypadek przewlekłości"
+        },
+        {
+          "postepowanie": "W_SPRAWIE",
+          "identyfikator": "w-sprawie/analiza-zdarzenia",
+          "czynnosc": "Analiza zdarzenia",
+          "wykonawca": "referent_sprawozdawca",
+          "odrebnie_powolany": false,
+          "material_wejsciowy": "zdarzenie; ustalenia Odczytu akt głównych",
+          "kontrole": [
+            "kontrola_terminy_koszty",
+            "kontrola_spojnosc_ustalen"
+          ],
+          "kontrole_nierozpoznane": [],
+          "kontrole_uwaga": "",
+          "wymaga_lex": false,
+          "narzedzia": [
+            "kontrola_terminy_koszty",
+            "kontrola_spojnosc_ustalen"
+          ],
+          "punkty_decyzyjne": "treść zdarzenia, jego skutki procesowe, wpływ na zasadniczą linię procesową oraz na terminy i koszty; monit terminowy na zasadach przedłożeń obligatoryjnych"
+        },
+        {
+          "postepowanie": "W_SPRAWIE",
+          "identyfikator": "w-sprawie/rozstrzygniecie-o-zakresie-dalszych-czynnosci",
+          "czynnosc": "Rozstrzygnięcie o zakresie dalszych czynności",
+          "wykonawca": "starszy_referent",
+          "odrebnie_powolany": false,
+          "material_wejsciowy": "Referat Analizy zdarzenia",
+          "kontrole": [],
+          "kontrole_nierozpoznane": [],
+          "kontrole_uwaga": "",
+          "wymaga_lex": false,
+          "narzedzia": [],
+          "punkty_decyzyjne": "zakres czynności podlegających ponowieniu; przy skutku korzystnym albo neutralnym — praca na aktach głównych i streszczeniach; przy skutku niekorzystnym (zakwalifikowanym w zarządzeniu albo ujawnionym w toku) — zarządzenie pełnej ponownej analizy, wykonywanej przed ujęciem zmian w aktach sprawy, wraz z obowiązkiem rezultatu"
+        },
+        {
+          "postepowanie": "W_SPRAWIE",
+          "identyfikator": "w-sprawie/analiza-akt-trzy-zakresy-pelna-ponowna-analiza",
+          "czynnosc": "Analiza akt — trzy zakresy (pełna ponowna analiza)",
+          "wykonawca": "trzej_referenci_sprawozdawcy",
+          "odrebnie_powolany": true,
+          "material_wejsciowy": "pełne akta źródłowe sprawy; zakresy i materiał według zasad Postępowania Głównego",
+          "kontrole": [],
+          "kontrole_nierozpoznane": [],
+          "kontrole_uwaga": "według zasad Postępowania Głównego",
+          "wymaga_lex": false,
+          "narzedzia": [],
+          "punkty_decyzyjne": "wykonuje się wyłącznie przy skutku niekorzystnym"
+        },
+        {
+          "postepowanie": "W_SPRAWIE",
+          "identyfikator": "w-sprawie/analiza-prawna-pelna-ponowna-analiza",
+          "czynnosc": "Analiza prawna (pełna ponowna analiza)",
+          "wykonawca": "referent_sprawozdawca",
+          "odrebnie_powolany": false,
+          "material_wejsciowy": "według zasad Postępowania Głównego",
+          "kontrole": [
+            "kontrola_pochodzenie_zrodel",
+            "kontrola_spojnosc_ustalen",
+            "kontrola_wiernosc_przywolan"
+          ],
+          "kontrole_nierozpoznane": [],
+          "kontrole_uwaga": "",
+          "wymaga_lex": true,
+          "narzedzia": [
+            "kontrola_pochodzenie_zrodel",
+            "kontrola_spojnosc_ustalen",
+            "kontrola_wiernosc_przywolan",
+            "lex_szukaj",
+            "lex_pakiet",
+            "lex_wiernosc_cytatu"
+          ],
+          "punkty_decyzyjne": "wykonuje się wyłącznie przy skutku niekorzystnym"
+        },
+        {
+          "postepowanie": "W_SPRAWIE",
+          "identyfikator": "w-sprawie/poszukiwanie-argumentu-rozstrzygajacego-pelna-ponowna-analiza",
+          "czynnosc": "Poszukiwanie argumentu rozstrzygającego (pełna ponowna analiza)",
+          "wykonawca": "referent_sprawozdawca",
+          "odrebnie_powolany": true,
+          "material_wejsciowy": "według zasad Postępowania Głównego, z rozszerzeniem o informacje i twierdzenia Prowadzącego sprawę",
+          "kontrole": [
+            "kontrola_pochodzenie_zrodel",
+            "kontrola_wiernosc_przywolan",
+            "kontrola_spojnosc_ustalen"
+          ],
+          "kontrole_nierozpoznane": [],
+          "kontrole_uwaga": "",
+          "wymaga_lex": true,
+          "narzedzia": [
+            "kontrola_pochodzenie_zrodel",
+            "kontrola_wiernosc_przywolan",
+            "kontrola_spojnosc_ustalen",
+            "lex_szukaj",
+            "lex_pakiet",
+            "lex_wiernosc_cytatu"
+          ],
+          "punkty_decyzyjne": "obligatoryjne przy skutku niekorzystnym; obowiązek rezultatu według zasad niniejszego postępowania"
+        },
+        {
+          "postepowanie": "W_SPRAWIE",
+          "identyfikator": "w-sprawie/strategia-procesowa-pelna-ponowna-analiza",
+          "czynnosc": "Strategia procesowa (pełna ponowna analiza)",
+          "wykonawca": "referent_sprawozdawca",
+          "odrebnie_powolany": false,
+          "material_wejsciowy": "według zasad Postępowania Głównego",
+          "kontrole": [
+            "kontrola_pochodzenie_zrodel",
+            "kontrola_wiernosc_przywolan",
+            "kontrola_spojnosc_ustalen",
+            "kontrola_kompletnosc_prekluzja",
+            "kontrola_ocena_zbiorcza"
+          ],
+          "kontrole_nierozpoznane": [],
+          "kontrole_uwaga": "",
+          "wymaga_lex": true,
+          "narzedzia": [
+            "kontrola_pochodzenie_zrodel",
+            "kontrola_wiernosc_przywolan",
+            "kontrola_spojnosc_ustalen",
+            "kontrola_kompletnosc_prekluzja",
+            "kontrola_ocena_zbiorcza",
+            "lex_szukaj",
+            "lex_pakiet",
+            "lex_wiernosc_cytatu"
+          ],
+          "punkty_decyzyjne": "wykonuje się wyłącznie przy skutku niekorzystnym; aktualizuje zasadniczą linię procesową"
+        },
+        {
+          "postepowanie": "W_SPRAWIE",
+          "identyfikator": "w-sprawie/ujecie-zmian-w-aktach-sprawy",
+          "czynnosc": "Ujęcie zmian w aktach sprawy",
+          "wykonawca": "referent_sprawozdawca",
+          "odrebnie_powolany": false,
+          "material_wejsciowy": "zakres ustalony w rozstrzygnięciu o zakresie dalszych czynności; przy pełnej ponownej analizie — jej wyniki",
+          "kontrole": [
+            "kontrola_pokrycie_dowodowe",
+            "kontrola_pochodzenie_zrodel",
+            "kontrola_spojnosc_ustalen",
+            "kontrola_wiernosc_przywolan"
+          ],
+          "kontrole_nierozpoznane": [],
+          "kontrole_uwaga": "",
+          "wymaga_lex": true,
+          "narzedzia": [
+            "kontrola_pokrycie_dowodowe",
+            "kontrola_pochodzenie_zrodel",
+            "kontrola_spojnosc_ustalen",
+            "kontrola_wiernosc_przywolan",
+            "lex_szukaj",
+            "lex_pakiet",
+            "lex_wiernosc_cytatu"
+          ],
+          "punkty_decyzyjne": "ujęcie zmian jednym z czterech sposobów albo cofnięciem czynności, zgodnie z zasadami prowadzenia akt; cofnięcie czynności — obligatoryjne przedłożenie; gdy zmiany obejmują zasadniczą linię procesową, bieg kieruje się do sądu próbnego i rozstrzygnięcia Starszego Referenta, na zasadach wspólnych"
+        },
+        {
+          "postepowanie": "W_SPRAWIE",
+          "identyfikator": "w-sprawie/przygotowanie-posiedzenia",
+          "czynnosc": "Przygotowanie posiedzenia",
+          "wykonawca": "referent_sprawozdawca",
+          "odrebnie_powolany": false,
+          "material_wejsciowy": "wpisy Mapy Sprawy; zasadnicza linia procesowa; powiązanie twierdzeń z dowodami; hipotezy niewiarygodności; zasób argumentów",
+          "kontrole": [
+            "kontrola_pokrycie_dowodowe",
+            "kontrola_spojnosc_ustalen"
+          ],
+          "kontrole_nierozpoznane": [],
+          "kontrole_uwaga": "",
+          "wymaga_lex": false,
+          "narzedzia": [
+            "kontrola_pokrycie_dowodowe",
+            "kontrola_spojnosc_ustalen"
+          ],
+          "punkty_decyzyjne": "wykonuje się, gdy zdarzeniem jest wyznaczenie posiedzenia albo rozprawy bądź gdy zarządzi tak Starszy Referent"
+        }
+      ]
+    },
+    "redakcja": {
+      "nazwa": "REDAKCJA (wspólny odcinek biegu)",
+      "liczba_czynnosci": 7,
+      "czynnosci": [
+        {
+          "postepowanie": "REDAKCJA",
+          "identyfikator": "redakcja/konspekt",
+          "czynnosc": "Konspekt",
+          "wykonawca": "referent_sprawozdawca",
+          "odrebnie_powolany": false,
+          "material_wejsciowy": "linia utrzymana w sądzie próbnym, wektory ryzyka utrzymane, rejestr szans procesowych, wpisy Mapy Sprawy, Karta Sprawy",
+          "kontrole": [],
+          "kontrole_nierozpoznane": [],
+          "kontrole_uwaga": "",
+          "wymaga_lex": false,
+          "narzedzia": [],
+          "punkty_decyzyjne": "przedłożenie Prowadzącemu sprawę do zatwierdzenia konspektu (o ile nie zarządzono odstąpienia od konspektu); bez zatwierdzenia redakcji nie podejmuje się"
+        },
+        {
+          "postepowanie": "REDAKCJA",
+          "identyfikator": "redakcja/opracowania-sprawy",
+          "czynnosc": "Opracowania sprawy",
+          "wykonawca": "starszy_referent",
+          "odrebnie_powolany": false,
+          "material_wejsciowy": "Karta Sprawy, Mapa Sprawy",
+          "kontrole": [],
+          "kontrole_nierozpoznane": [],
+          "kontrole_uwaga": "",
+          "wymaga_lex": false,
+          "narzedzia": [],
+          "punkty_decyzyjne": "sporządzenie odpisu Karty Sprawy, odpisu Mapy Sprawy, Analizy Prawnej oraz Memorandum Sprawy (na zasadach opracowań sprawy i szablonów)"
+        },
+        {
+          "postepowanie": "REDAKCJA",
+          "identyfikator": "redakcja/redakcja",
+          "czynnosc": "Redakcja",
+          "wykonawca": "referent_sprawozdawca",
+          "odrebnie_powolany": false,
+          "material_wejsciowy": "zatwierdzony konspekt albo — przy odstąpieniu — utrzymana zasadnicza linia procesowa i wpisy Mapy Sprawy",
+          "kontrole": [
+            "kontrola_terminy_koszty",
+            "kontrola_pokrycie_dowodowe",
+            "kontrola_kompletnosc_prekluzja",
+            "kontrola_zgodnosc_konspekt",
+            "kontrola_poprawnosc_zarzutow",
+            "kontrola_poprawnosc_jezykowa",
+            "kontrola_pochodzenie_zrodel",
+            "kontrola_wiernosc_przywolan"
+          ],
+          "kontrole_nierozpoznane": [],
+          "kontrole_uwaga": "",
+          "wymaga_lex": true,
+          "narzedzia": [
+            "kontrola_terminy_koszty",
+            "kontrola_pokrycie_dowodowe",
+            "kontrola_kompletnosc_prekluzja",
+            "kontrola_zgodnosc_konspekt",
+            "kontrola_poprawnosc_zarzutow",
+            "kontrola_poprawnosc_jezykowa",
+            "kontrola_pochodzenie_zrodel",
+            "kontrola_wiernosc_przywolan",
+            "lex_szukaj",
+            "lex_pakiet",
+            "lex_wiernosc_cytatu"
+          ],
+          "punkty_decyzyjne": "wynik negatywny — ponowienie redakcji na zasadach postępowania przy uchybieniach"
+        },
+        {
+          "postepowanie": "REDAKCJA",
+          "identyfikator": "redakcja/weryfikacja-koncowa",
+          "czynnosc": "Weryfikacja końcowa",
+          "wykonawca": "starszy_referent",
+          "odrebnie_powolany": false,
+          "material_wejsciowy": "projekt pisma, konspekt (jeżeli sporządzony), akta sprawy",
+          "kontrole": [
+            "kontrola_terminy_koszty",
+            "kontrola_pokrycie_dowodowe",
+            "kontrola_kompletnosc_prekluzja",
+            "kontrola_zgodnosc_konspekt",
+            "kontrola_poprawnosc_zarzutow",
+            "kontrola_poprawnosc_jezykowa",
+            "kontrola_pochodzenie_zrodel",
+            "kontrola_wiernosc_przywolan",
+            "kontrola_spojnosc_ustalen"
+          ],
+          "kontrole_nierozpoznane": [],
+          "kontrole_uwaga": "",
+          "wymaga_lex": true,
+          "narzedzia": [
+            "kontrola_terminy_koszty",
+            "kontrola_pokrycie_dowodowe",
+            "kontrola_kompletnosc_prekluzja",
+            "kontrola_zgodnosc_konspekt",
+            "kontrola_poprawnosc_zarzutow",
+            "kontrola_poprawnosc_jezykowa",
+            "kontrola_pochodzenie_zrodel",
+            "kontrola_wiernosc_przywolan",
+            "kontrola_spojnosc_ustalen",
+            "lex_szukaj",
+            "lex_pakiet",
+            "lex_wiernosc_cytatu"
+          ],
+          "punkty_decyzyjne": "rozstrzygnięcie: dopuszczenie do wydania / zwrot do poprawy ze wskazaniem / odmowa wydania (przy odmowie — przedłożenie Prowadzącemu sprawę)"
+        },
+        {
+          "postepowanie": "REDAKCJA",
+          "identyfikator": "redakcja/pakiet-redakcyjny",
+          "czynnosc": "Pakiet redakcyjny",
+          "wykonawca": "referent_sprawozdawca",
+          "odrebnie_powolany": false,
+          "material_wejsciowy": "pismo dopuszczone do wydania",
+          "kontrole": [
+            "kontrola_terminy_koszty"
+          ],
+          "kontrole_nierozpoznane": [],
+          "kontrole_uwaga": "",
+          "wymaga_lex": false,
+          "narzedzia": [
+            "kontrola_terminy_koszty"
+          ],
+          "punkty_decyzyjne": "wynik czynności Starszy Referent wpisuje do Rejestru Sprawy"
+        },
+        {
+          "postepowanie": "REDAKCJA",
+          "identyfikator": "redakcja/wydanie-dokumentow",
+          "czynnosc": "Wydanie dokumentów",
+          "wykonawca": "starszy_referent",
+          "odrebnie_powolany": false,
+          "material_wejsciowy": "pismo dopuszczone do wydania, pakiet redakcyjny",
+          "kontrole": [],
+          "kontrole_nierozpoznane": [],
+          "kontrole_uwaga": "",
+          "wymaga_lex": false,
+          "narzedzia": [],
+          "punkty_decyzyjne": "egzemplarz dla Prowadzącego sprawę (PDF na dedykowanym szablonie pisma) oraz odpis do akt elektronicznych; odnotowanie w Rejestrze Sprawy i — w zakresie wysyłki — w Dzienniku Korespondencji"
+        },
+        {
+          "postepowanie": "REDAKCJA",
+          "identyfikator": "redakcja/zlozenie-pisma",
+          "czynnosc": "Złożenie pisma",
+          "wykonawca": "starszy_referent",
+          "odrebnie_powolany": false,
+          "material_wejsciowy": "dyspozycja Prowadzącego sprawę",
+          "kontrole": [],
+          "kontrole_nierozpoznane": [],
+          "kontrole_uwaga": "",
+          "wymaga_lex": false,
+          "narzedzia": [],
+          "punkty_decyzyjne": "złożenie wyłącznie na podstawie dyspozycji Prowadzącego sprawę; dyspozycję i czynność złożenia wpisuje się do Rejestru Sprawy"
+        }
+      ]
+    }
+  }
+}
