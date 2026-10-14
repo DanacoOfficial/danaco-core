@@ -1,4 +1,4 @@
-# repositories/danaco-core/deploy — przepis wydania dla `danaco-managed-deploy --project`
+# danaco-core/repository/deploy — przepis wydania dla `danaco-managed-deploy --project`
 
 ## Cel
 Katalog `deploy/` monorepo `danaco-core`: przepis wydania dla `danaco-managed-deploy --project` (`release.conf`, `steps/`, `systemd/`) i konfiguracja wdrożeń.
