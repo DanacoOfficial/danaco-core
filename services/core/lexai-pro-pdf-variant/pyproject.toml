@@ -1,0 +1,39 @@
+# Danaco Core LexAI Pro — manifest projektu i zależności (PEP 621).
+#
+# Jedno źródło metadanych i zależności; requirements.txt pozostaje mirrorem dla
+# `pip install -r`. Pakiet obejmuje poddrzewo serwera (serwer/*).
+
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "danaco-core-lexai-pro"
+version = "0.1.0"
+description = "Danaco Core LexAI Pro — serwer narzędziowy MCP do prowadzenia polskich spraw procesowych"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "Proprietary" }
+authors = [{ name = "Danaco Holding Group sp. z o.o." }]
+keywords = ["legal-tech", "mcp", "danaco", "lex", "pismo procesowe"]
+
+# Zależności obowiązkowe (rdzeń serwera + warstwa semantyczna kolekcji źródeł prawa).
+dependencies = [
+    "mcp>=1.2.0,<2",       # SDK serwera MCP (FastMCP)
+    "python-docx>=1.1.0,<2",  # generatory dokumentów (DOCX)
+    "numpy>=1.24,<3",      # warstwa semantyczna kolekcji źródeł prawa (TF-IDF+SVD offline)
+    "pypdfium2>=4,<5",     # rasteryzacja PDF→obraz dla OCR (PDFium w wheel; Apache-2.0/BSD-3)
+]
+
+[project.optional-dependencies]
+# Łagodna degradacja — instalowane tylko, gdy potrzebne (raportowane przez `srodowisko`).
+ocr = ["pytesseract", "Pillow"]      # OCR skanów (+ systemowy tesseract-ocr-pol)
+pdf = ["pdfplumber", "pdf2image"]    # pdf2image = alternatywny raster (wymaga poppler)
+docx = ["docx2pdf"]                  # fallback DOCX→PDF (wymaga MS Word; LibreOffice preferowany)
+dev = ["pytest>=7", "PyYAML>=6"]     # testy + generator kontraktów czynności
+
+[tool.setuptools.packages.find]
+include = ["serwer*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

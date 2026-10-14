@@ -1,0 +1,21 @@
+{
+  "$komentarz": "Konfiguracja połączenia serwera narzędziowego Danaco Core LexAI Pro. Wariant AKTYWNY: transport HTTP do usługi danaco-mcp na danaco-server (za Caddy mcp.danaco-core.pl; narzędzia lex_* przekazywane do danaco-mcp-lex). Wymaga zmiennej środowiskowej DANACO_MCP_TOKEN (token operatora — pobierz z serwera: klucz DANACO_MCP_TOKEN w /etc/danaco/mcp-lexai-pro.env na danaco-server; odczyt tylko przez sudo). Adres endpointu nie jest sekretem; token TAK — dlatego wyłącznie jako referencja do zmiennej środowiskowej. Wariant offline (stdio, bez LEX) w $wariant_lokalny_stdio: podmień nim wpis mcpServers, gdy pracujesz bez serwera.",
+  "mcpServers": {
+    "danaco-core-lexai-pro": {
+      "type": "http",
+      "url": "https://mcp.danaco-core.pl/mcp",
+      "headers": {
+        "Authorization": "Bearer ${DANACO_MCP_TOKEN}"
+      }
+    }
+  },
+  "$wariant_lokalny_stdio": {
+    "danaco-core-lexai-pro": {
+      "command": "python",
+      "args": ["${CLAUDE_PLUGIN_ROOT}/bootstrap.py"],
+      "env": {
+        "DANACO_MCP_TRANSPORT": "stdio"
+      }
+    }
+  }
+}
