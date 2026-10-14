@@ -12,9 +12,9 @@ Usługi produkcyjne projektu na danaco-server, właściciel, konta admin i agent
 | `README.md` | opis katalogu | admin | tak |
 | `environments/production/cloud/` | Nextcloud cloud.danaco-core.pl: app/html, config/ (compose, override, compose.sh z --env-file /etc/danaco/secrets/danaco-core/cloud/compose.env; bez dowiązania .env), data/{files,db,redis} — z danaco-web | przeprowadzka VPS | tak |
 | `environments/production/lexai-pro/` | serwer MCP lexai-pro (usługa danaco-mcp-lex, 127.0.0.1:8765): app/ (kod z danaco-data), data/baza-lex (lex.db i pozostałe pliki bazy) | przeprowadzka VPS | tak |
-| `.venv-most/` | środowisko Pythona mostów LEX: interpreter usług danaco-lex-api, danaco-lex-repo, danaco-lex-most-{ekancelaria,pp,witryna} (kod w /danaco-server/danaco-projects/danaco-lex/most). Nie usuwać bez przepięcia tych usług. Zawartość zarządzana przez venv (Python 3.13 z danaco-services/runtimes). | przeprowadzka | tak |
 | `.git/` | repozytorium git projektu (opisy i układ katalogów; kod, dane i sekrety poza nim według `.gitignore`). Zawartość zarządzana przez git. | admin (08.10.2026) | tak |
 | `.gitignore` | wykluczenia repozytorium projektu: dane środowisk, wydania, sekrety, zagnieżdżone repozytoria | admin (08.10.2026) | tak |
+| `releases/` | wydania (przygotowane, puste do wydania końcowego); plan przełączenia w README katalogu | skrypty wydań | tak |
 | `repositories/` | repozytoria Danaco Core: `mosty-mcp/` (usługa danaco-mcp, 127.0.0.1:8766), `serwer-mcp-stdio/` (MCP na stdio: healthcheck, rotacja tokenu, transport awaryjny), `baza-lex-silnik/` (API, silnik, witryna, zasilanie bazy LEX), `baza-lex-asystent-pdf/` (asystent, LexAI Pro, PDF; usługa danaco-lex-pdf), `wspolne/` (narzędzia, monitoring, design system, lustra repozytoriów). Zawartość zarządzana przez git. | przeprowadzka | tak |
 | `docs/Danaco-Core-LexAI-Pro-0.1.0.zip` | paczka wydania LexAI Pro 0.1.0 | właściciel | tak |
 | `docs/USTALENIA-MIGRACJA-20260911.md` | ustalenia migracji z 11.09.2026 (dokument historyczny) | właściciel | tak |
