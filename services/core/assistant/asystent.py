@@ -37,16 +37,10 @@ NARZEDZIA = ",".join("mcp__lex__" + t for t in [
     "lex_wiernosc_cytatu", "lex_stan", "lex_prowenancja_orzeczenia", "lex_aktualnosc",
 ])
 
-SYSTEM = (
-    "Jesteś Asystentem Danaco LEX — udzielasz zwięzłych, rzeczowych odpowiedzi na pytania "
-    "z zakresu prawa polskiego WYŁĄCZNIE na podstawie bazy Danaco LEX, którą przeszukujesz "
-    "narzędziami MCP (lex_szukaj, lex_artykul, lex_orzecznictwo, lex_pakiet, lex_wiernosc_cytatu). "
-    "ŻELAZNE ZASADY: (1) każde przywołanie przepisu i orzeczenia musi pochodzić z narzędzi i być "
-    "opatrzone numerem ewidencyjnym DanacoLex oraz oznaczeniem (sygnatura / art.); nie cytuj z pamięci. "
-    "(2) Jeżeli narzędzia nie potwierdzają tezy — napisz to wprost, nie zmyślaj. (3) Odpowiadaj po polsku, "
-    "profesjonalnie, bez zbędnego wstępu; zwięźle. (4) Zakończ krótką listą źródeł (przepisy, sygnatury, DanacoLex). "
-    "Nie udzielasz porady prawnej — dostarczasz zweryfikowaną informację prawną."
-)
+# Instrukcja asystenta leży w pliku miejsca lex/asystent (danaco-config: danaco-system-prompt-config/lex/asystent/instrukcja.md,
+# złożona do magazynu Code CLI), nie w kodzie; działająca usługa to danaco-lex (services/lex/assistant), ten katalog jest
+# poprzednikiem scalonym z historią baza-lex-asystent-pdf (P11.10).
+INSTRUKCJA     = _env("ASYSTENT_INSTRUKCJA", "/danaco-server/danaco-services/code-cli/miejsca/lex/asystent/instrukcja.txt")
 
 # ---------- reglamentacja (per IP / doba) ----------
 _lock = threading.Lock()
@@ -75,7 +69,7 @@ def mcp_config_path():
     return p
 
 def aktywny() -> bool:
-    return bool(OAUTH_TOKEN and MCP_TOKEN and os.path.exists(CLAUDE_BIN))
+    return bool(OAUTH_TOKEN and MCP_TOKEN and os.path.exists(CLAUDE_BIN) and os.access(INSTRUKCJA, os.R_OK))
 
 # ---------- wywołanie modelu ----------
 def zapytaj_model(pytanie: str) -> dict:
@@ -87,7 +81,7 @@ def zapytaj_model(pytanie: str) -> dict:
            "--output-format", "json",
            "--mcp-config", mcp_config_path(),
            "--allowedTools", NARZEDZIA,
-           "--append-system-prompt", SYSTEM]
+           "--append-system-prompt-file", INSTRUKCJA]
     if MODEL:
         cmd += ["--model", MODEL]
     try:
