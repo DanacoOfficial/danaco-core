@@ -8,7 +8,7 @@ After=danaco-mcp-lex.service
 
 [Service]
 Type=simple
-User=danaco-serwis
+User=danaco-lex-api-service
 Group=danaco-projekty
 # P11: kod z wydania (services/core/mcp-servers/serwer-lexai-pro; dawniej repositories/mosty-mcp/mosty/serwer-lexai-pro),
 # środowisko Pythona runtimes/venv-core-mcp (S-7 B).

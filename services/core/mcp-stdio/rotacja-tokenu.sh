@@ -36,7 +36,7 @@ set -euo pipefail
 
 # ── Ścieżki i stałe ──────────────────────────────────────────────────────────
 # Po przeprowadzce (audyt 07.10.2026): plik usługi danaco-mcp na danaco-server.
-# Uruchamiać przez sudo (plik root:danaco-serwis 0640). Token do danaco-mcp-lex
+# Uruchamiać przez sudo (plik root:danaco-lex-api-service 0640). Token do danaco-mcp-lex
 # (DANACO_LEX_ZDALNY_TOKEN) jest oddzielny i ta rotacja go nie dotyka.
 ENV_MCP="${DANACO_MCP_PLIK_ENV:-/etc/danaco/mcp-lexai-pro.env}"
 CLAUDE_JSON="${HOME}/.claude.json"

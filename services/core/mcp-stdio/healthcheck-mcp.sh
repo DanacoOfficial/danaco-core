@@ -17,7 +17,7 @@
 #   DANACO_HEALTHCHECK_TIMEOUT  limit czasu jednego żądania w s (domyślnie 30)
 #   DANACO_MCP_TOKEN            token Bearer; gdy pusty — z pliku
 #   DANACO_MCP_PLIK_ENV         (domyślnie /etc/danaco/mcp-lexai-pro.env, czytelny
-#                               dla root i grupy danaco-serwis)
+#                               dla root i grupy danaco-lex-api-service)
 #
 # KODY WYJŚCIA (zgodne z owijką danaco-pilot healthcheck-cron.sh):
 #   0  OK — narzędzie MCP odpowiedziało poprawnie

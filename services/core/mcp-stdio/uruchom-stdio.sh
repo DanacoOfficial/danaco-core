@@ -11,7 +11,7 @@
 # usługa danaco-mcp (mosty-mcp/mosty/serwer-lexai-pro), zamiast dawnego
 # /opt/danaco/mcp-server (VPS, nie istnieje). Konfiguracja: plik usługi
 # /etc/danaco/mcp-lexai-pro.env, jeśli jest czytelny dla wywołującego
-# (root / grupa danaco-serwis); w przeciwnym razie narzędzia lex_* czytają
+# (root / grupa danaco-lex-api-service); w przeciwnym razie narzędzia lex_* czytają
 # lokalny plik bazy lex.db w trybie tylko do odczytu (DANACO_LEX_DB).
 #
 # Danaco Core CRS / © Danaco Holding Group

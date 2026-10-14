@@ -276,7 +276,7 @@ Stan docelowy po etapie 3. Na tym dysku nie ma repozytorium, źródeł ani `node
 ```
 /produkcja/                    755  root:root
 │
-├── e-kancelaria/                     750  ekancelaria:ekancelaria
+├── e-kancelaria/                     750  danaco-e-kancelaria-site:danaco-e-kancelaria-site
 │   ├── wydania/                      755  ekancelaria     trzy ostatnie
 │   │   └── 2026-09-11-nazwa/         755  ekancelaria
 │   │       ├── server.js                                  z .next/standalone
