@@ -1,0 +1,63 @@
+# Wzorzec .gitignore repozytorium projektu w układzie monorepo (plan przebudowy, P11 krok 3; B1 §6, B2 U1).
+# Kopiowany do repositories/danaco-<projekt>/.gitignore; reguły własne projektu dopisuje się na końcu.
+
+# Zależności i środowiska języków
+node_modules/
+.pnpm-store/
+.venv/
+.venv-*/
+.danaco-venv/
+__pycache__/
+*.pyc
+# Katalogi o nazwach ogólnych zakotwiczone w korzeniu (R10 weryfikacji P11): `src/data/`, `design/…/build/` aplikacji
+# bywają kodem. Wyniki budowy, dane i dzienniki programu w podkatalogu dopisuje się jawnie w regułach projektu na końcu,
+# np. `/services/<produkt>/<usługa>/data/`. Kontrola po zmianie: `git ls-files -ci --exclude-standard` = 0.
+/target/
+/vendor/
+
+# Wyniki budowy (miejsce: build/ projektu, poza repozytorium)
+dist/
+/build/
+/out/
+.next/
+.turbo/
+coverage/
+
+# Dane, dzienniki i wydania (miejsce: environments/ i releases/ projektu)
+/data/
+/logs/
+*.log
+/releases/
+/environments/
+
+# Sekrety (miejsce: /etc/danaco/secrets/danaco-<projekt>/); wzory bez wartości wolno śledzić
+.env
+.env.*
+!.env.example
+!.env.przyklad
+_backups_env_*
+*.pem
+*.key
+*.p12
+*.pfx
+id_ed25519*
+id_rsa*
+
+# Narzędzia pracy (nie są częścią projektu)
+.claude/worktrees/
+.idea/
+.vscode/
+*.swp
+.DS_Store
+
+# --- danaco-core ------------------------------------------------------------------------------------------------
+# Treści spraw klientów — nigdy do repozytorium (reguła z mosty-mcp).
+Katalog spraw procesowych/
+dane-akt-klientow/
+repozytorium-akt/
+repertorium/
+**/akta/
+Pisma/
+magazyn-spraw.json
+*.haslo
+*.klucz
