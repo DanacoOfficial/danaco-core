@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-plugin.json",
+  "name": "danaco-core-lexai-pro",
+  "displayName": "DANACO CORE LEXAI PRO",
+  "version": "0.1.0",
+  "description": "System obsługi spraw prowadzonych przez kancelarie prawne — tok od przyjęcia korespondencji do wydania pisma, zgodny z projektem architektury merytorycznej Danaco Core CRS.",
+  "author": {
+    "name": "Danaco Holding Group Sp. z o.o.",
+    "url": "https://danaco-group.pl"
+  },
+  "license": "SEE LICENSE IN LICENCJA.md",
+  "keywords": ["prawo", "kancelaria", "postępowanie", "pisma-procesowe", "danaco"]
+}
