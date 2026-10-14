@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Zapas sekcji „Repozytorium instytucji": odczyt wprost z /srv/danaco/danaco-instytucje/instytucje.db.
+"""Zapas sekcji „Repozytorium instytucji": odczyt wprost z /danaco-server/danaco-projects/danaco-lex-instytucje/produkcja/biezaca/instytucje.db.
 
 Sekcja witryny jest cienkim klientem API instytucji (:8772). Ten moduł jest jej
 zapasem na wypadek, gdy API nie odpowiada: te same trasy odpowiadają wtedy
@@ -26,7 +26,7 @@ import unicodedata
 from pathlib import Path
 
 SCIEZKA_BAZY = Path(os.environ.get("DANACO_INSTYTUCJE_DB",
-                                   "/srv/danaco/danaco-instytucje/instytucje.db"))
+                                   "/danaco-server/danaco-projects/danaco-lex-instytucje/produkcja/biezaca/instytucje.db"))
 _lokalne = threading.local()
 
 LIMIT_OBSZAROW = 400          # tyle samo, co na karcie jednostki w API
