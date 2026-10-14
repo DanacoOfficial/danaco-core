@@ -1,0 +1,7 @@
+# Wzorzec odwrotnego proxy (Caddy) dla serwera MCP na danaco-system.
+# Domena docelowa ustalana przy wdrożeniu (wpis DNS na 57.128.253.74).
+# Caddy samoczynnie pozyskuje i odnawia certyfikat (Let's Encrypt).
+
+# mcp.danaco-core.pl {
+#     reverse_proxy /mcp* 127.0.0.1:8760
+# }

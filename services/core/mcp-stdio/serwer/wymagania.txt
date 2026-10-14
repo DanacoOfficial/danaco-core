@@ -1,0 +1,8 @@
+# Składniki serwera MCP Danaco LexAI Pro.
+mcp>=1.2.0,<2
+uvicorn>=0.30
+python-docx>=1.0
+pdfplumber>=0.11
+pypdfium2>=4.30
+pytesseract>=0.3.10
+Pillow>=10.0
