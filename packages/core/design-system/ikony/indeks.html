@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Danaco — Ikonografia</title>
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  body{margin:0;background:var(--dn-tlo);color:var(--dn-tekst);font-family:var(--dn-ff-bazowa);padding:32px}
+  h1{font-family:var(--dn-ff-naglowek);font-weight:600;font-size:34px;margin:0 0 4px}
+  .sub{color:var(--dn-tekst-3);margin:0 0 24px;font-size:14px}
+  .pasek{display:flex;gap:12px;align-items:center;margin-bottom:24px;flex-wrap:wrap}
+  button{font-family:inherit;font-size:12px;font-weight:600;padding:8px 14px;border-radius:8px;
+    border:1px solid var(--dn-obrys-mocny);background:var(--dn-powierzchnia);color:var(--dn-tekst);cursor:pointer}
+  input{padding:8px 12px;border:1px solid var(--dn-obrys-mocny);border-radius:8px;background:var(--dn-powierzchnia);
+    color:var(--dn-tekst);font-family:inherit;font-size:14px;min-width:220px}
+  input:focus{outline:none;border-color:var(--dn-focus);box-shadow:0 0 0 3px var(--dn-focus-cien)}
+  .siatka{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:12px}
+  .komorka{display:flex;flex-direction:column;align-items:center;gap:10px;padding:18px 10px;
+    border:1px solid var(--dn-obrys);border-radius:10px;background:var(--dn-panel);text-align:center}
+  .komorka:hover{border-color:var(--dn-akcent);box-shadow:var(--dn-cien-zloto)}
+  .komorka svg{width:28px;height:28px;color:var(--dn-akcent-txt)}
+  .komorka .nm{font-size:11px;color:var(--dn-tekst-2);font-family:var(--dn-ff-mono);word-break:break-all}
+  .logo{width:64px;height:64px}
+</style>
+</head>
+<body class="dn">
+  <div style="display:flex;align-items:center;gap:16px;margin-bottom:8px">
+    <div>
+      <h1>Danaco — Ikonografia</h1>
+      <p class="sub">Zestaw ujednolicony: siatka 24×24, obrys 1,7 px, <code>stroke="currentColor"</code>, zaokrąglone końce.</p>
+    </div>
+  </div>
+  <div class="pasek">
+    <input id="szukaj" type="search" placeholder="Filtruj ikony…" oninput="filtruj()">
+    <button onclick="motyw()">Przełącz motyw</button>
+    <span class="sub" id="licznik" style="margin:0"></span>
+  </div>
+  <div class="siatka" id="siatka"></div>
+<script>
+const IKONY = "archiwum blad dokument dom dzwonek filtr folder globus gwiazdka info kalendarz karta-przegladarki klodka koperta kosz ksiezyc link-zewnetrzny menu odpowiedz odswiez oko olowek ostrzezenie plus pobierz ptaszek ptaszek-kolo slonce spinacz strzalka-dol strzalka-lewo strzalka-prawo szukaj tarcza ustawienia uzytkownik waga wiecej wyslij zamknij zegar".split(" ");
+const siatka = document.getElementById('siatka');
+async function render(){
+  siatka.innerHTML='';
+  for(const nm of IKONY){
+    const svg = await (await fetch(nm+'.svg')).text();
+    const div = document.createElement('div');
+    div.className='komorka'; div.dataset.nm=nm;
+    div.innerHTML = svg + '<span class="nm">'+nm+'</span>';
+    div.title='Kliknij, aby skopiować nazwę';
+    div.onclick=()=>navigator.clipboard&&navigator.clipboard.writeText(nm);
+    siatka.appendChild(div);
+  }
+  document.getElementById('licznik').textContent = IKONY.length+' ikon';
+}
+function filtruj(){
+  const q=document.getElementById('szukaj').value.toLowerCase();
+  document.querySelectorAll('.komorka').forEach(k=>k.style.display=k.dataset.nm.includes(q)?'':'none');
+}
+function motyw(){
+  const h=document.documentElement;
+  h.dataset.theme = h.dataset.theme==='dark'?'light':'dark';
+}
+render();
+</script>
+</body>
+</html>

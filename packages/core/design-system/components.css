@@ -1,0 +1,342 @@
+/* ============================================================================
+   DANACO — SYSTEM PROJEKTOWY · BIBLIOTEKA KOMPONENTÓW
+   Wymaga: tokens.css (zmienne --dn-*). Czysty CSS, bez frameworka.
+   Prefiks klas: .dn-  (bezkolizyjnie względem Hub/Mail/Lynx).
+   Działa w motywie jasnym i ciemnym — sterowanym atrybutem data-theme.
+   ============================================================================ */
+
+/* -------------------------------------------------------------------------- *
+ * BAZA / RESET miękki                                                         *
+ * -------------------------------------------------------------------------- */
+.dn { box-sizing: border-box; }
+.dn *, .dn *::before, .dn *::after { box-sizing: border-box; }
+
+.dn-korpus {
+  margin: 0;
+  background: var(--dn-tlo);
+  color: var(--dn-tekst);
+  font-family: var(--dn-ff-bazowa);
+  font-size: var(--dn-fs-base);
+  line-height: var(--dn-lh-bazowy);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  transition: background var(--dn-czas-2) var(--dn-ease), color var(--dn-czas-2) var(--dn-ease);
+}
+
+/* Typografia użytkowa */
+.dn-nagl { font-family: var(--dn-ff-naglowek); font-weight: var(--dn-fw-semibold); letter-spacing: var(--dn-ls-nagl); line-height: var(--dn-lh-ciasny); color: var(--dn-tekst); margin: 0; }
+.dn-nagl-1 { font-size: var(--dn-fs-3xl); }
+.dn-nagl-2 { font-size: var(--dn-fs-2xl); }
+.dn-nagl-3 { font-size: var(--dn-fs-xl); }
+.dn-etykieta { font-size: var(--dn-fs-xs); font-weight: var(--dn-fw-bold); letter-spacing: var(--dn-ls-caps); text-transform: uppercase; color: var(--dn-tekst-3); }
+.dn-mono { font-family: var(--dn-ff-mono); }
+.dn-muted { color: var(--dn-tekst-3); }
+.dn-mala { font-size: var(--dn-fs-sm); }
+
+/* Fokus klawiaturowy — spójny pierścień złoty dla wszystkich elementów */
+.dn :focus-visible {
+  outline: 2px solid var(--dn-focus);
+  outline-offset: 2px;
+  border-radius: var(--dn-r-xs);
+}
+
+/* -------------------------------------------------------------------------- *
+ * PRZYCISKI                                                                   *
+ * -------------------------------------------------------------------------- */
+.dn-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--dn-od-2);
+  padding: 9px 16px;
+  font-family: inherit; font-size: var(--dn-fs-sm); font-weight: var(--dn-fw-semibold);
+  letter-spacing: 0.01em; line-height: 1;
+  border: 1px solid var(--dn-obrys-mocny);
+  border-radius: var(--dn-r-sm);
+  background: var(--dn-powierzchnia); color: var(--dn-tekst);
+  cursor: pointer; white-space: nowrap; user-select: none;
+  transition: background var(--dn-czas-1) var(--dn-ease), border-color var(--dn-czas-1) var(--dn-ease),
+              box-shadow var(--dn-czas-1) var(--dn-ease), transform var(--dn-czas-1) var(--dn-ease), color var(--dn-czas-1) var(--dn-ease);
+}
+.dn-btn:hover { background: var(--dn-hover); border-color: var(--dn-tekst-3); }
+.dn-btn:active { transform: translateY(1px); }
+.dn-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+.dn-btn svg { width: 16px; height: 16px; flex: none; }
+
+/* Główny — granat */
+.dn-btn--glowny { background: var(--dn-marka); border-color: var(--dn-marka); color: var(--dn-tekst-inv); }
+.dn-btn--glowny:hover { background: var(--dn-marka-hover); border-color: var(--dn-marka-hover); }
+
+/* Złoty — sygnaturowy akcent (CTA) */
+.dn-btn--zloty {
+  background: linear-gradient(135deg, var(--dn-zloto-400) 0%, var(--dn-zloto-500) 100%);
+  border-color: var(--dn-zloto-600); color: #1A2233;
+  box-shadow: var(--dn-cien-zloto);
+}
+.dn-btn--zloty:hover { background: linear-gradient(135deg, var(--dn-zloto-300) 0%, var(--dn-zloto-400) 100%); transform: translateY(-1px); }
+
+/* Zarys (secondary) */
+.dn-btn--zarys { background: transparent; border-color: var(--dn-obrys-mocny); color: var(--dn-tekst-2); }
+.dn-btn--zarys:hover { border-color: var(--dn-akcent); color: var(--dn-akcent-txt); background: var(--dn-akcent-tlo); }
+
+/* Duch (ghost) */
+.dn-btn--duch { background: transparent; border-color: transparent; color: var(--dn-tekst-2); }
+.dn-btn--duch:hover { background: var(--dn-hover); color: var(--dn-tekst); }
+
+/* Niebezpieczny */
+.dn-btn--blad { background: transparent; border-color: var(--dn-blad-br); color: var(--dn-blad-fg); }
+.dn-btn--blad:hover { background: var(--dn-blad-bg); border-color: var(--dn-blad-fg); }
+
+/* Rozmiary */
+.dn-btn--sm { padding: 6px 11px; font-size: var(--dn-fs-xs); }
+.dn-btn--lg { padding: 12px 22px; font-size: var(--dn-fs-base); border-radius: var(--dn-r-md); }
+
+/* Przycisk-ikona */
+.dn-btn-ikona {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 36px; height: 36px; padding: 0;
+  border: 1px solid transparent; border-radius: var(--dn-r-sm);
+  background: transparent; color: var(--dn-tekst-2); cursor: pointer;
+  transition: background var(--dn-czas-1) var(--dn-ease), color var(--dn-czas-1) var(--dn-ease);
+}
+.dn-btn-ikona:hover { background: var(--dn-hover); color: var(--dn-tekst); }
+.dn-btn-ikona svg { width: 18px; height: 18px; }
+
+/* -------------------------------------------------------------------------- *
+ * POLA FORMULARZY                                                            *
+ * -------------------------------------------------------------------------- */
+.dn-pole { display: block; margin-bottom: var(--dn-od-4); }
+.dn-pole > .dn-pole-etykieta {
+  display: block; font-size: var(--dn-fs-sm); font-weight: var(--dn-fw-semibold);
+  color: var(--dn-tekst-2); margin-bottom: 6px;
+}
+.dn-input, .dn-select, .dn-textarea {
+  width: 100%; padding: 9px 12px;
+  font-family: inherit; font-size: var(--dn-fs-base); color: var(--dn-tekst);
+  background: var(--dn-powierzchnia);
+  border: 1px solid var(--dn-obrys-mocny); border-radius: var(--dn-r-sm);
+  transition: border-color var(--dn-czas-1) var(--dn-ease), box-shadow var(--dn-czas-1) var(--dn-ease);
+}
+.dn-textarea { resize: vertical; min-height: 88px; line-height: var(--dn-lh-bazowy); }
+.dn-input::placeholder, .dn-textarea::placeholder { color: var(--dn-tekst-3); }
+.dn-input:focus, .dn-select:focus, .dn-textarea:focus {
+  outline: none; border-color: var(--dn-focus);
+  box-shadow: 0 0 0 3px var(--dn-focus-cień);
+}
+.dn-input:disabled, .dn-select:disabled, .dn-textarea:disabled { opacity: 0.6; cursor: not-allowed; }
+.dn-input--blad, .dn-textarea--blad { border-color: var(--dn-blad-fg); }
+.dn-input--blad:focus { box-shadow: 0 0 0 3px var(--dn-blad-bg); }
+.dn-pomoc { font-size: var(--dn-fs-sm); color: var(--dn-tekst-3); margin-top: 5px; }
+.dn-pomoc--blad { color: var(--dn-blad-fg); }
+
+.dn-select {
+  appearance: none; padding-right: 34px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236E7A93' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 11px center;
+}
+
+/* Przełącznik (toggle) */
+.dn-suwak { position: relative; display: inline-block; width: 40px; height: 22px; flex: none; cursor: pointer; }
+.dn-suwak input { position: absolute; opacity: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+.dn-suwak-tor { position: absolute; inset: 0; border-radius: var(--dn-r-pill); background: var(--dn-obrys-mocny); transition: background var(--dn-czas-2) var(--dn-ease); }
+.dn-suwak-tor::after { content: ""; position: absolute; top: 2px; left: 2px; width: 18px; height: 18px; border-radius: 50%; background: #fff; box-shadow: var(--dn-cien-1); transition: transform var(--dn-czas-2) var(--dn-ease); }
+.dn-suwak input:checked + .dn-suwak-tor { background: linear-gradient(135deg, var(--dn-zloto-400), var(--dn-zloto-500)); }
+.dn-suwak input:checked + .dn-suwak-tor::after { transform: translateX(18px); }
+.dn-suwak input:focus-visible + .dn-suwak-tor { box-shadow: 0 0 0 3px var(--dn-focus-cień); }
+
+/* Checkbox / radio (akcent) */
+.dn-check { accent-color: var(--dn-zloto-500); width: 16px; height: 16px; }
+
+/* -------------------------------------------------------------------------- *
+ * KARTY                                                                       *
+ * -------------------------------------------------------------------------- */
+.dn-karta {
+  background: var(--dn-panel);
+  border: 1px solid var(--dn-obrys);
+  border-radius: var(--dn-r-md);
+  box-shadow: var(--dn-cien-1);
+  overflow: hidden;
+}
+.dn-karta--interaktywna { cursor: pointer; transition: border-color var(--dn-czas-2) var(--dn-ease), box-shadow var(--dn-czas-2) var(--dn-ease), transform var(--dn-czas-2) var(--dn-ease); }
+.dn-karta--interaktywna:hover { border-color: var(--dn-akcent); box-shadow: var(--dn-cien-zloto); transform: translateY(-2px); }
+.dn-karta-naglowek { padding: var(--dn-od-4) var(--dn-od-5); border-bottom: 1px solid var(--dn-obrys-subtelny); display: flex; align-items: center; gap: var(--dn-od-3); }
+.dn-karta-tytul { font-family: var(--dn-ff-naglowek); font-size: var(--dn-fs-lg); font-weight: var(--dn-fw-semibold); margin: 0; }
+.dn-karta-tresc { padding: var(--dn-od-5); }
+.dn-karta-stopka { padding: var(--dn-od-3) var(--dn-od-5); border-top: 1px solid var(--dn-obrys-subtelny); background: var(--dn-powierzchnia-2); display: flex; gap: var(--dn-od-2); justify-content: flex-end; }
+/* Wstęga akcentu (opcjonalny górny pasek złoty) */
+.dn-karta--akcent { border-top: 3px solid var(--dn-akcent); }
+
+/* -------------------------------------------------------------------------- *
+ * PLAKIETKI / STATUSY                                                         *
+ * -------------------------------------------------------------------------- */
+.dn-plakietka {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 2px 9px; border-radius: var(--dn-r-pill);
+  font-size: var(--dn-fs-xs); font-weight: var(--dn-fw-semibold); line-height: 1.6;
+  border: 1px solid var(--dn-obrys); color: var(--dn-tekst-2); background: var(--dn-powierzchnia-2);
+}
+.dn-plakietka--zloto  { background: var(--dn-akcent-tlo); border-color: var(--dn-akcent-obrys); color: var(--dn-akcent-txt); }
+.dn-plakietka--sukces { background: var(--dn-sukces-bg); border-color: var(--dn-sukces-br); color: var(--dn-sukces-fg); }
+.dn-plakietka--ostrz  { background: var(--dn-ostrz-bg);  border-color: var(--dn-ostrz-br);  color: var(--dn-ostrz-fg); }
+.dn-plakietka--blad   { background: var(--dn-blad-bg);   border-color: var(--dn-blad-br);   color: var(--dn-blad-fg); }
+.dn-plakietka--info   { background: var(--dn-info-bg);   border-color: var(--dn-info-br);   color: var(--dn-info-fg); }
+.dn-plakietka--wersaliki { text-transform: uppercase; letter-spacing: var(--dn-ls-caps); font-size: 9.5px; font-weight: var(--dn-fw-bold); }
+
+/* Kropka stanu */
+.dn-kropka { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--dn-tekst-3); flex: none; }
+.dn-kropka--sukces { background: var(--dn-sukces); box-shadow: 0 0 0 3px var(--dn-sukces-bg); }
+.dn-kropka--ostrz  { background: var(--dn-ostrz);  box-shadow: 0 0 0 3px var(--dn-ostrz-bg); }
+.dn-kropka--blad   { background: var(--dn-blad);   box-shadow: 0 0 0 3px var(--dn-blad-bg); }
+
+/* -------------------------------------------------------------------------- *
+ * ZAKŁADKI                                                                    *
+ * -------------------------------------------------------------------------- */
+/* Wariant podkreślony */
+.dn-zakladki { display: flex; gap: var(--dn-od-1); border-bottom: 1px solid var(--dn-obrys); }
+.dn-zakladka {
+  padding: 10px 16px; font-size: var(--dn-fs-sm); font-weight: var(--dn-fw-semibold);
+  color: var(--dn-tekst-3); background: none; border: none; cursor: pointer;
+  border-bottom: 2px solid transparent; margin-bottom: -1px;
+  transition: color var(--dn-czas-1) var(--dn-ease), border-color var(--dn-czas-1) var(--dn-ease);
+}
+.dn-zakladka:hover { color: var(--dn-tekst); }
+.dn-zakladka[aria-selected="true"], .dn-zakladka.dn-aktywna { color: var(--dn-akcent-txt); border-bottom-color: var(--dn-akcent); }
+
+/* Wariant pigułkowy (segmentowany) */
+.dn-zakladki--pigulki { display: inline-flex; gap: 3px; padding: 4px; background: var(--dn-powierzchnia-2); border-radius: var(--dn-r-md); border: none; }
+.dn-zakladki--pigulki .dn-zakladka { border: none; margin: 0; border-radius: var(--dn-r-sm); padding: 7px 14px; }
+.dn-zakladki--pigulki .dn-zakladka[aria-selected="true"], .dn-zakladki--pigulki .dn-zakladka.dn-aktywna { background: var(--dn-panel); color: var(--dn-tekst); box-shadow: var(--dn-cien-1); }
+
+/* -------------------------------------------------------------------------- *
+ * TABELA                                                                      *
+ * -------------------------------------------------------------------------- */
+.dn-tabela-owijka { border: 1px solid var(--dn-obrys); border-radius: var(--dn-r-md); overflow: hidden; background: var(--dn-panel); }
+.dn-tabela { width: 100%; border-collapse: collapse; font-size: var(--dn-fs-sm); }
+.dn-tabela thead th {
+  text-align: left; padding: 11px 16px; background: var(--dn-powierzchnia-2);
+  font-size: var(--dn-fs-xs); font-weight: var(--dn-fw-bold); letter-spacing: 0.04em; text-transform: uppercase;
+  color: var(--dn-tekst-3); border-bottom: 1px solid var(--dn-obrys);
+}
+.dn-tabela tbody td { padding: 11px 16px; border-bottom: 1px solid var(--dn-obrys-subtelny); color: var(--dn-tekst); }
+.dn-tabela tbody tr:last-child td { border-bottom: none; }
+.dn-tabela tbody tr { transition: background var(--dn-czas-1) var(--dn-ease); }
+.dn-tabela tbody tr:hover { background: var(--dn-hover); }
+.dn-tabela--paski tbody tr:nth-child(even) { background: var(--dn-powierzchnia-2); }
+.dn-tabela--paski tbody tr:nth-child(even):hover { background: var(--dn-hover); }
+
+/* -------------------------------------------------------------------------- *
+ * PASEK NAWIGACJI (topbar)                                                    *
+ * -------------------------------------------------------------------------- */
+.dn-pasek {
+  display: flex; align-items: center; gap: var(--dn-od-4);
+  height: var(--dn-topbar-h); padding: 0 var(--dn-od-4);
+  background: var(--dn-marka); color: #fff;
+  border-bottom: 1px solid rgba(0,0,0,0.2);
+}
+.dn-pasek-marka { display: flex; align-items: baseline; gap: 9px; white-space: nowrap; }
+.dn-pasek-marka .dn-logo-nazwa { font-family: var(--dn-ff-naglowek); font-size: var(--dn-fs-xl); font-weight: var(--dn-fw-semibold); letter-spacing: 0.02em; color: #fff; }
+.dn-pasek-marka .dn-logo-nazwa b { color: var(--dn-zloto-300); font-weight: var(--dn-fw-semibold); }
+.dn-pasek-marka .dn-logo-dopisek { font-size: 9.5px; font-weight: var(--dn-fw-bold); letter-spacing: 2.5px; text-transform: uppercase; color: rgba(255,255,255,0.55); }
+.dn-pasek .dn-rozpychacz { flex: 1; }
+.dn-pasek .dn-btn-ikona { color: rgba(255,255,255,0.82); }
+.dn-pasek .dn-btn-ikona:hover { background: rgba(255,255,255,0.12); color: #fff; }
+.dn-pasek-szukaj { flex: 1; max-width: 520px; position: relative; display: flex; align-items: center; }
+.dn-pasek-szukaj svg { position: absolute; left: 11px; width: 16px; height: 16px; color: rgba(255,255,255,0.6); pointer-events: none; }
+.dn-pasek-szukaj input {
+  width: 100%; padding: 8px 12px 8px 34px; font-family: inherit; font-size: var(--dn-fs-sm); color: #fff;
+  background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.16); border-radius: var(--dn-r-sm);
+}
+.dn-pasek-szukaj input::placeholder { color: rgba(255,255,255,0.6); }
+.dn-pasek-szukaj input:focus { outline: none; background: rgba(255,255,255,0.18); border-color: var(--dn-zloto-400); }
+
+/* -------------------------------------------------------------------------- *
+ * AWATAR                                                                       *
+ * -------------------------------------------------------------------------- */
+.dn-awatar {
+  display: inline-flex; align-items: center; justify-content: center; flex: none;
+  width: 36px; height: 36px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--dn-granat-400), var(--dn-granat-600));
+  color: #fff; font-size: var(--dn-fs-sm); font-weight: var(--dn-fw-bold);
+  overflow: hidden; user-select: none;
+}
+.dn-awatar img { width: 100%; height: 100%; object-fit: cover; }
+.dn-awatar--zloto { background: linear-gradient(135deg, var(--dn-zloto-400), var(--dn-zloto-600)); color: #1A2233; }
+.dn-awatar--sm { width: 28px; height: 28px; font-size: var(--dn-fs-xs); }
+.dn-awatar--lg { width: 48px; height: 48px; font-size: var(--dn-fs-lg); }
+.dn-awatar--kwadrat { border-radius: var(--dn-r-md); }
+.dn-awatar-stan { position: relative; }
+.dn-awatar-stan::after { content: ""; position: absolute; right: -1px; bottom: -1px; width: 11px; height: 11px; border-radius: 50%; background: var(--dn-sukces); border: 2px solid var(--dn-panel); }
+
+/* -------------------------------------------------------------------------- *
+ * MODAL                                                                        *
+ * -------------------------------------------------------------------------- */
+.dn-nakladka {
+  position: fixed; inset: 0; z-index: 100;
+  display: flex; align-items: center; justify-content: center; padding: var(--dn-od-5);
+  background: var(--dn-nakladka);
+  animation: dn-pojaw var(--dn-czas-2) var(--dn-ease);
+}
+.dn-modal {
+  width: 100%; max-width: 560px; max-height: 92vh;
+  display: flex; flex-direction: column; overflow: hidden;
+  background: var(--dn-panel); border: 1px solid var(--dn-obrys);
+  border-radius: var(--dn-r-lg); box-shadow: var(--dn-cien-lg);
+  animation: dn-wjazd var(--dn-czas-3) var(--dn-ease);
+}
+.dn-modal-naglowek { display: flex; align-items: center; justify-content: space-between; gap: var(--dn-od-3); padding: var(--dn-od-4) var(--dn-od-5); border-bottom: 1px solid var(--dn-obrys); }
+.dn-modal-tytul { font-family: var(--dn-ff-naglowek); font-size: var(--dn-fs-xl); font-weight: var(--dn-fw-semibold); margin: 0; }
+.dn-modal-tresc { padding: var(--dn-od-5); overflow: auto; }
+.dn-modal-stopka { display: flex; justify-content: flex-end; gap: var(--dn-od-2); padding: var(--dn-od-4) var(--dn-od-5); border-top: 1px solid var(--dn-obrys); }
+@keyframes dn-pojaw { from { opacity: 0; } to { opacity: 1; } }
+@keyframes dn-wjazd { from { opacity: 0; transform: translateY(12px) scale(0.98); } to { opacity: 1; transform: none; } }
+
+/* -------------------------------------------------------------------------- *
+ * TOASTY                                                                       *
+ * -------------------------------------------------------------------------- */
+.dn-toasty { position: fixed; bottom: var(--dn-od-6); left: 50%; transform: translateX(-50%); z-index: 200; display: flex; flex-direction: column; gap: var(--dn-od-2); align-items: center; }
+.dn-toast {
+  display: flex; align-items: center; gap: var(--dn-od-3);
+  min-width: 260px; max-width: 440px; padding: 12px 16px;
+  background: var(--dn-granat-800); color: #fff;
+  border: 1px solid var(--dn-granat-500); border-left: 3px solid var(--dn-akcent);
+  border-radius: var(--dn-r-md); box-shadow: var(--dn-cien-lg);
+  font-size: var(--dn-fs-sm); font-weight: var(--dn-fw-medium);
+  animation: dn-wjazd var(--dn-czas-3) var(--dn-ease);
+}
+.dn-toast svg { width: 18px; height: 18px; flex: none; }
+.dn-toast--sukces { border-left-color: var(--dn-sukces-dk); }
+.dn-toast--sukces svg { color: var(--dn-sukces-dk); }
+.dn-toast--blad { border-left-color: var(--dn-blad-dk); }
+.dn-toast--blad svg { color: var(--dn-blad-dk); }
+.dn-toast--ostrz { border-left-color: var(--dn-ostrz-dk); }
+.dn-toast--ostrz svg { color: var(--dn-ostrz-dk); }
+.dn-toast .dn-toast-tresc { flex: 1; }
+.dn-toast .dn-toast-zamknij { color: rgba(255,255,255,0.6); background: none; border: none; cursor: pointer; padding: 2px; }
+.dn-toast .dn-toast-zamknij:hover { color: #fff; }
+
+/* -------------------------------------------------------------------------- *
+ * TOOLTIP                                                                      *
+ * -------------------------------------------------------------------------- */
+.dn-tooltip { position: relative; display: inline-flex; }
+.dn-tooltip > .dn-tooltip-tresc {
+  position: absolute; bottom: calc(100% + 8px); left: 50%; transform: translateX(-50%) translateY(4px);
+  padding: 6px 10px; border-radius: var(--dn-r-sm);
+  background: var(--dn-granat-800); color: #fff;
+  font-size: var(--dn-fs-xs); font-weight: var(--dn-fw-medium); white-space: nowrap;
+  box-shadow: var(--dn-cien-3);
+  opacity: 0; pointer-events: none; transition: opacity var(--dn-czas-1) var(--dn-ease), transform var(--dn-czas-1) var(--dn-ease);
+  z-index: 90;
+}
+.dn-tooltip > .dn-tooltip-tresc::after {
+  content: ""; position: absolute; top: 100%; left: 50%; transform: translateX(-50%);
+  border: 5px solid transparent; border-top-color: var(--dn-granat-800);
+}
+.dn-tooltip:hover > .dn-tooltip-tresc, .dn-tooltip:focus-within > .dn-tooltip-tresc { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* -------------------------------------------------------------------------- *
+ * DODATKI POMOCNICZE                                                          *
+ * -------------------------------------------------------------------------- */
+.dn-spinner { display: inline-block; width: 16px; height: 16px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: dn-obrot 0.7s linear infinite; }
+@keyframes dn-obrot { to { transform: rotate(360deg); } }
+.dn-separator { height: 1px; background: var(--dn-obrys); border: none; margin: var(--dn-od-4) 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  .dn *, .dn *::before, .dn *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
