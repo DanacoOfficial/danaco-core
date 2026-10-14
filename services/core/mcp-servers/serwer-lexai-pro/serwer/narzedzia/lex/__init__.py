@@ -20,12 +20,18 @@ from __future__ import annotations
 from .nawigator import NawigatorLex, SladZapytan, WpisSladu
 from .narzedzia import zarejestruj as _zarejestruj_lokalnie
 from . import przekaznik as _przekaznik
+from . import nawigator_api as _nawigator_api
 
 
 def zarejestruj(mcp, kontekst) -> None:
-    """Kontrakt rodziny. Gdy ustawiono DANACO_LEX_ZDALNY — narzedzia lex_*
+    """Kontrakt rodziny. Gdy ustawiono DANACO_LEX_API_URL — backend API LEX v2 (PostgreSQL);
+    gdy DANACO_LEX_ZDALNY — narzedzia lex_*
     przekazuja wywolania laczem prywatnym do serwera trzymajacego baze;
     w przeciwnym razie dzialaja lokalnie na pliku bazy."""
+    if _nawigator_api.wlaczony():
+        # Backend API LEX v2: narzędzia lex_* działają na ctx.nav() (NawigatorApi),
+        # więc ślad prowenancji i kontrole sprawy działają bez zmian.
+        return _zarejestruj_lokalnie(mcp, kontekst)
     if _przekaznik.wlaczony():
         return _przekaznik.zarejestruj(mcp, kontekst)
     return _zarejestruj_lokalnie(mcp, kontekst)

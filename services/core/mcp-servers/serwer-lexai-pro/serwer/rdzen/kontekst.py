@@ -123,6 +123,12 @@ class KontekstSerwera:
         if self._nav is None:
             with self._nav_lock:
                 if self._nav is None:
+                    # Backend API LEX v2 (PostgreSQL `lex` na danaco-server): gdy ustawiono
+                    # DANACO_LEX_API_URL, nawigator pyta API zamiast otwierać plik lex.db.
+                    if os.environ.get("DANACO_LEX_API_URL", "").strip():
+                        from serwer.narzedzia.lex.nawigator_api import NawigatorApi
+                        self._nav = NawigatorApi()
+                        return self._nav
                     # Strażnik: sqlite3.connect TWORZY plik, gdy go nie ma — pierwsze
                     # wywołanie lex_* przy brakującej bazie zostawiałoby pusty lex.db,
                     # który fałszowałby diagnostykę dostępności bazy.
@@ -284,8 +290,10 @@ class KontekstSerwera:
             "libreoffice": libre,
             "docx2pdf": docx2pdf,
             "mcp_sdk": _ma("mcp"),
-            "lex_db": bool(os.environ.get("DANACO_LEX_ZDALNY", "").strip())
+            "lex_db": bool(os.environ.get("DANACO_LEX_API_URL", "").strip())
+                      or bool(os.environ.get("DANACO_LEX_ZDALNY", "").strip())
                       or (self.lex_db.exists() and self.lex_db.stat().st_size > 0),
+            "lex_api": bool(os.environ.get("DANACO_LEX_API_URL", "").strip()),
             "lex_zdalny": bool(os.environ.get("DANACO_LEX_ZDALNY", "").strip()),
             # zdolności efektywne (łańcuchy degradacji):
             "raster_pdf": raster_ok,
