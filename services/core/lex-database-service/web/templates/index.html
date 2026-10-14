@@ -1,0 +1,331 @@
+{% extends "base.html" %}
+{% block title %}Danaco LEX — baza prawa polskiego z wyszukiwaniem semantycznym{% endblock %}
+{# C19: strona główna bez sufiksu marki — nazwa jest już w tytule. #}
+{% block tytul %}Danaco LEX — baza prawa polskiego z wyszukiwaniem semantycznym{% endblock %}
+{% block meta_desc %}Danaco LEX — {{ "{:,}".format(stan.orzeczenia).replace(",", " ") }} orzeczeń pełnotekstowych i {{ "{:,}".format(stan.artykuly).replace(",", " ") }} przepisów. Wyszukiwanie semantyczne: opisz problem własnymi słowami, silnik znajdzie przepis i wyrok. Aktualizacja co tydzień.{% endblock %}
+
+{% block content %}
+<!-- ═══════════ HERO ═══════════ -->
+<section class="hero hero-split">
+    <div class="hero-inner">
+        <div class="hero-copy">
+            <div class="hero-eyebrow">Profesjonalna baza prawa polskiego</div>
+            <h1>Całe polskie prawo.<br><strong>Jedno pytanie.</strong></h1>
+            <p class="hero-subtitle">
+                {{ "{:,}".format(stan.orzeczenia).replace(",", " ") }} orzeczeń pełnotekstowych
+                oraz {{ "{:,}".format(stan.artykuly).replace(",", " ") }} przepisów w brzmieniach
+                obowiązujących i historycznych. Silnik rozumie znaczenie pytania, nie tylko słowa kluczowe.
+            </p>
+            <form class="hero-search" action="/szukaj" method="get">
+                <div class="search-wrapper">
+                    <input type="text" name="q" placeholder="Opisz problem prawny własnymi słowami…" autocomplete="off">
+                    <button type="submit">Szukaj</button>
+                </div>
+            </form>
+            <div class="hero-trust">
+                <div class="trust-item"><span class="trust-check">✓</span> Pełne teksty — nie same tezy</div>
+                <div class="trust-item"><span class="trust-check">✓</span> Aktualizacja co tydzień z Dziennika Ustaw</div>
+                <div class="trust-item"><span class="trust-check">✓</span> Dostęp bezpłatny, bez rejestracji</div>
+            </div>
+        </div>
+
+        <div class="hero-shot">
+            <div class="shot-window">
+                <div class="shot-bar">
+                    <span class="shot-dot"></span><span class="shot-dot"></span><span class="shot-dot"></span>
+                    <span class="shot-url">danaco-lex.pl/szukaj</span>
+                </div>
+                <div class="shot-body">
+                    <div class="shot-query">
+                        <span class="shot-query-icon">&#128269;</span>
+                        najemca nie płaci czynszu a nie mogę go wyrzucić
+                    </div>
+                    {# B1 (05.09.2026): oba wyniki poniżej pochodzą z lex.db, odczytane
+                       przy renderowaniu strony. Wcześniej stały tu sygnatury wpisane
+                       w szablon — bazie prawnej nie wolno pokazywać atrap orzeczeń. #}
+                    {% if przyklad.artykul %}
+                    <div class="shot-result">
+                        <div class="shot-result-type">§ Przepis</div>
+                        <div class="shot-result-title">{{ przyklad.artykul.cytat or przyklad.artykul.oznaczenie }}</div>
+                        <p>{{ przyklad.artykul.tresc }}</p>
+                    </div>
+                    {% endif %}
+                    {% if przyklad.orzeczenie_shot %}
+                    {% set o = przyklad.orzeczenie_shot %}
+                    <div class="shot-result">
+                        <div class="shot-result-type">⚖ Orzeczenie · {{ o.sad }}</div>
+                        <div class="shot-result-title mono">{{ o.sygnatura }}{% if o.sad_typ %} <span class="badge badge-{{ o.sad_typ }}">{{ o.sad_typ }}</span>{% endif %}</div>
+                        <p>{{ o.teza }}</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="shot-glow"></div>
+        </div>
+    </div>
+</section>
+
+<!-- ═══════════ STATS STRIP ═══════════ -->
+<section class="stats-bar">
+    <div class="stats-container stats-four">
+        <div class="stat-card">
+            <div class="stat-number" data-count="{{ stan.orzeczenia }}">{{ "{:,}".format(stan.orzeczenia).replace(",", " ") }}</div>
+            <div class="stat-label">Orzeczeń pełnotekstowych</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-number" data-count="{{ stan.akty }}">{{ "{:,}".format(stan.akty).replace(",", " ") }}</div>
+            <div class="stat-label">Aktów prawnych</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-number" data-count="{{ stan.artykuly }}">{{ "{:,}".format(stan.artykuly).replace(",", " ") }}</div>
+            <div class="stat-label">Przepisów w bazie</div>
+        </div>
+        {# B5 (05.09.2026): liczba fragmentów pochodzi z pomiaru
+           `SELECT count(*) FROM chunki_int8` z 2026-09-05 (37 321 913).
+           Wcześniej stało tu „9,7 mln" — wartość bez pokrycia w bazie. #}
+        <div class="stat-card">
+            <div class="stat-number">37,3 mln</div>
+            <div class="stat-label">Fragmentów z zapisem znaczeniowym</div>
+        </div>
+    </div>
+</section>
+
+<!-- ═══════════ JAK TO DZIAŁA ═══════════ -->
+<section class="steps reveal">
+    <div class="section-container">
+        <div class="section-eyebrow">Jak to działa</div>
+        <h2 class="section-title">Trzy kroki do źródła</h2>
+        <p class="section-lead">Nie musisz znać sygnatury ani numeru artykułu. Wystarczy, że opiszesz problem — tak, jak opowiedziałbyś go drugiemu człowiekowi.</p>
+
+        <div class="steps-grid">
+            <div class="step-card">
+                <div class="step-num">01</div>
+                <h3>Zadaj pytanie po ludzku</h3>
+                <p>„Deweloper spóźnia się z odbiorem mieszkania, co mogę zrobić?" — bez terminologii prawniczej, bez operatorów logicznych, bez znajomości kodeksów.</p>
+                <div class="step-chip">dowolna fraza</div>
+            </div>
+            <div class="step-card">
+                <div class="step-num">02</div>
+                <h3>Silnik szuka po znaczeniu</h3>
+                <p>Trzy warstwy jednocześnie: dokładna (frazy i sygnatury), morfologiczna (odmiany słów) i semantyczna (wektory znaczeniowe). Fuzja RRF łączy je w jeden ranking.</p>
+                <div class="step-chip">&lt; 1 sekunda</div>
+            </div>
+            <div class="step-card">
+                <div class="step-num">03</div>
+                <h3>Czytaj pełne źródła</h3>
+                <p>Przepis z oznaczonym stanem obowiązywania, wyrok z tezą i pełnym uzasadnieniem, powiązane orzecznictwo do artykułu. Wszystko z metryką i datami obowiązywania.</p>
+                <div class="step-chip">pełny tekst</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ═══════════ KARTA ORZECZENIA — PRODUCT SHOT ═══════════ -->
+<section class="product-shot reveal">
+    <div class="section-container product-grid">
+        <div class="product-copy">
+            <div class="section-eyebrow">Co dostajesz</div>
+            <h2 class="section-title">Źródło, nie streszczenie</h2>
+            <p>Każde orzeczenie w bazie to <strong>pełny dokument</strong>: teza, sentencja i całe uzasadnienie — nie wycinek z newslettera. Każdy przepis prowadzi do orzeczeń, które go stosują.</p>
+            <ul class="product-list">
+                <li><strong>Teza wyeksponowana</strong> — sedno rozstrzygnięcia widzisz od razu, zanim wejdziesz w uzasadnienie.</li>
+                <li><strong>Pełna metryka</strong> — sąd, data, sygnatura, rodzaj, dziedzina, źródło pozyskania.</li>
+                <li><strong>Wersjonowane brzmienia</strong> — zmienione przepisy zostają w bazie z datami od–do. Sprawdzisz stan prawny na dzień zdarzenia.</li>
+                <li><strong>Powiązania krzyżowe</strong> — od artykułu do orzeczeń i z powrotem.</li>
+            </ul>
+            <a href="/orzecznictwo" class="btn-gold">Przeglądaj orzecznictwo →</a>
+        </div>
+
+        {# B1 (05.09.2026): karta poniżej to prawdziwy rekord z lex.db, nie makieta.
+           Sygnatura, sąd, rodzaj, data i teza pochodzą z tabeli `orzeczenia`;
+           pełne uzasadnienie jest pod odnośnikiem — nigdzie nie pokazujemy jego
+           urwanego kawałka i nigdzie nie dopisujemy przepisów „powołanych". #}
+        {% if przyklad.orzeczenie_karta %}
+        {% set d = przyklad.orzeczenie_karta %}
+        <div class="product-doc">
+            <div class="doc-header">
+                <div class="doc-brand">Danaco <strong>LEX</strong></div>
+                <div class="doc-ref mono">{{ d.sygnatura }}</div>
+            </div>
+            <div class="doc-title">{{ d.rodzaj|capitalize }} — {{ d.sad }}</div>
+            <div class="doc-meta">
+                <span><em>Data:</em> {{ d.data_wyroku }}</span>
+                <span><em>Rodzaj:</em> {{ d.rodzaj }}</span>
+                {% if d.sad_typ %}<span class="badge badge-{{ d.sad_typ }}">{{ d.sad_typ }}</span>{% endif %}
+            </div>
+            <div class="doc-section-label">Teza</div>
+            <div class="doc-teza">{{ d.teza }}</div>
+            <div class="doc-section-label">Uzasadnienie</div>
+            <div class="doc-body">Pełny tekst orzeczenia — {{ "{:,}".format(d.tekst_znakow or 0).replace(",", " ") }} znaków — jest dostępny w całości na karcie orzeczenia.</div>
+            <a href="/orzeczenie/{{ d.id }}" class="doc-link mono">Otwórz orzeczenie {{ d.sygnatura }} →</a>
+        </div>
+        {% endif %}
+    </div>
+</section>
+
+<!-- ═══════════ MODUŁY ═══════════ -->
+<section class="modules reveal">
+    <div class="section-container">
+        <div class="section-eyebrow">Moduły platformy</div>
+        <h2 class="section-title">Jedna baza, cztery narzędzia</h2>
+        <p class="section-lead">Od pytania do źródła — każdy moduł prowadzi do tego samego, spójnego zbioru danych.</p>
+
+        <div class="modules-grid">
+            <a href="/szukaj" class="module-card">
+                <div class="module-icon">&#128269;</div>
+                <h3>Wyszukiwarka semantyczna</h3>
+                <p>Opisz problem — silnik znajdzie przepis i wyrok, nawet jeśli nie użyłeś ani jednego słowa z ich treści.</p>
+                <ul class="module-feats">
+                    <li>3 warstwy: dokładna · morfologiczna · znaczeniowa</li>
+                    <li>rozpoznawanie sygnatur i odwołań (art. 415 k.c.)</li>
+                    <li>jeden ranking — fuzja RRF</li>
+                </ul>
+            </a>
+            <a href="/akty" class="module-card">
+                <div class="module-icon">&#128220;</div>
+                <h3>Akty prawne</h3>
+                <p>Ustawy, kodeksy i rozporządzenia z pełną nawigacją po jednostkach redakcyjnych — w brzmieniu obowiązującym i w brzmieniach historycznych, każde z datami od–do.</p>
+                <ul class="module-feats">
+                    <li>{{ "{:,}".format(stan.akty).replace(",", " ") }} aktów · {{ "{:,}".format(stan.artykuly).replace(",", " ") }} przepisów</li>
+                    <li>brzmienia historyczne z datami od–do</li>
+                    <li>metryka: publikator, wejście w życie, status</li>
+                </ul>
+            </a>
+            <a href="/orzecznictwo" class="module-card">
+                <div class="module-icon">&#9878;</div>
+                <h3>Orzecznictwo</h3>
+                <p>Wyroki, postanowienia i uchwały — od Sądu Najwyższego po sądy rejonowe, z pełnymi uzasadnieniami.</p>
+                <ul class="module-feats">
+                    <li>SN · NSA · WSA · TK · KIO · SA · SO · SR</li>
+                    <li>filtrowanie: sąd, rok, rodzaj, sygnatura</li>
+                    <li>każde orzeczenie z własnym adresem URL</li>
+                </ul>
+            </a>
+            <a href="/statystyki" class="module-card">
+                <div class="module-icon">&#128202;</div>
+                <h3>Statystyki bazy</h3>
+                <p>Pełna przejrzystość: co dokładnie jest w środku, z jakich lat, z jakich sądów i w jakiej objętości.</p>
+                <ul class="module-feats">
+                    <li>rozkład wg typu sądu i roku</li>
+                    <li>rodzaje orzeczeń</li>
+                    <li>stan aktualizowany na żywo</li>
+                </ul>
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- ═══════════ TECHNOLOGIA ═══════════ -->
+<section class="tech reveal">
+    <div class="section-container">
+        <div class="section-eyebrow section-eyebrow-light">Pod maską</div>
+        <h2 class="section-title section-title-light">Dlaczego znajduje to, czego inni nie widzą</h2>
+        <p class="section-lead section-lead-light">Klasyczne bazy prawne szukają słów. Danaco LEX szuka znaczenia — a słowa traktuje jako jedną z trzech warstw.</p>
+
+        <div class="tech-grid">
+            <div class="tech-card">
+                <div class="tech-num mono">01</div>
+                <h3>Warstwa dokładna</h3>
+                <p>Pełnotekstowy indeks FTS5 z rankingiem BM25. Frazy, sygnatury, numery artykułów — trafienia co do znaku.</p>
+            </div>
+            <div class="tech-card">
+                <div class="tech-num mono">02</div>
+                <h3>Warstwa morfologiczna</h3>
+                <p>Stemming i indeks trigramowy dla polskiej fleksji: „wypowiedzenie", „wypowiedzieć", „wypowiedziała" to jedno zapytanie.</p>
+            </div>
+            <div class="tech-card">
+                <div class="tech-num mono">03</div>
+                <h3>Warstwa znaczeniowa</h3>
+                <p>Zapis znaczeniowy dla 37,3 mln fragmentów. Pytanie i przepis spotykają się w przestrzeni znaczeń, nie liter.</p>
+            </div>
+            <div class="tech-card">
+                <div class="tech-num mono">&#8721;</div>
+                <h3>Fuzja RRF</h3>
+                <p>Reciprocal Rank Fusion składa trzy listy w jeden ranking. Precyzja frazy + pokrycie semantyki — bez ręcznego strojenia wag.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ═══════════ ŹRÓDŁA ═══════════ -->
+<section class="sources reveal">
+    <div class="section-container sources-grid">
+        <div>
+            <div class="section-eyebrow">Skąd dane</div>
+            <h2 class="section-title">Źródła publiczne, agregacja własna</h2>
+            <p>Baza łączy oficjalne źródła w jeden spójny zbiór — z deduplikacją po sygnaturach, normalizacją metadanych i cotygodniową synchronizacją.</p>
+            <div class="source-rows">
+                <div class="source-row">
+                    <div class="source-name">Dziennik Ustaw</div>
+                    <div class="source-desc">pełne teksty aktów prawnych — nowe pozycje i teksty jednolite</div>
+                </div>
+                <div class="source-row">
+                    <div class="source-name">Orzecznictwo sądów powszechnych</div>
+                    <div class="source-desc">publiczne zbiory orzeczeń sądów rejonowych, okręgowych i apelacyjnych</div>
+                </div>
+                <div class="source-row">
+                    <div class="source-name">Orzecznictwo SN, TK i sądów administracyjnych</div>
+                    <div class="source-desc">publiczne zbiory orzeczeń Sądu Najwyższego, Trybunału Konstytucyjnego, WSA i NSA</div>
+                </div>
+            </div>
+        </div>
+        <div class="sources-panel">
+            <div class="sources-panel-title">Cykl aktualizacji</div>
+            <div class="cycle-row"><span class="cycle-day">Niedziela 03:15</span><span>start biegu tygodniowego</span></div>
+            <div class="cycle-row"><span class="cycle-day">Krok 1</span><span>nowe pozycje Dziennika Ustaw → import aktów</span></div>
+            <div class="cycle-row"><span class="cycle-day">Krok 2</span><span>zmienione brzmienia → archiwizacja starych wersji (od–do)</span></div>
+            <div class="cycle-row"><span class="cycle-day">Krok 3</span><span>nowe orzeczenia → deduplikacja po sygnaturze i dacie</span></div>
+            <div class="cycle-row"><span class="cycle-day">Krok 4</span><span>indeksacja i wektoryzacja nowych treści</span></div>
+        </div>
+    </div>
+</section>
+
+<!-- ═══════════ FAQ ═══════════ -->
+<section class="faq reveal">
+    <div class="section-container faq-container">
+        <div class="section-eyebrow">Częste pytania</div>
+        <h2 class="section-title">Zanim zapytasz</h2>
+
+        <div class="faq-list">
+            <details class="faq-item">
+                <summary>Czym to się różni od Google?</summary>
+                <p>Google szuka w całym internecie i zwraca strony. Danaco LEX szuka wyłącznie w zweryfikowanym zbiorze prawa polskiego i zwraca źródła: konkretny przepis wraz ze stanem jego obowiązywania albo konkretny wyrok z pełnym uzasadnieniem. Do tego rozumie polską fleksję i znaczenie pytania — nie tylko słowa.</p>
+            </details>
+            <details class="faq-item">
+                <summary>Czy baza jest aktualna?</summary>
+                <p>Tak. Co tydzień automatyczny proces pobiera nowe pozycje Dziennika Ustaw i świeże orzeczenia. Zmienione przepisy nie są nadpisywane — stare brzmienie zostaje w bazie z datami obowiązywania, więc można sprawdzić stan prawny na dowolny dzień.</p>
+            </details>
+            <details class="faq-item">
+                <summary>Ile to kosztuje?</summary>
+                <p>Obecnie dostęp jest całkowicie bezpłatny i nie wymaga rejestracji. W przyszłości część funkcji zaawansowanych może stać się płatna — przeszukiwanie i czytanie źródeł pozostanie dostępne.</p>
+            </details>
+            <details class="faq-item">
+                <summary>Czy mogę cytować wyniki w piśmie procesowym?</summary>
+                <p>Tak — każde orzeczenie ma pełną sygnaturę, datę i oznaczenie sądu, a każdy przepis metrykę aktu z publikatorem. Zalecamy standardową weryfikację u źródła, jak przy każdej bazie prawnej.</p>
+            </details>
+            <details class="faq-item">
+                <summary>Skąd pochodzą dane?</summary>
+                <p>Wyłącznie ze źródeł publicznych: Dziennika Ustaw oraz publicznie udostępnianych zbiorów orzeczeń sądów powszechnych, Sądu Najwyższego, Trybunału Konstytucyjnego i sądów administracyjnych. Scalamy, usuwamy powtórzenia i ujednolicamy metryki — treści źródłowych nie zmieniamy.</p>
+            </details>
+            <details class="faq-item">
+                <summary>Czy jest API dla programistów?</summary>
+                <p>Tak, podstawowe API JSON jest dostępne pod <span class="mono">/api/szukaj</span>, <span class="mono">/api/stan</span> i <span class="mono">/api/orzeczenie/{id}</span>. Dokumentacja i klucze dostępowe dla większych wolumenów — wkrótce.</p>
+            </details>
+        </div>
+    </div>
+</section>
+
+<!-- ═══════════ CTA ═══════════ -->
+<section class="cta-final">
+    <div class="section-container cta-inner">
+        <h2>Zacznij od pytania.</h2>
+        <p>Bez konta, bez opłat, bez instalacji. Pierwszy wynik zobaczysz szybciej, niż otworzysz kodeks.</p>
+        <form action="/szukaj" method="get" class="cta-search">
+            <div class="search-wrapper">
+                <input type="text" name="q" placeholder="np. przedawnienie roszczeń z umowy o dzieło" autocomplete="off">
+                <button type="submit">Przeszukaj bazę</button>
+            </div>
+        </form>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,143 @@
+{% extends "base.html" %}
+{% block title %}{{ j.nazwa }}{% endblock %}
+{% block meta_desc %}{{ j.nazwa }} — dane teleadresowe, wydziały, obszar właściwości. Repozytorium instytucji Danaco LEX.{% endblock %}
+
+{% block content %}
+<section class="page-header page-header-compact">
+    <div class="page-container">
+        <nav class="breadcrumb">
+            <a href="/instytucje">Repozytorium instytucji</a> &rsaquo;
+            {% for n in j.lancuch_nadrzednych|reverse %}<a href="/instytucje/jednostka/{{ n.id }}">{{ n.nazwa }}</a> &rsaquo; {% endfor %}
+            <span>{{ j.nazwa }}</span>
+        </nav>
+        <h1>{{ j.nazwa }}</h1>
+        <p>{{ j.etykieta }}{% if j.wojewodztwo %} · województwo {{ j.wojewodztwo }}{% endif %}</p>
+    </div>
+</section>
+
+<section class="content-section">
+    <div class="page-container detail-layout">
+        <aside class="detail-sidebar">
+            <div class="info-card">
+                <h3>Dane teleadresowe</h3>
+                <dl>
+                    <dt>Adres</dt><dd>{{ j.adres|adres or '—' }}</dd>
+                    <dt>Telefon</dt><dd>{{ j.telefon or '—' }}</dd>
+                    {% if j.faks %}<dt>Faks</dt><dd>{{ j.faks }}</dd>{% endif %}
+                    <dt>Adres e-mail</dt><dd>{% if j.email %}<a href="mailto:{{ j.email }}">{{ j.email }}</a>{% else %}—{% endif %}</dd>
+                    {% if j.www %}<dt>Strona</dt><dd><a href="{{ j.www }}" rel="nofollow noopener" target="_blank" class="link-external">{{ j.www }}</a></dd>{% endif %}
+                    {% if j.epuap %}<dt>Skrytka ePUAP</dt><dd>{{ j.epuap }}</dd>{% endif %}
+                    {% if j.nip %}<dt>NIP</dt><dd>{{ j.nip }}</dd>{% endif %}
+                    {% if j.regon %}<dt>REGON</dt><dd>{{ j.regon }}</dd>{% endif %}
+                    {% if j.jednostka_nadrzedna %}<dt>Jednostka nadrzędna</dt><dd><a href="/instytucje/jednostka/{{ j.jednostka_nadrzedna.id }}" class="link-primary">{{ j.jednostka_nadrzedna.nazwa }}</a></dd>{% endif %}
+                    {% if j.sad_rejonowy %}<dt>Sąd rejonowy (rewir)</dt><dd><a href="/instytucje/jednostka/{{ j.sad_rejonowy.id }}" class="link-primary">{{ j.sad_rejonowy.nazwa }}</a></dd>{% endif %}
+                </dl>
+            </div>
+            <div class="info-card">
+                <h3>Źródło danych</h3>
+                <dl>
+                    <dt>Źródło</dt><dd>{% if j.zrodlo_url %}<a href="{{ j.zrodlo_url }}" rel="nofollow noopener" target="_blank" class="link-external">{{ j.zrodlo_url|replace('https://','')|truncate(60) }}</a>{% else %}—{% endif %}</dd>
+                    <dt>Pobrano</dt><dd>{{ (j.pobrano or '—')|replace('T',' ')|replace('Z',' UTC') }}</dd>
+                </dl>
+            </div>
+            {% if j.komornik %}
+            <div class="info-card">
+                <h3>Kancelaria komornicza</h3>
+                <dl>
+                    <dt>Komornik</dt><dd>{{ j.komornik.imie_nazwisko or '—' }}</dd>
+                    {% if j.komornik.czy_zastepca %}<dt>Zastępca komornika</dt><dd>tak{% if j.komornik.zastepowany_komornik %} (za: {{ j.komornik.zastepowany_komornik }}){% endif %}</dd>{% endif %}
+                    <dt>Numer kancelarii</dt><dd>{{ j.komornik.numer_kancelarii or '—' }}</dd>
+                    <dt>Sąd okręgowy</dt><dd>{{ j.komornik.sad_okregowy or '—' }}</dd>
+                    <dt>Izba komornicza</dt><dd>{{ j.komornik.izba_komornicza or '—' }}</dd>
+                    <dt>Rachunek bankowy</dt><dd class="mono">{{ j.komornik.rachunek_bankowy or '—' }}</dd>
+                    {% if j.komornik.status_kancelarii %}<dt>Status</dt><dd><span class="status-badge status-archived">{{ j.komornik.status_kancelarii }}</span></dd>{% endif %}
+                    <dt>Sprawy z wyboru wierzyciela</dt><dd>{% if j.komornik.wybor_wierzyciela is none %}brak danych w rejestrze (wzmiankę publikuje prezes sądu rejonowego — art. 8 ust. 9 ustawy o komornikach sądowych){% elif j.komornik.wybor_wierzyciela %}przyjmuje{% else %}nie przyjmuje{% endif %}</dd>
+                </dl>
+            </div>
+            {% endif %}
+        </aside>
+
+        <div class="detail-main">
+            {% if j.zakres_spraw %}
+            <h2>Zakres rozpoznawanych spraw</h2>
+            <p>{{ j.zakres_spraw.zakres_spraw }}</p>
+            {% if j.zakres_spraw.rodzaje_spraw %}
+            <p>{% for r in j.zakres_spraw.rodzaje_spraw %}<span class="badge-light">{{ r }}</span> {% endfor %}</p>
+            {% endif %}
+            {% endif %}
+
+            {% if j.wydzialy %}
+            <h2>Wydziały i komórki organizacyjne ({{ j.wydzialy|length }})</h2>
+            <div class="table-responsive">
+                <table class="data-table">
+                    <thead><tr><th>Nr</th><th>Nazwa</th><th>Rodzaj spraw</th><th>Telefon</th><th>Adres e-mail</th><th>Adres</th></tr></thead>
+                    <tbody>
+                    {% for w in j.wydzialy %}
+                    <tr>
+                        <td class="cell-mono">{{ w.numer or '' }}</td>
+                        <td class="cell-name">{{ w.nazwa }}{% if w.przewodniczacy %}<br><small>Przewodniczący: {{ w.przewodniczacy }}</small>{% endif %}</td>
+                        {# C7: nazwa rodzaju spraw z polskimi znakami, nie zapis ze słownika źródłowego #}
+                        <td>{{ w.rodzaj_spraw_nazwa or '—' }}</td>
+                        <td>{{ w.telefon or '—' }}</td>
+                        <td>{% if w.email %}<a href="mailto:{{ w.email }}">{{ w.email }}</a>{% else %}—{% endif %}</td>
+                        <td>{% if w.ulica %}{{ w.ulica }} {{ w.nr_domu or '' }}{% if w.kod_pocztowy %}, {{ w.kod_pocztowy }} {{ w.miejscowosc or '' }}{% endif %}{% else %}—{% endif %}</td>
+                    </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            <p class="search-hints">Puste pole oznacza, że dane wydziału nie były dostępne w źródle (większość serwisów sądowych nie udostępnia treści robotom); obowiązuje wtedy kontakt ogólny jednostki.</p>
+            {% elif j.rodzaj == 'sad' %}
+            <h2>Wydziały</h2>
+            <p class="search-hints">Wykaz wydziałów tego sądu nie jest dostępny w źródłach otwartych (serwis sądu zabrania robotom pobierania treści). Obowiązuje kontakt ogólny jednostki.</p>
+            {% endif %}
+
+            {% if j.osoby_funkcyjne %}
+            <h2>Osoby funkcyjne</h2>
+            <ul>
+                {% for o in j.osoby_funkcyjne %}
+                <li><strong>{{ o.funkcja|replace('_',' ') }}</strong>: {{ o.imie or '' }} {{ o.nazwisko or '' }}{% if o.zrodlo_url %} <a href="{{ o.zrodlo_url }}" rel="nofollow noopener" target="_blank" class="link-external">źródło</a>{% endif %}</li>
+                {% endfor %}
+            </ul>
+            {% endif %}
+
+            {% if j.podlegle %}
+            <h2>Jednostki podległe ({{ j.podlegle|length }})</h2>
+            <ul>
+                {% for p in j.podlegle %}<li><a href="/instytucje/jednostka/{{ p.id }}" class="link-primary">{{ p.nazwa }}</a>{% if p.miejscowosc %} — {{ p.miejscowosc }}{% endif %}</li>{% endfor %}
+            </ul>
+            {% endif %}
+
+            {% set obsz = j.rewir if j.rewir else j.wlasciwosc_miejscowa %}
+            {% if obsz and obsz.liczba %}
+            <h2>{% if j.rewir %}Rewir (obszar właściwości sądu rejonowego){% else %}Obszar właściwości miejscowej{% endif %} — {{ obsz.liczba }} pozycji</h2>
+            <p>
+                {% for o in obsz.obszary %}<span class="badge-light" title="{{ o.nazwa_rodzaju or o.rodzaj_obszaru }}">{{ o.nazwa_obszaru }}</span> {% endfor %}
+                {% if obsz.ucieto %}<em>… (lista skrócona)</em>{% endif %}
+            </p>
+            {% if j.rewir %}<p class="search-hints">Podstawa: art. 8 ust. 2 ustawy o komornikach sądowych — rewirem jest obszar właściwości sądu rejonowego, przy którym działa komornik.</p>{% endif %}
+            {% endif %}
+
+            {% if j.komornicy and j.komornicy.liczba %}
+            <h2>Komornicy sądowi przy tym sądzie ({{ j.komornicy.liczba }})</h2>
+            <div class="table-responsive">
+                <table class="data-table">
+                    <thead><tr><th>Komornik</th><th>Kancelaria</th><th>Adres</th><th>Telefon</th><th>Adres e-mail</th></tr></thead>
+                    <tbody>
+                    {% for k in j.komornicy.kancelarie %}
+                    <tr>
+                        <td class="cell-name"><a href="/instytucje/jednostka/{{ k.jednostka_id }}" class="link-primary">{{ k.imie_nazwisko }}</a>{% if k.status_kancelarii %} <span class="status-badge status-archived">{{ k.status_kancelarii }}</span>{% endif %}</td>
+                        <td>{{ k.numer_kancelarii or '—' }}</td>
+                        <td>{{ k.ulica or '' }} {{ k.nr_domu or '' }}, {{ k.kod_pocztowy or '' }} {{ k.miejscowosc or '' }}</td>
+                        <td>{{ k.telefon or '—' }}</td>
+                        <td>{% if k.email %}<a href="mailto:{{ k.email }}">{{ k.email }}</a>{% else %}—{% endif %}</td>
+                    </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</section>
+{% endblock %}

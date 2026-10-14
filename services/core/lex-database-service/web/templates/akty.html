@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}Akty prawne{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <div class="page-container">
+        <h1>Akty prawne</h1>
+        <p>{{ total|liczba }} {% if obowiazujace %}obowiązujących {% endif %}aktów prawnych — ustawy, kodeksy, rozporządzenia</p>
+    </div>
+</section>
+
+<section class="content-section">
+    <div class="page-container">
+        <form class="inline-search" action="/akty" method="get">
+            <input type="text" name="q" value="{{ q }}" placeholder="Filtruj po nazwie aktu">
+            <button type="submit">Filtruj</button>
+            <label class="filter-chip {% if obowiazujace %}active{% endif %}" style="margin-left:0.75rem">
+                {# pole ukryte PO polu wyboru: przy zaznaczeniu serwer bierze pierwszą
+                   wartość (1), przy odznaczeniu dochodzi już tylko 0 #}
+                <input type="checkbox" name="obowiazujace" value="1" {% if obowiazujace %}checked{% endif %} onchange="this.form.submit()">
+                <input type="hidden" name="obowiazujace" value="0"> tylko obowiązujące
+            </label>
+        </form>
+
+        {# C2: kodeksy na czele modułu — wcześniej pierwsza strona pokazywała
+           wyłącznie akty z lat 1918-1919, a do kodeksów było 759 stron. #}
+        {% if kodeksy %}
+        <div class="kodeksy-band">
+            <h2 class="section-title">Kodeksy</h2>
+            <div class="kodeksy-lista">
+                {% for k in kodeksy %}<a href="/akt/{{ k.skrot }}" class="suggestion-tag">{{ k.nazwa_wlasciwa }}</a> {% endfor %}
+            </div>
+        </div>
+        <h2 class="section-title" style="margin:2rem 0 0.75rem">Wszystkie akty — od najnowszych</h2>
+        {% endif %}
+
+        <div class="table-responsive">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Nazwa</th>
+                        <th>Status</th>
+                        <th>Publikator</th>
+                        <th>Data aktu</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for akt in akty %}
+                    <tr>
+                        <td class="cell-name"><a href="/akt/{{ akt.skrot }}" class="link-primary">{{ akt.nazwa_wlasciwa }}</a></td>
+                        <td>
+                            <span class="status-badge {% if akt.status and 'obowiąz' in (akt.status|lower) %}status-active{% elif akt.status and 'historycz' in (akt.status|lower) %}status-archived{% else %}status-default{% endif %}">
+                                {{ akt.status or '—' }}
+                            </span>
+                        </td>
+                        <td class="cell-mono">{{ akt.publikator or '—' }}</td>
+                        <td class="cell-mono">{{ akt.data_aktu or '—' }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {% if max_stron > 1 %}
+        <div class="pagination">
+            {% if strona > 1 %}
+            <a href="/akty?q={{ q }}&obowiazujace={{ obowiazujace }}&strona={{ strona - 1 }}" class="page-btn">&laquo; Poprzednia</a>
+            {% endif %}
+            {% for p in strony %}{% if p is none %}<span class="page-dots">·</span>{% elif p == strona %}<span class="page-btn page-current">{{ p }}</span>{% else %}<a href="/akty?q={{ q }}&obowiazujace={{ obowiazujace }}&strona={{ p }}" class="page-btn">{{ p }}</a>{% endif %}{% endfor %}
+            <span class="page-info">Strona {{ strona }} z {{ max_stron|liczba }}</span>
+            {% if strona < max_stron %}
+            <a href="/akty?q={{ q }}&obowiazujace={{ obowiazujace }}&strona={{ strona + 1 }}" class="page-btn">Następna &raquo;</a>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,42 @@
+# Usługa systemd API LEX (danaco-data) — nasłuch wyłącznie w sieci prywatnej.
+# Instalacja: /etc/systemd/system/danaco-lex-api.service
+
+[Unit]
+Description=Danaco LEX — API kolekcji źródeł prawa (łącze prywatne) · Danaco Core CRS
+After=network-online.target wg-quick@wg0.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=ubuntu
+Group=ubuntu
+WorkingDirectory=/srv/danaco/baza-lex/api
+Environment=DANACO_LEX_SILNIK=/srv/danaco/baza-lex/dane
+Environment=DANACO_LEX_DB=/srv/danaco/baza-lex/dane/lex.db
+Environment=DANACO_LEX_ADRES=10.66.0.2
+Environment=DANACO_LEX_PORT=8761
+# Sekret wspólny (DANACO_LEX_TOKEN) — wyłącznie w pliku .env poza jednostką.
+# Plik jest OBOWIĄZKOWY (bez myślnika): brak pliku = odmowa startu; nadto
+# api_lex.py odmawia startu przy pustym DANACO_LEX_TOKEN (fail-closed).
+EnvironmentFile=/srv/danaco/baza-lex/api/.env
+ExecStart=/srv/danaco/baza-lex/dane/.venv/bin/python -u api_lex.py
+Restart=on-failure
+RestartSec=5
+StandardOutput=journal
+StandardError=journal
+NoNewPrivileges=true
+
+# Utwardzenie usługi (nie łamie soffice/claude — bez ProtectHome tam, gdzie
+# potrzebny katalog domowy: profil LibreOffice, autoryzacja Claude Code).
+PrivateTmp=true
+ProtectSystem=full
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+LockPersonality=true
+RestrictRealtime=true
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,57 @@
+# środowiska i zależności
+.venv/
+.danaco-venv/
+node_modules/
+__pycache__/
+*.pyc
+.next/
+dist/
+build/
+
+# sekrety — nigdy do repozytorium
+.env
+.env.*
+!.env.wzor
+*.haslo
+*.klucz
+*.key
+*.pem
+*.crt
+.sekrety/
+oauth-token
+*-token
+konfiguracja.env
+
+# dane, kopie, rusztowanie
+_*/
+*.db
+*.db-*
+*.sqlite*
+*.zst
+*.tar.gz
+*.zip
+dane/
+releases/
+kopie/
+dziennik/
+logi/
+*.log
+
+# --- P-2 (07.09.2026, wada W-14) — pliki, które nie mogą wejść do historii ---
+# `.env` łapał tylko plik o tej dokładnej nazwie; `api/.env-odczyt` (token
+# tylko-odczyt czytany przez cztery usługi) przechodził przez sito.
+.env-*
+*.env-*
+konfiguracja.env
+konfiguracja.env.*
+*.bak-*
+*.przed-*
+
+# bufory czasu wykonania witryny (odtwarzalne)
+web/bufor/
+
+# --- Plan B krok B-5 (08.09.2026) -------------------------------------------
+# `api/bufor-stanu.json` to pamięć podręczna statystyk bazy przepisywana przez
+# proces API przy każdym przeliczeniu. Śledzona dawała fałszywy wpis w stanie
+# repozytorium po każdym biegu. Odtwarza się sama z bazy.
+api/bufor-stanu.json

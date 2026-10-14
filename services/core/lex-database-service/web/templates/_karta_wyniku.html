@@ -1,0 +1,138 @@
+{# Karta wyniku — treść przeniesiona 1:1 z szukaj.html przy podziale strony na
+   sekcje (SPEC § 11.1, 05.09.2026). Zmiana dotyczy WYŁĄCZNIE miejsca, w którym
+   ten kod stoi: żadna reguła prezentacji karty nie została tu ruszona. #}
+{% import "_etykiety.html" as etykiety %}
+
+{% macro karta(w, q='') %}
+<li class="result-card result-{{ w._typ }}">
+    <div class="result-type-badge">
+        {% if w._typ == 'orzeczenia' %}&#9878; Orzeczenie
+        {% elif w._typ == 'artykuly' %}&#167; Przepis
+        {% elif w._klucz == 'linie' %}&#128279; Linia orzecznicza
+        {% else %}&#128221; Komentarz{% endif %}
+    </div>
+
+    {% if w._typ == 'orzeczenia' %}
+    <h3>
+        <a href="/orzeczenie/{{ w.id }}{% if q %}?q={{ q|urlencode }}{% endif %}">
+            {{ w.sygnatura or w.tytul or 'Orzeczenie' }}
+        </a>
+    </h3>
+    {% set nazwa_sadu = w.sad or etykiety.nazwa_sadu(w.sad_typ) %}
+    {% set nazwa_dziedziny = etykiety.nazwa_dziedziny(w.dziedzina) %}
+    <div class="result-meta">
+        {% if nazwa_sadu %}<span>{{ nazwa_sadu }}</span>{% endif %}
+        {% if w.data_wyroku %}<span>{{ w.data_wyroku }}</span>{% endif %}
+        {% if nazwa_dziedziny %}<span class="badge-light">{{ nazwa_dziedziny }}</span>{% endif %}
+    </div>
+    {% if w.teza %}
+    <div class="tresc-teza"><span class="tresc-etykieta">Teza</span>{{ w.teza }}</div>
+    {% elif w.teza_zbioru %}
+    <div class="tresc-teza"><span class="tresc-etykieta">Teza z urzędowego zbioru orzecznictwa</span>{{ w.teza_zbioru }}</div>
+    {% elif w.autoteza %}
+    {# Teza opracowana maszynowo z uzasadnienia — podpisana wprost, nigdy podana
+       jako teza sądu. Źródło: autotezy_ai, dopięcie po danaco_id. #}
+    <div class="tresc-teza tresc-teza-wlasna"><span class="tresc-etykieta">Teza — opracowanie własne Danaco</span>{{ w.autoteza }}</div>
+    {% endif %}
+    {% if w.tekst %}
+    {% if w.tekst|length > 1400 %}
+    <details class="tresc-zwijana"><summary>Pełna treść orzeczenia ({{ '{:,}'.format(w.tekst|length)|replace(',', ' ') }} znaków)</summary><div class="tresc-pelna">{{ w.tekst }}</div></details>
+    {% else %}
+    <div class="tresc-pelna">{{ w.tekst }}</div>
+    {% endif %}
+    {% elif not w.teza and not w.teza_zbioru and not w.autoteza %}
+    <p class="tresc-brak">Pełnego tekstu tego orzeczenia nie ma jeszcze w bazie — dostępne są wyłącznie dane opisowe.</p>
+    {% endif %}
+
+    {% elif w._typ == 'artykuly' %}
+    <h3>
+        <a href="/artykul/{{ w.id }}">
+            {{ w.cytat or ((w.jednostka or ('art. ' + (w.numer|string))) ~ ' — ' ~ (w.akt or w.akt_skrot)) }}
+        </a>
+    </h3>
+    {# C4: nie powtarzaj nazwy aktu ani podtytułu, jeśli są już w nagłówku karty
+       albo w pierwszej linii brzmienia przepisu (były cztery wiersze na dwie informacje). #}
+    {% set naglowek_karty = w.cytat or ((w.jednostka or ('art. ' + (w.numer|string))) ~ ' — ' ~ (w.akt or w.akt_skrot)) %}
+    {% set pokaz_akt = w.akt and not (w.akt is nazwa_powtorzona naglowek_karty) %}
+    {% set pokaz_tytul = w.tytul and not (w.tytul is powtorzony_w w.tekst) %}
+    {% if pokaz_akt or pokaz_tytul %}<div class="result-meta">{% if pokaz_akt %}<span>{{ w.akt }}</span>{% endif %}{% if pokaz_tytul %}<span>{{ w.tytul|naglowek }}</span>{% endif %}</div>{% endif %}
+    {% if w.tekst %}
+    {% if w.tekst|length > 1400 %}
+    <details class="tresc-zwijana" open><summary>Pełne brzmienie przepisu ({{ w.tekst|length }} znaków)</summary><div class="tresc-pelna">{{ w.tekst }}</div></details>
+    {% else %}
+    <div class="tresc-pelna">{{ w.tekst }}</div>
+    {% endif %}
+    {% else %}
+    <p class="tresc-brak">Brzmienia tej jednostki nie ma jeszcze w bazie.</p>
+    {% endif %}
+
+    {% elif w._klucz == 'linie' %}
+    {# B10: linia orzecznicza ma własny tytuł w bazie — nie wolno jej podpisywać
+       nagłówkiem komentarza ani drukować „art. —", gdy numeru artykułu nie ma. #}
+    {# Nagłówek prowadzi do strony opracowania (06.09.2026): `linie` nie miały
+       ani trasy, ani szablonu, więc czytelnik widział treść na liście wyników
+       i nie miał dokąd z niej przejść. #}
+    {# `linie.zagadnienie` NIE jest zagadnieniem prawnym: we wszystkich 1 115
+       wierszach trzyma identyfikator źródła zakodowany base32
+       („mjxw62zogi3danbshaydomq" = „book.260428072"). Do 06.09.2026 karta
+       drukowała go pod tytułem jako treść i podstawiała w miejsce tytułu, gdy
+       tytułu brakowało. Kolumna zostaje jako prowenancja, na ekran nie idzie. #}
+    <h3><a href="/linia/{{ w.id }}">{{ w.get('tytul') or 'Linia orzecznicza' }}</a></h3>
+    {% if w.get('autor') and w.autor != 'nieznany' %}<div class="result-meta"><span>{{ w.autor }}</span></div>{% endif %}
+    {% if w.get('tresc') %}
+    {% if w.tresc|length > 1400 %}
+    <details class="tresc-zwijana"><summary>Pełna treść linii orzeczniczej ({{ w.tresc|length }} znaków)</summary><div class="tresc-pelna">{{ w.tresc }}</div></details>
+    {% else %}
+    <div class="tresc-pelna">{{ w.tresc }}</div>
+    {% endif %}
+    {% else %}
+    <p class="tresc-brak">Pełnej treści tego opracowania nie ma jeszcze w bazie.</p>
+    {% endif %}
+
+    {% else %}
+    {% set cytat_kom = w.get('cytat') or (('art. ' ~ w.get('numer_artykulu')) if w.get('numer_artykulu') else '') %}
+    {% set akt_kom = w.get('akt') or w.get('kodeks') %}
+    {# Karta komentarza prowadzi do własnej strony opracowania (06.09.2026):
+       do tej pory `komentarze` nie miały ani trasy, ani szablonu, więc czytelnik
+       widział treść na liście wyników i nie miał dokąd z niej przejść. Linia
+       orzecznicza ma własną gałąź karty wyżej i własny odnośnik. #}
+    {% set tytul_kom = [cytat_kom, akt_kom] | select | join(' — ') or 'Komentarz' %}
+    <h3>{% if w._klucz == 'komentarze' %}<a href="/komentarz/{{ w.id }}">{{ tytul_kom }} — Komentarz</a>{% else %}{{ tytul_kom }}{% if cytat_kom or akt_kom %} — Komentarz{% endif %}{% endif %}</h3>
+    {% if w.get('autor') %}<div class="result-meta"><span>{{ w.autor }}</span></div>{% endif %}
+    {% if w.get('tresc') %}
+    {% if w.tresc|length > 1400 %}
+    <details class="tresc-zwijana"><summary>Pełna treść komentarza ({{ w.tresc|length }} znaków)</summary><div class="tresc-pelna">{{ w.tresc }}</div></details>
+    {% else %}
+    <div class="tresc-pelna">{{ w.tresc }}</div>
+    {% endif %}
+    {% else %}
+    <p class="tresc-brak">Pełnej treści tego opracowania nie ma jeszcze w bazie.</p>
+    {% endif %}
+    {% endif %}
+
+    {# DLACZEGO TEN WYNIK (06.09.2026). Silnik liczy warstwy trafienia per rekord
+       (`warstwy`: fts / wektor / autotezy) i rangę fuzji, po czym warstwa widoku
+       je wyrzucała — pod każdą kartą stało jedno zdanie o „trafieniu po
+       znaczeniu", identyczne dla wszystkich. Teraz karta mówi, co zadecydowało.
+       Nazwy warstw są opisowe, nie techniczne: użytkownik nie ma wiedzieć, co to
+       FTS. #}
+    {% if w.warstwy or w.ranga is not none %}
+    <p class="karta-dlaczego">
+        <span class="karta-dlaczego-etykieta">Dlaczego ten wynik</span>
+        {%- set nazwy = [] %}
+        {%- for warstwa in w.warstwy or [] %}
+        {%- if warstwa == 'fts' %}{% set _ = nazwy.append('dokładne brzmienie frazy') %}
+        {%- elif warstwa == 'trigram' %}{% set _ = nazwy.append('zbliżony zapis (literówki)') %}
+        {%- elif warstwa == 'wektor' %}{% set _ = nazwy.append('znaczenie zapytania') %}
+        {%- elif warstwa == 'autotezy' %}{% set _ = nazwy.append('teza opisująca ten przepis') %}
+        {%- elif warstwa == 'klucz' %}{% set _ = nazwy.append('rozpoznany numer przepisu lub sygnatura') %}
+        {%- else %}{% set _ = nazwy.append(warstwa) %}
+        {%- endif %}
+        {%- endfor %}
+        {% if nazwy %}{{ nazwy|join(' · ') }}{% else %}trafienie w wyszukiwaniu{% endif %}
+        {%- if w._typ == 'orzeczenia' and w.powolan %} · powołane w bazie {{ w.powolan }} {% if w.powolan == 1 %}raz{% else %}razy{% endif %}{% endif %}
+        {%- if w._typ == 'artykuly' and w.orzeczen_stosujacych %} · stosowany w {{ w.orzeczen_stosujacych }} orzeczeniach{% endif %}
+    </p>
+    {% endif %}
+</li>
+{% endmacro %}

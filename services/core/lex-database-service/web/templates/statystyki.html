@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+{% import "_etykiety.html" as etykiety %}
+{% block title %}Statystyki bazy{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <div class="page-container">
+        <h1>Statystyki bazy</h1>
+        <p>Przejrzystość kolekcji prawnej Danaco LEX w liczbach</p>
+        <p class="stats-stan-na">Stan na {{ stan_na }} — zestawienia odświeżane co godzinę</p>
+    </div>
+</section>
+
+{# Warstwa wnioskowania (06.09.2026): liczby z grafu powołań i z linii
+   wyliczonych. Sekcja pojawia się tylko wtedy, gdy tabele pochodne istnieją. #}
+{% if graf %}
+<section class="content-section">
+    <div class="page-container">
+        <h2>Warstwa wnioskowania</h2>
+        <div class="stats-overview">
+            <div class="stat-big">
+                <div class="stat-number">{{ graf.powolan|liczba }}</div>
+                <div class="stat-label">Powołań między orzeczeniami</div>
+            </div>
+            <div class="stat-big">
+                <div class="stat-number">{{ graf.orzeczen_z_autorytetem|liczba }}</div>
+                <div class="stat-label">Orzeczeń powoływanych co najmniej raz</div>
+            </div>
+            <div class="stat-big">
+                <div class="stat-number">{{ graf.filarow|liczba }}</div>
+                <div class="stat-label">Orzeczeń powoływanych ponad sto razy</div>
+            </div>
+            <div class="stat-big">
+                <div class="stat-number">{{ graf.linii_wyliczonych|liczba }}</div>
+                <div class="stat-label">Przepisów z wyliczoną linią orzeczniczą</div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<section class="content-section">
+    <div class="page-container">
+        <div class="stats-overview">
+            <div class="stat-big">
+                <div class="stat-number">{{ stan.orzeczenia|liczba }}</div>
+                <div class="stat-label">Orzeczeń sądowych</div>
+            </div>
+            <div class="stat-big">
+                <div class="stat-number">{{ stan.akty|liczba }}</div>
+                <div class="stat-label">Aktów prawnych</div>
+            </div>
+            <div class="stat-big">
+                <div class="stat-number">{{ stan.artykuly|liczba }}</div>
+                <div class="stat-label">Artykułów / przepisów</div>
+            </div>
+        </div>
+
+        <div class="charts-grid">
+            <div class="chart-card">
+                <h3>Orzeczenia wg sądu</h3>
+                <div class="bar-chart" id="chart-typy">
+                    {% for t in typy %}
+                    {% set nazwa_typu = etykiety.nazwa_sadu(t.sad_typ) %}
+                    {% if nazwa_typu %}
+                    <div class="bar-row">
+                        <span class="bar-label">
+                            <a href="/orzecznictwo?sad_typ={{ t.sad_typ }}">{{ nazwa_typu }}</a>
+                        </span>
+                        <div class="bar-track">
+                            <div class="bar-fill" style="width: {{ (t.c / typy[0].c * 100)|round(1) }}%"></div>
+                        </div>
+                        <span class="bar-value">{{ t.c|liczba }}</span>
+                    </div>
+                    {% endif %}
+                    {% endfor %}
+                </div>
+            </div>
+
+            {# C12: interpretacja indywidualna nie jest typem sądu — wydaje ją
+               Krajowa Informacja Skarbowa. Osobne zestawienie. #}
+            {% if typy_organow %}
+            <div class="chart-card">
+                <h3>Rozstrzygnięcia organów pozasądowych</h3>
+                <div class="bar-chart">
+                    {% for t in typy_organow %}
+                    <div class="bar-row">
+                        <span class="bar-label">
+                            <a href="/orzecznictwo?sad_typ={{ t.sad_typ }}">{{ t.nazwa }}</a>
+                        </span>
+                        <div class="bar-track">
+                            <div class="bar-fill bar-fill-alt" style="width: {{ (t.c / typy_organow[0].c * 100)|round(1) }}%"></div>
+                        </div>
+                        <span class="bar-value">{{ t.c|liczba }}</span>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+
+            <div class="chart-card">
+                <h3>Orzeczenia wg roku</h3>
+                <p class="stats-stan-na">Wysokość słupka to liczba orzeczeń z danego roku — dokładna wartość po najechaniu na słupek.</p>
+                <div class="year-chart" id="chart-lata">
+                    {% set max_rok = lata|map(attribute='c')|max %}
+                    {% for l in lata %}
+                    <div class="year-bar-wrapper" title="{{ l.rok }}: {{ l.c|liczba }}">
+                        <div class="year-bar" style="height: {{ (l.c / max_rok * 100)|round(1) }}%"></div>
+                        {# C14: pełny rocznik co 5 lat — „26" po „23" czytało się dwuznacznie. #}
+                        {% if l.rok|int % 5 == 0 or loop.last %}
+                        <span class="year-label">{{ l.rok }}</span>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div class="chart-card">
+                <h3>Rodzaje rozstrzygnięć</h3>
+                <div class="bar-chart">
+                    {% for r in rodzaje %}
+                    <div class="bar-row">
+                        <span class="bar-label">{{ r.rodzaj }}</span>
+                        <div class="bar-track">
+                            <div class="bar-fill bar-fill-alt" style="width: {{ (r.c / rodzaje[0].c * 100)|round(1) }}%"></div>
+                        </div>
+                        <span class="bar-value">{{ r.c|liczba }}</span>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
