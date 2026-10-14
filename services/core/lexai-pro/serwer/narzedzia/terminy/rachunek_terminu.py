@@ -103,10 +103,30 @@ def _dodaj_miesiace(d: date, lata: int = 0, miesiace: int = 0) -> date:
     return date(y, m, day)
 
 
+# Inne zapisy rodzaju postępowania (przymiotnik w innym rodzaju, skrót kodeksu) -> klucz tabeli TERMINY_USTAWOWE.
+_POSTEPOWANIA_ALIASY = {
+    "karne": "karny", "karna": "karny", "kpk": "karny", "k.p.k.": "karny",
+    "cywilne": "cywilny", "cywilna": "cywilny", "kpc": "cywilny", "k.p.c.": "cywilny",
+    "administracyjne": "administracyjny", "administracyjna": "administracyjny", "kpa": "administracyjny",
+    "k.p.a.": "administracyjny", "sadowoadministracyjny": "administracyjny", "sądowoadministracyjny": "administracyjny",
+    "sadowoadministracyjne": "administracyjny", "sądowoadministracyjne": "administracyjny", "ppsa": "administracyjny",
+    "p.p.s.a.": "administracyjny",
+    "podatkowe": "podatkowy", "podatkowa": "podatkowy", "op": "podatkowy",
+    "pracownicze": "pracowniczy", "pracownicza": "pracowniczy", "z zakresu prawa pracy": "pracowniczy",
+    "ubezpieczeniowe": "ubezpieczeniowy", "ubezpieczeniowa": "ubezpieczeniowy",
+}
+
+
+def normalizuj_postepowanie(rodzaj_postepowania: str) -> str:
+    """Rodzaj postępowania w postaci klucza tabeli: małe litery, bez spacji brzegowych, alias -> nazwa kanoniczna."""
+    r = (rodzaj_postepowania or "").lower().strip()
+    return _POSTEPOWANIA_ALIASY.get(r, r)
+
+
 def specyfikacja_terminu(rodzaj_pisma: str, rodzaj_postepowania: str) -> Optional[dict]:
     """Zwraca specyfikację terminu dla pary (rodzaj pisma, rodzaj postępowania)."""
     klucz = ((rodzaj_pisma or "").lower().strip(),
-             (rodzaj_postepowania or "").lower().strip())
+             normalizuj_postepowanie(rodzaj_postepowania))
     return TERMINY_USTAWOWE.get(klucz)
 
 
@@ -157,6 +177,7 @@ def rachunek_terminu(
         dict z rachunkiem: podstawa, sposób liczenia, data upływu (formalna i po
         regule końca), liczba dni pozostałych, ocena zachowania terminu.
     """
+    rodzaj_postepowania = normalizuj_postepowanie(rodzaj_postepowania)
     spec = specyfikacja_terminu(rodzaj_pisma, rodzaj_postepowania)
     if spec is None:
         return {
@@ -264,6 +285,7 @@ def rachunek_terminu_rozszerzony(
     daty zdarzenia zależny od sposobu doręczenia, pierwszy i ostatni dzień
     terminu oraz listy uwag i zaleceń.
     """
+    rodzaj_postepowania = normalizuj_postepowanie(rodzaj_postepowania)
     podstawa = rachunek_terminu(rodzaj_pisma, rodzaj_postepowania,
                                 data_zdarzenia, data_wniesienia, dzien_odniesienia)
 
