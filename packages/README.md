@@ -1,4 +1,4 @@
-# repositories/danaco-core/packages — pakiety wspólne
+# danaco-core/repository/packages — pakiety wspólne
 
 ## Cel
 Katalog `packages/` monorepo `danaco-core`: pakiety wspólne (`packages/<język>/<pakiet>`) używane przez aplikacje i usługi.

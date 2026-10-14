@@ -1,4 +1,4 @@
-# repositories/danaco-core/services — usługi projektu
+# danaco-core/repository/services — usługi projektu
 
 ## Cel
 Katalog `services/` monorepo `danaco-core`: usługi projektu (`services/<produkt>/<usługa>`) uruchamiane z wydania przez `environments/<etap>/current`.

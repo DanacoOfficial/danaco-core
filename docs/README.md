@@ -1,4 +1,4 @@
-# repositories/danaco-core/docs — dokumentacja projektu w repozytorium
+# danaco-core/repository/docs — dokumentacja projektu w repozytorium
 
 ## Cel
 Katalog `docs/` monorepo `danaco-core`: dokumentacja projektu w repozytorium (architektura, decyzje, eksploatacja).
