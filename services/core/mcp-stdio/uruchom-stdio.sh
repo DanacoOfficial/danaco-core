@@ -21,7 +21,7 @@ set -euo pipefail
 KATALOG="/danaco-server/danaco-projects/danaco-core/mosty-mcp/mosty/serwer-lexai-pro"
 PLIK_ENV="${DANACO_MCP_PLIK_ENV:-/etc/danaco/mcp-lexai-pro.env}"
 PYTHON="${KATALOG}/.danaco-venv/bin/python"
-LEX_DB_DOMYSLNA="/danaco-server/danaco-projects/danaco-core/environments/production/lexai-pro/data/baza-lex/lex.db"
+LEX_DB_DOMYSLNA="/danaco-server/danaco-projects/danaco-core/environments/production/databases/lex/lex.db"
 
 [[ -x "$PYTHON" ]] || { echo "BŁĄD: brak interpretera $PYTHON" >&2; exit 1; }
 

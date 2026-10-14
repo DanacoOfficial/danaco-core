@@ -193,15 +193,15 @@ def zarejestruj(mcp, ctx) -> None:
             raise DanacoBlad("ZLE_WEJSCIE",
                              "podaj dokladnie jedno: orzeczenie albo akt")
         arg = (["--orzeczenie", orzeczenie] if orzeczenie else ["--akt", akt])
-        cmd = ["/danaco-server/danaco-projects/danaco-core/environments/production/lexai-pro/data/baza-lex/.venv/bin/python",
-               "/danaco-server/danaco-projects/danaco-core/environments/production/lexai-pro/data/baza-lex/lex_eksport.py", "--db", str(ctx.lex_db),
-               *arg, "--wyjscie", "/danaco-server/danaco-projects/danaco-core/environments/production/lexai-pro/data/baza-lex/eksporty"]
+        cmd = ["/danaco-server/danaco-projects/danaco-core/environments/production/databases/lex/.venv/bin/python",
+               "/danaco-server/danaco-projects/danaco-core/environments/production/databases/lex/lex_eksport.py", "--db", str(ctx.lex_db),
+               *arg, "--wyjscie", "/danaco-server/danaco-projects/danaco-core/environments/production/databases/lex/eksporty"]
         if format == "pdf":
             cmd.append("--pdf")
         srodowisko = {**os.environ, "HOME": "/tmp"}   # profil LibreOffice
         r = subprocess.run(cmd, capture_output=True, text=True,
                            timeout=240, env=srodowisko,
-                           cwd="/danaco-server/danaco-projects/danaco-core/environments/production/lexai-pro/data/baza-lex")
+                           cwd="/danaco-server/danaco-projects/danaco-core/environments/production/databases/lex")
         if r.returncode != 0:
             raise DanacoBlad("EKSPORT_NIEUDANY",
                              (r.stdout + r.stderr)[-400:].strip())
