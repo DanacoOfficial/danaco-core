@@ -148,6 +148,18 @@ def zarejestruj(mcp, ctx) -> None:
         aktow: `akt` = skroty rozdzielone przecinkiem. Pelnej listy ok. 43 tys. aktow nie
         zwraca - nie miesci sie w odpowiedzi. Tylko odczyt - raport nadzoru, nie zastepuje
         weryfikacji stanu prawnego przez prowadzacego."""
+        nav = ctx.nav()
+        if getattr(nav, "tryb_api", False):
+            # Backend API LEX v2: metryki wskazanych aktów (pełnego wykazu API nie wystawia).
+            skroty = [x.strip() for x in (akt or "").split(",") if x.strip()]
+            r = nav.raport_aktualnosci(skroty, dzis or None)
+            uwagi = r.get("wymagaja_uwagi") or []
+            r["wymagaja_uwagi_liczba"] = len(uwagi)
+            r["wymagaja_uwagi"] = uwagi[:max(0, int(limit))]
+            wersje = [a["wersja_od"] for a in r.get("akty", []) if a.get("wersja_od")]
+            r["najnowsza_wersja_od"] = max(wersje) if wersje else None
+            r["wersje_z_data_przyszla"] = 0
+            return r
         r = _aktualnosc().raport_aktualnosci(
             str(ctx.lex_db), dzis or None, prog_przeglad_dni, prog_przestarzaly_dni)
         akty = r.pop("akty", None) or []
@@ -170,6 +182,9 @@ def zarejestruj(mcp, ctx) -> None:
     def lex_manifest(znacznik: str = "") -> dict:
         """Odcisk stanu kolekcji (znacznik synchronizacji do zapisania przez hosta): per-akt
         wersja_od + liczba jednostek, liczby zbiorcze i deterministyczny `odcisk` (sha256)."""
+        nav = ctx.nav()
+        if getattr(nav, "tryb_api", False):
+            return nav.manifest(znacznik or None)
         return _aktualnosc().manifest_bazy(str(ctx.lex_db), znacznik or None)
 
     @narz(tryb="RO")
@@ -177,6 +192,9 @@ def zarejestruj(mcp, ctx) -> None:
         """„Co sie zmienilo od ostatniej synchronizacji": porownuje zapisany wczesniej
         manifest z biezacym stanem kolekcji. Zwraca akty dodane/usuniete/zmienione i delty liczb."""
         A = _aktualnosc()
+        nav = ctx.nav()
+        if getattr(nav, "tryb_api", False):
+            return A.diff_manifestow(manifest_poprzedni, nav.manifest())
         return A.diff_manifestow(manifest_poprzedni, A.manifest_bazy(str(ctx.lex_db)))
 
 
@@ -192,7 +210,9 @@ def zarejestruj(mcp, ctx) -> None:
         if bool(orzeczenie) == bool(akt):
             raise DanacoBlad("ZLE_WEJSCIE",
                              "podaj dokladnie jedno: orzeczenie albo akt")
-        arg = (["--orzeczenie", orzeczenie] if orzeczenie else ["--akt", akt])
+        if getattr(ctx.nav(), "tryb_api", False):
+            return ctx.nav().eksport(orzeczenie=orzeczenie, akt=akt, format=format)
+        arg =(["--orzeczenie", orzeczenie] if orzeczenie else ["--akt", akt])
         cmd = ["/danaco-server/danaco-projects/danaco-core/environments/production/databases/lex/.venv/bin/python",
                "/danaco-server/danaco-projects/danaco-core/environments/production/databases/lex/lex_eksport.py", "--db", str(ctx.lex_db),
                *arg, "--wyjscie", "/danaco-server/danaco-projects/danaco-core/environments/production/databases/lex/eksporty"]
@@ -224,6 +244,9 @@ def zarejestruj(mcp, ctx) -> None:
         _t.sleep(3)                          # serwer HTTP najpierw wstaje
         try:
             nav = ctx.nav()
+            if getattr(nav, "tryb_api", False):
+                nav.stan_bazy()              # API trzyma indeksy po swojej stronie
+                return
             nav.szukaj_tekst("rozgrzewka kolekcji", limit=1)
             nav.szukaj_znaczeniowo("rozgrzewka kolekcji", limit=1)
         except Exception:                    # noqa: BLE001 — nie ubija uslugi

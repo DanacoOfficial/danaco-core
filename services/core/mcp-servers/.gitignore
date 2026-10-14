@@ -43,6 +43,10 @@ repozytorium-akt/
 **/akta/
 *.pdf
 *.docx
+# wyjątki: KOD rodziny narzędzi akt (serwer/narzedzia/akta) i szablony pism firmowych to nie akta klientów;
+# wzorzec **/akta/ wyżej wykluczał je z repozytorium, przez co serwer bramki nie miał akta_*, rejestr_*, graf_*
+!**/serwer/narzedzia/akta/
+!**/szablony/pisma/*.docx
 
 # --- P-2 (07.09.2026, wada W-14) --------------------------------------------
 .env-*
