@@ -3,7 +3,7 @@
 # rotacja-tokenu.sh — rotacja tokenu Bearer serwera MCP Danaco LexAI Pro.
 #
 # PROBLEM (pojedynczy punkt awarii): token serwera MCP żyje w DWÓCH miejscach:
-#   1) /opt/danaco/mcp-server/.env        → DANACO_MCP_TOKEN=<token>
+#   1) /etc/danaco/mcp-lexai-pro.env      → DANACO_MCP_TOKEN=<token> (usługa danaco-mcp)
 #   2) ~/.claude.json (mcpServers.danaco-lexai-pro.headers.Authorization)
 #                                          → "Bearer <token>"
 # Rotacja tylko po jednej stronie = niezgodność ⇒ HTTP 401 ⇒ cicha utrata
@@ -35,11 +35,14 @@
 set -euo pipefail
 
 # ── Ścieżki i stałe ──────────────────────────────────────────────────────────
-ENV_MCP="/opt/danaco/mcp-server/.env"
+# Po przeprowadzce (audyt 07.10.2026): plik usługi danaco-mcp na danaco-server.
+# Uruchamiać przez sudo (plik root:danaco-serwis 0640). Token do danaco-mcp-lex
+# (DANACO_LEX_ZDALNY_TOKEN) jest oddzielny i ta rotacja go nie dotyka.
+ENV_MCP="${DANACO_MCP_PLIK_ENV:-/etc/danaco/mcp-lexai-pro.env}"
 CLAUDE_JSON="${HOME}/.claude.json"
 SERWER_MCP="danaco-lexai-pro"          # nazwa serwera w mcpServers
 USLUGA="danaco-mcp.service"
-HEALTHCHECK="/opt/danaco/mcp-server/healthcheck-mcp.sh"
+HEALTHCHECK="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/healthcheck-mcp.sh"
 TS="$(date +%Y%m%d-%H%M%S)"
 
 DRY_RUN=0
@@ -63,7 +66,13 @@ done
 
 # ── Walidacja środowiska ─────────────────────────────────────────────────────
 [[ -f "$ENV_MCP" ]]     || { echo "BŁĄD: brak pliku $ENV_MCP" >&2; exit 3; }
-[[ -f "$CLAUDE_JSON" ]] || { echo "BŁĄD: brak pliku $CLAUDE_JSON" >&2; exit 3; }
+# ~/.claude.json jest opcjonalny: aktualizowany tylko, gdy ma wpis mcpServers.$SERWER_MCP.
+Z_JSON=0
+if [[ -f "$CLAUDE_JSON" ]] && python3 -c 'import json,sys; sys.exit(0 if sys.argv[2] in (json.load(open(sys.argv[1])).get("mcpServers") or {}) else 1)' "$CLAUDE_JSON" "$SERWER_MCP" 2>/dev/null; then
+  Z_JSON=1
+else
+  echo "  (~/.claude.json bez wpisu $SERWER_MCP — aktualizuję tylko $ENV_MCP)"
+fi
 command -v python3 >/dev/null || { echo "BŁĄD: brak python3" >&2; exit 3; }
 
 # ── Pobranie tokenu ──────────────────────────────────────────────────────────
@@ -147,10 +156,14 @@ fd = os.open(env_tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
 os.write(fd, "".join(wynik).encode("utf-8")); os.close(fd)
 
 # --- ~/.claude.json: podmiana wyłącznie Authorization, reszta pliku bez zmian ---
+if not os.path.isfile(claude_path):
+    print("  Pominięto ~/.claude.json (brak pliku).")
+    sys.exit(0)
 d = json.load(open(claude_path, encoding="utf-8"))
 ms = d.get("mcpServers")
 if not isinstance(ms, dict) or serwer not in ms:
-    sys.exit(f"BŁĄD: brak serwera '{serwer}' w mcpServers ~/.claude.json — przerwano.")
+    print("  Pominięto ~/.claude.json (brak wpisu serwera).")
+    sys.exit(0)
 ms[serwer].setdefault("headers", {})["Authorization"] = f"Bearer {tok}"
 fd = os.open(json_tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
 os.write(fd, (json.dumps(d, indent=2, ensure_ascii=False) + "\n").encode("utf-8")); os.close(fd)
@@ -172,17 +185,17 @@ fi
 KOPIA_ENV="${ENV_MCP}.audyt-bezp.${TS}"
 KOPIA_JSON="${CLAUDE_JSON}.audyt-bezp.${TS}"
 cp -p "$ENV_MCP" "$KOPIA_ENV";      chmod 600 "$KOPIA_ENV"
-cp -p "$CLAUDE_JSON" "$KOPIA_JSON";  chmod 600 "$KOPIA_JSON"
+[[ "$Z_JSON" -eq 1 ]] && { cp -p "$CLAUDE_JSON" "$KOPIA_JSON";  chmod 600 "$KOPIA_JSON"; }
 echo "  Kopie zapasowe:"
 echo "    $KOPIA_ENV"
 echo "    $KOPIA_JSON"
 
 # ── Atomowa podmiana obu plików; przy błędzie — przywrócenie spójności ────────
-chmod 600 "$ENV_TMP" "$JSON_TMP"
+chmod 600 "$ENV_TMP"; [[ "$Z_JSON" -eq 1 ]] && chmod 600 "$JSON_TMP"
 if ! mv -f "$ENV_TMP" "$ENV_MCP"; then
   echo "BŁĄD: nie udało się zaktualizować .env — brak zmian." >&2; exit 5
 fi
-if ! mv -f "$JSON_TMP" "$CLAUDE_JSON"; then
+if [[ "$Z_JSON" -eq 1 ]] && ! mv -f "$JSON_TMP" "$CLAUDE_JSON"; then
   echo "BŁĄD: .env zmienione, ale ~/.claude.json NIE — przywracam .env z kopii." >&2
   cp -p "$KOPIA_ENV" "$ENV_MCP"
   echo "Przywrócono .env do stanu sprzed rotacji (spójność zachowana)." >&2

@@ -9,25 +9,35 @@ mark: © Danaco Holding Group
 
 # Transport awaryjny MCP — fallback stdio
 
-Serwer MCP Danaco LexAI Pro (`/opt/danaco/mcp-server/serwer/start.py`) obsługuje
-**dwa transporty**, wybierane zmienną środowiskową `DANACO_MCP_TRANSPORT`:
+> **Stan po przeprowadzce (audyt 07.10.2026).** Na danaco-server serwer MCP to usługa
+> `danaco-mcp` (kod `mosty-mcp/mosty/serwer-lexai-pro`, nasłuch `127.0.0.1:8766`, bramka
+> `https://mcp.danaco-core.pl/mcp`, konfiguracja `/etc/danaco/mcp-lexai-pro.env`).
+> `uruchom-stdio.sh` uruchamia ten sam kod w trybie stdio; `healthcheck-mcp.sh` sprawdza
+> usługę bezpośrednio protokołem MCP; `rotacja-tokenu.sh` zmienia `DANACO_MCP_TOKEN`
+> w `/etc/danaco/mcp-lexai-pro.env` (uruchamiać przez sudo). Instrukcja poniżej opisuje
+> stan na danaco-server (ścieżki VPS `/opt/danaco/mcp-server`, port `8760` i łącze
+> `10.66.0.x` zostały wycofane). Katalog `serwer/` to dawna wersja serwera, nieużywana.
+
+Serwer MCP Danaco LexAI Pro (`/danaco-server/danaco-projects/danaco-core/mosty-mcp/mosty/serwer-lexai-pro/serwer/server.py`)
+obsługuje **dwa transporty**, wybierane zmienną środowiskową `DANACO_MCP_TRANSPORT`:
 
 | Transport | Kiedy | Uwierzytelnienie |
 |-----------|-------|------------------|
-| `http` (obecny, produkcyjny) | usługa systemd `danaco-mcp.service` za odwrotnym proxy Caddy, nasłuch `127.0.0.1:8760` | token Bearer (`DANACO_MCP_TOKEN`), nagłówek `Authorization` |
-| `stdio` (awaryjny, domyślny w kodzie) | klient sam uruchamia serwer jako proces potomny i rozmawia przez stdin/stdout | **brak** — nie ma warstwy HTTP, więc token Bearer nie występuje |
+| `http` (produkcyjny) | usługa systemd `danaco-mcp.service` za Caddy (`mcp.danaco-core.pl`), nasłuch `127.0.0.1:8766` | token Bearer (`DANACO_MCP_TOKEN`), nagłówek `Authorization` |
+| `stdio` (awaryjny) | klient sam uruchamia serwer jako proces potomny i rozmawia przez stdin/stdout | **brak** — nie ma warstwy HTTP, więc token Bearer nie występuje |
 
-Potwierdzenie w kodzie (`serwer/start.py`): przy `DANACO_MCP_TRANSPORT` innym niż
-`http` serwer wywołuje `mcp.run()` (czysty stdio); tryb `http` wymaga tokenu i
-odrzuca żądania bez poprawnego `Authorization`.
+Narzędzia `lex_*` w obu transportach idą do usługi `danaco-mcp-lex` (`127.0.0.1:8765`),
+gdy plik konfiguracji jest czytelny (zmienna `DANACO_LEX_ZDALNY`). Bez niego
+`uruchom-stdio.sh` otwiera lokalnie, tylko do odczytu, plik
+`environments/production/lexai-pro/data/baza-lex/lex.db`.
 
 ## Kiedy przełączyć na stdio
 
 Przełącz, gdy transport HTTP jest niedostępny, a praca musi trwać, np.:
 
 - usługa `danaco-mcp.service` nie wstaje (`systemctl is-active` ≠ `active`),
-- bramka Caddy / odwrotne proxy pada,
-- port `8760` zajęty lub zablokowany,
+- Caddy (`danaco-caddy`) nie obsługuje `mcp.danaco-core.pl`,
+- port `8766` zajęty lub zablokowany,
 - utrzymujący się `401` mimo poprawnego tokenu (uszkodzony stan HTTP).
 
 W trybie stdio **token Bearer jest nieistotny** — to eliminuje całą klasę
@@ -39,41 +49,19 @@ Rotacja transportu = podmiana wpisu serwera w `~/.claude.json`
 (`mcpServers.danaco-lexai-pro`). Wpis stdio i wpis http się wykluczają —
 w danym momencie obowiązuje jeden.
 
-### Wariant zalecany — przez skrypt opakowujący (jedno źródło konfiguracji)
-
-Gotowy skrypt `/opt/danaco/mcp-server/uruchom-stdio.sh` wczytuje konfigurację
-z `/opt/danaco/mcp-server/.env` (repertorium, `DANACO_LEX_API`,
-`DANACO_LEX_TOKEN`) i wymusza `DANACO_MCP_TRANSPORT=stdio`. Dzięki temu
-sekrety NIE są powielane w `~/.claude.json`.
-
 Wpis w `~/.claude.json` (sekcja `mcpServers`):
 
 ```json
 "danaco-lexai-pro": {
   "type": "stdio",
-  "command": "/opt/danaco/mcp-server/uruchom-stdio.sh"
+  "command": "/danaco-server/danaco-projects/danaco-core/serwer-mcp-stdio/uruchom-stdio.sh"
 }
 ```
 
-### Wariant bez skryptu — bezpośrednio interpreter venv
-
-```json
-"danaco-lexai-pro": {
-  "type": "stdio",
-  "command": "/opt/danaco/mcp-server/.venv/bin/python",
-  "args": ["serwer/start.py"],
-  "cwd": "/opt/danaco/mcp-server",
-  "env": {
-    "DANACO_MCP_TRANSPORT": "stdio",
-    "DANACO_REPERTORIUM": "/opt/danaco/repertorium",
-    "DANACO_LEX_API": "http://10.66.0.2:8761",
-    "DANACO_LEX_TOKEN": "<sekret_LEX>"
-  }
-}
-```
-
-> W tym wariancie sekrety LEX trafiają do `~/.claude.json` (plaintext) — dlatego
-> wariant ze skryptem opakowującym jest bezpieczniejszy.
+Skrypt wczytuje `/etc/danaco/mcp-lexai-pro.env` (czytelny dla root i grupy
+`danaco-serwis`) i wymusza `DANACO_MCP_TRANSPORT=stdio`, więc sekrety NIE są
+powielane w `~/.claude.json`. Konto bez dostępu do tego pliku dostaje narzędzia
+`lex_*` na lokalnym `lex.db` (tylko odczyt).
 
 ## Powrót do transportu HTTP
 
@@ -81,21 +69,22 @@ Wpis w `~/.claude.json` (sekcja `mcpServers`):
    ```json
    "danaco-lexai-pro": {
      "type": "http",
-     "url": "http://127.0.0.1:8760/mcp",
+     "url": "https://mcp.danaco-core.pl/mcp",
      "headers": { "Authorization": "Bearer <token>" }
    }
    ```
-   (token = `DANACO_MCP_TOKEN` z `.env`; do spójnej podmiany użyj
-   `/opt/danaco/mcp-server/rotacja-tokenu.sh`).
+   (token = `DANACO_MCP_TOKEN` z `/etc/danaco/mcp-lexai-pro.env`; do spójnej
+   podmiany użyj `sudo /danaco-server/danaco-projects/danaco-core/serwer-mcp-stdio/rotacja-tokenu.sh`).
 2. Upewnij się, że usługa działa: `systemctl is-active danaco-mcp.service`.
-3. Sprawdź z perspektywy klienta: `/opt/danaco/mcp-server/healthcheck-mcp.sh`.
+3. Sprawdź z perspektywy klienta:
+   `/danaco-server/danaco-projects/danaco-core/serwer-mcp-stdio/healthcheck-mcp.sh` (kod 0 = OK;
+   adres lokalny: `DANACO_HEALTHCHECK_URL=http://127.0.0.1:8766/mcp`).
 
 ## Uwagi
 
 - **stdio ≠ współdzielenie**: w trybie stdio każdy klient uruchamia własny
   proces serwera (brak jednego wspólnego procesu HTTP). To akceptowalne jako
   tymczasowy fallback, nie jako stan docelowy.
-- **STOP „LEX niedostępny"**: niezależnie od transportu, osiągalność zdalnego
-  DANACO LEX (10.66.0.2) sprawdza narzędzie `lex_stan` (patrz raport) —
-  transport stdio nie zmienia tej reguły.
+- **STOP „LEX niedostępny"**: niezależnie od transportu osiągalność bazy
+  DANACO LEX sprawdza narzędzie `lex_stan` — transport stdio nie zmienia tej reguły.
 - Po awaryjnym przełączeniu odnotuj to w dzienniku i wróć na HTTP po naprawie.

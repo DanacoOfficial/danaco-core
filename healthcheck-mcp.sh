@@ -1,81 +1,85 @@
 #!/usr/bin/env bash
 # =============================================================================
-# healthcheck-mcp.sh — kontrola dostępności serwera MCP Danaco LexAI Pro
-# Z PERSPEKTYWY KLIENTA: wywołuje realne narzędzie MCP przez `claude -p`
-# (dokładnie tak, jak robi to kanał roboczy) i sprawdza, czy wraca sensowny
-# wynik — nie 401 (zły token) i nie timeout (usługa/łącze padło).
+# healthcheck-mcp.sh — kontrola dostępności serwera MCP Danaco Core LexAI Pro
+# (usługa danaco-mcp, 127.0.0.1:8766, za Caddy https://mcp.danaco-core.pl/mcp).
 #
-# UŻYCIE:
-#   ./healthcheck-mcp.sh
+# Z PERSPEKTYWY KLIENTA: pełny przebieg protokołu MCP (initialize →
+# notifications/initialized → tools/call `srodowisko`) i sprawdzenie, czy
+# wraca poprawny wynik — nie 401 (zły token) i nie timeout.
+#
+# Po przeprowadzce (audyt 07.10.2026): dawna wersja wołała `claude -p`
+# z narzędziem mcp__danaco-lexai-pro__srodowisko, którego żadne konto nie ma
+# skonfigurowanego, i szukała markerów nieobecnych w obecnej odpowiedzi
+# (zawsze kończyła się kodem 5). Teraz rozmawia z serwerem bezpośrednio.
+#
 # Zmienne środowiskowe (opcjonalne):
-#   DANACO_HEALTHCHECK_MODEL     model do testu (domyślnie: haiku — tani)
-#   DANACO_HEALTHCHECK_TIMEOUT   limit czasu w sekundach (domyślnie: 90)
-#   DANACO_HUB_CLAUDE            ścieżka programu claude (domyślnie: z PATH)
+#   DANACO_HEALTHCHECK_URL      adres MCP (domyślnie https://mcp.danaco-core.pl/mcp)
+#   DANACO_HEALTHCHECK_TIMEOUT  limit czasu jednego żądania w s (domyślnie 30)
+#   DANACO_MCP_TOKEN            token Bearer; gdy pusty — z pliku
+#   DANACO_MCP_PLIK_ENV         (domyślnie /etc/danaco/mcp-lexai-pro.env, czytelny
+#                               dla root i grupy danaco-serwis)
 #
-# KODY WYJŚCIA:
+# KODY WYJŚCIA (zgodne z owijką danaco-pilot healthcheck-cron.sh):
 #   0  OK — narzędzie MCP odpowiedziało poprawnie
-#   3  TIMEOUT — brak odpowiedzi w limicie (usługa/łącze/serwer)
-#   4  AUTORYZACJA — 401 / brak uprawnienia (rozjazd tokenu → rotacja-tokenu.sh)
-#   5  NIEJEDNOZNACZNY — brak markera poprawnego wyniku w odpowiedzi
-#   6  BŁĄD ŚRODOWISKA — brak programu claude
-#
-# WPIĘCIE CYKLICZNE (propozycja — patrz raport): timer systemd co N minut
-# albo cron; NIE wpinać do obserwator_zlecen.py (plik innego agenta).
+#   3  TIMEOUT / brak połączenia
+#   4  AUTORYZACJA — 401 / brak uprawnienia (rozjazd tokenu)
+#   5  NIEJEDNOZNACZNY — odpowiedź bez poprawnego wyniku narzędzia
+#   6  BŁĄD ŚRODOWISKA — brak curl albo brak dostępu do tokenu
 #
 # Danaco Core CRS / © Danaco Holding Group
 # =============================================================================
-set -euo pipefail
+set -uo pipefail
 
-MODEL="${DANACO_HEALTHCHECK_MODEL:-haiku}"
-# Domyślnie 150 s — z zapasem na „zimny start" klienta (pierwsza inicjalizacja
-# MCP/pluginów bywa wolniejsza; w stanie ustalonym wywołanie trwa ~15 s).
-LIMIT="${DANACO_HEALTHCHECK_TIMEOUT:-150}"
-PROG="${DANACO_HUB_CLAUDE:-claude}"
-NARZEDZIE="mcp__danaco-lexai-pro__srodowisko"
+URL="${DANACO_HEALTHCHECK_URL:-https://mcp.danaco-core.pl/mcp}"
+LIMIT="${DANACO_HEALTHCHECK_TIMEOUT:-30}"
+PLIK_ENV="${DANACO_MCP_PLIK_ENV:-/etc/danaco/mcp-lexai-pro.env}"
 
-command -v "$PROG" >/dev/null 2>&1 || { echo "BŁĄD: brak programu claude ($PROG)"; exit 6; }
+command -v curl >/dev/null 2>&1 || { echo "BŁĄD: brak programu curl"; exit 6; }
 
-PROMPT="Wywołaj narzędzie ${NARZEDZIE} bez argumentów. Wypisz surowy wynik."
-
-# Uwagi do wywołania:
-#  · prompt przez stdin — flaga --allowedTools jest wariadyczna i pochłonęłaby
-#    pozycyjny argument-prompt (dlatego nic po niej nie stawiamy);
-#  · --output-format stream-json — w strumieniu jest DOSŁOWNY wynik narzędzia
-#    (tool_result), niezależnie od tego, jak model streści go w tekście; dzięki
-#    temu detekcja sukcesu jest deterministyczna (marker z realnej odpowiedzi).
-set +e
-WYJSCIE="$(printf '%s' "$PROMPT" | timeout "${LIMIT}s" "$PROG" -p \
-  --model "$MODEL" \
-  --allowedTools "$NARZEDZIE" \
-  --output-format stream-json --verbose 2>&1)"
-KOD=$?
-set -e
-
-# Timeout polecenia `timeout` → kod 124.
-if [[ "$KOD" -eq 124 ]]; then
-  echo "NIEDOSTĘPNY: timeout ${LIMIT}s — serwer MCP/łącze nie odpowiada."
-  exit 3
+TOKEN="${DANACO_MCP_TOKEN:-}"
+if [[ -z "$TOKEN" ]]; then
+  if [[ -r "$PLIK_ENV" ]]; then
+    TOKEN="$(grep -m1 '^DANACO_MCP_TOKEN=' "$PLIK_ENV" | cut -d= -f2- | tr -d '"'"'"' ')"
+  fi
 fi
+[[ -n "$TOKEN" ]] || { echo "BŁĄD ŚRODOWISKA: brak tokenu (DANACO_MCP_TOKEN ani czytelnego $PLIK_ENV)"; exit 6; }
 
-# NAJPIERW sukces: pola obecne WYŁĄCZNIE w realnej, udanej odpowiedzi narzędzia
-# 'srodowisko' (nie w echu nazwy narzędzia): 'narzedzia_lacznie', 'wydawca'
-# albo znak firmowy wydawcy. Sprawdzamy to przed autoryzacją, bo w strumieniu
-# stream-json „401" trafia się jako fragment liczb/identyfikatorów (fałszywy
-# alarm) — gdy narzędzie zwróciło dane, to na pewno NIE był 401.
-if grep -qE 'narzedzia_lacznie|wydawca|Danaco Core CRS' <<<"$WYJSCIE"; then
-  echo "OK: serwer MCP odpowiedział poprawnie (narzędzie ${NARZEDZIE#mcp__danaco-lexai-pro__})."
-  exit 0
+NAGL="$(mktemp)"; trap 'rm -f "$NAGL"' EXIT
+wolaj() {  # $1 = treść JSON-RPC, $2 = identyfikator sesji (opcjonalny)
+  curl -sS -m "$LIMIT" -D "$NAGL" -o - -w '\n%{http_code}' -X POST "$URL" \
+    -H "Authorization: Bearer $TOKEN" \
+    -H 'Content-Type: application/json' -H 'Accept: application/json, text/event-stream' \
+    ${2:+-H "Mcp-Session-Id: $2"} -d "$1" 2>&1
+}
+kod_http() { tail -n1 <<<"$1"; }
+
+ODP="$(wolaj '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-03-26","capabilities":{},"clientInfo":{"name":"healthcheck-mcp","version":"2"}}}')"
+KOD="$(kod_http "$ODP")"
+case "$KOD" in
+  200) ;;
+  401|403) echo "AUTORYZACJA: HTTP $KOD — prawdopodobny rozjazd tokenu (DANACO_MCP_TOKEN w $PLIK_ENV)."; exit 4 ;;
+  000|"") echo "NIEDOSTĘPNY: brak odpowiedzi w ${LIMIT}s ($URL)."; exit 3 ;;
+  *) echo "NIEJEDNOZNACZNY: initialize zwróciło HTTP $KOD."; head -c 300 <<<"$ODP"; echo; exit 5 ;;
+esac
+SESJA="$(grep -i '^mcp-session-id:' "$NAGL" | awk '{print $2}' | tr -d '\r')"
+
+wolaj '{"jsonrpc":"2.0","method":"notifications/initialized"}' "$SESJA" >/dev/null
+ODP="$(wolaj '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"srodowisko","arguments":{}}}' "$SESJA")"
+KOD="$(kod_http "$ODP")"
+[[ -n "$SESJA" ]] && curl -s -m 5 -o /dev/null -X DELETE "$URL" -H "Authorization: Bearer $TOKEN" -H "Mcp-Session-Id: $SESJA"
+
+if [[ "$KOD" == "200" ]] && grep -q 'liczba_narzedzi' <<<"$ODP" && grep -q 'awarie_rejestracji' <<<"$ODP"; then
+  if grep -qE 'awarie_rejestracji[^]]*\[\]' <<<"$ODP"; then
+    echo "OK: serwer MCP odpowiedział poprawnie (narzędzie srodowisko, $URL)."
+    exit 0
+  fi
+  echo "NIEJEDNOZNACZNY: serwer odpowiada, ale zgłasza awarie rejestracji rodzin narzędzi."
+  exit 5
 fi
-
-# Dopiero potem błąd autoryzacji — dopasowanie do FAKTYCZNEJ sygnatury odmowy
-# (treść odpowiedzi 401 serwera to „Brak uprawnienia."), nie do samej cyfry 401.
-if grep -qiE 'Brak uprawnienia|401 Unauthorized|HTTP[^0-9]{0,4}401|"?(status|code)"?[[:space:]]*:?[[:space:]]*401|Unauthorized' <<<"$WYJSCIE"; then
-  echo "AUTORYZACJA: 401 / brak uprawnienia — prawdopodobny rozjazd tokenu."
-  echo "  Napraw: /opt/danaco/mcp-server/rotacja-tokenu.sh"
-  exit 4
-fi
-
-echo "NIEJEDNOZNACZNY: brak markera poprawnego wyniku (kod claude=${KOD})."
-echo "── ostatnie linie odpowiedzi ─────────────────────────────────────────"
-tail -n 12 <<<"$WYJSCIE"
+case "$KOD" in
+  401|403) echo "AUTORYZACJA: HTTP $KOD przy wywołaniu narzędzia."; exit 4 ;;
+  000|"") echo "NIEDOSTĘPNY: timeout wywołania narzędzia."; exit 3 ;;
+esac
+echo "NIEJEDNOZNACZNY: brak poprawnego wyniku narzędzia srodowisko (HTTP $KOD)."
+head -c 400 <<<"$ODP"; echo
 exit 5
