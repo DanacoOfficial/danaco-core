@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% block title %}{{ akt.nazwa_wlasciwa }}{% endblock %}
+{% block meta_desc %}{{ akt.nazwa }} — pełny tekst aktu prawnego z nawigacją po artykułach. Danaco LEX.{% endblock %}
+
+{% block content %}
+<section class="page-header page-header-compact">
+    <div class="page-container">
+        <nav class="breadcrumb">
+            <a href="/akty">Akty prawne</a> &rsaquo; <span>{{ akt.nazwa_wlasciwa }}</span>
+        </nav>
+        <h1>{{ akt.nazwa_wlasciwa }}</h1>
+        {# C10: podtytuł tylko gdy niesie inną treść niż nagłówek — sama kropka na końcu
+           nie czyni nazwy inną #}
+        {% if akt.nazwa and akt.nazwa|trim|trim('.') != akt.nazwa_wlasciwa|trim|trim('.') %}<p>{{ akt.nazwa }}</p>{% endif %}
+    </div>
+</section>
+
+<section class="content-section">
+    <div class="page-container detail-layout">
+        <aside class="detail-sidebar">
+            <div class="info-card">
+                <h3>Informacje</h3>
+                <dl>
+                    <dt>Status</dt>
+                    <dd>
+                        <span class="status-badge {% if akt.status and 'obowiąz' in (akt.status|lower) %}status-active{% else %}status-default{% endif %}">
+                            {{ akt.status or '—' }}
+                        </span>
+                    </dd>
+                    <dt>Publikator</dt>
+                    <dd>{{ akt.publikator or '—' }}</dd>
+                    <dt>Data aktu</dt>
+                    <dd>{{ akt.data_aktu or '—' }}</dd>
+                    <dt>Wejście w życie</dt>
+                    <dd>{{ akt.wejscie_w_zycie or '—' }}</dd>
+                    {% if akt.wersja_od %}
+                    <dt>Wersja od</dt>
+                    <dd>{{ akt.wersja_od }}</dd>
+                    {% endif %}
+                    {% if akt.wersja_do %}
+                    <dt>Wersja do</dt>
+                    <dd>{{ akt.wersja_do }}</dd>
+                    {% endif %}
+                    <dt>Artykułów</dt>
+                    <dd>{{ artykuly|length }}</dd>
+                </dl>
+            </div>
+        </aside>
+
+        <div class="detail-main">
+            <h2>Spis artykułów</h2>
+            <div class="articles-list">
+                {% for art in artykuly %}
+                <div class="article-item">
+                    <a href="/artykul/{{ art.id }}" class="article-link">
+                        <span class="article-num">{{ art.jednostka or ('art. ' + art.numer) }}</span>
+                        {# C4/C5: jeden wzór nagłówka jednostki, bez powtarzania go nad brzmieniem #}
+                        {% if art.tytul and not (art.tytul is powtorzony_w art.tekst) %}<span class="article-title">{{ art.tytul|naglowek }}</span>{% endif %}
+                    </a>
+                    {# C9 (05.09.2026): zapowiedzi w spisie NIE MA.
+                       Było `art.tekst[:200] + '...'` — urwane w połowie wyrazu
+                       („…należą do Ministerstwa Zdrowia Pub..."). Polecenie
+                       Operatora z 12:15 UTC zakazuje ucinania treści, a
+                       wielokropek JEST ucięciem. Zostają dwa wyjścia: element
+                       kompletny albo sam tytuł jednostki.
+                       Wybieramy tytuł: pełne brzmienia wszystkich jednostek nie
+                       mieszczą się w spisie — sam tekst artykułów najcięższego
+                       aktu (DU2026.62) waży 4,06 MB, a `<details>` i tak wysyła
+                       je do przeglądarki (wada C1 to strona 3,2 MB na telefonie).
+                       Jednostka i jej tytuł są informacją kompletną same w sobie,
+                       a pełne brzmienie czeka pod odnośnikiem — bez ucięcia. #}
+                </div>
+                {% endfor %}
+            </div>
+
+            {# Ogłoszone teksty jednolite tego aktu (`akty_tj_powiazania`, 10 249
+               wierszy z ELI Sejmu). Tabeli nie czytała dotąd żadna strona, więc
+               czytelnik nie miał skąd wiedzieć, ile razy akt był ujednolicany.
+               Liczba jednostek pochodzi ze źródła, nie z naszego przeliczenia. #}
+            {% if akt.macierzysty %}
+            <section class="content-section" style="padding:1.5rem 0 0">
+                <p class="linia-legenda">Ten akt jest ogłoszonym tekstem jednolitym{% if akt.macierzysty.rola %} ({{ akt.macierzysty.rola }}){% endif %}. Brzmienie obowiązujące prowadzi akt macierzysty: <a href="/akt/{{ akt.macierzysty.skrot_macierzysty }}">{{ akt.macierzysty.nazwa or akt.macierzysty.skrot_macierzysty }}</a>.</p>
+            </section>
+            {% endif %}
+
+            {% if akt.teksty_jednolite %}
+            <section class="content-section" style="padding:1.5rem 0 0">
+                <h2>Ogłoszone teksty jednolite ({{ akt.teksty_jednolite|length }})</h2>
+                <p class="linia-legenda">Każdy tekst jednolity to osobna publikacja tego samego aktu. Brzmienie obowiązujące pokazuje strona aktu; poniższe pozycje są zapisem stanu na dzień ogłoszenia.</p>
+                <ul class="results-list">
+                    {% for t in akt.teksty_jednolite %}
+                    <li class="result-card">
+                        <h3><a href="/akt/{{ t.skrot }}">{{ t.skrot }}</a></h3>
+                        <div class="result-meta">
+                            {% if t.rola %}<span>{{ t.rola }}</span>{% endif %}
+                            {% if t.artykulow %}<span>{{ t.artykulow }} jednostek</span>{% endif %}
+                        </div>
+                    </li>
+                    {% endfor %}
+                </ul>
+            </section>
+            {% endif %}
+        </div>
+    </div>
+</section>
+{% endblock %}

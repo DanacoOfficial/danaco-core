@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+{% block title %}Właściwość: {{ miejsce }}{% endblock %}
+{% block meta_desc %}Sąd i prokuratura właściwe dla: {{ miejsce }}. Repozytorium instytucji Danaco LEX.{% endblock %}
+
+{% macro karta(x, poziom) %}
+<div class="result-card result-{{ x.rodzaj }}">
+    <div class="result-type-badge">{{ x.etykieta }}</div>
+    <h3><a href="/instytucje/jednostka/{{ x.id }}">{{ x.nazwa }}</a></h3>
+    <div class="result-meta">
+        {% if x.adres %}<span>{{ x.adres|adres }}</span>{% endif %}
+        {% if x.telefon %}<span>tel. {{ x.telefon }}</span>{% endif %}
+        {% if x.email %}<span><a href="mailto:{{ x.email }}">{{ x.email }}</a></span>{% endif %}
+        {% if x.epuap %}<span>ePUAP: {{ x.epuap }}</span>{% endif %}
+    </div>
+    {% if x.dopasowane_obszary %}
+    {# C7: nazwa rodzaju obszaru po polsku, nie klucz z API #}
+    <p class="result-excerpt">Dopasowanie: {% for o in x.dopasowane_obszary %}<span class="badge-light">{{ o.nazwa_rodzaju or 'obszar właściwości' }} {{ o.nazwa_obszaru }}</span> {% endfor %}
+    {% if x.dzielnice %}· obejmuje dzielnice: {{ x.dzielnice|join(', ') }}{% endif %}</p>
+    {% endif %}
+    {% if x.zakres_spraw and x.zakres_spraw.zakres_spraw %}
+    <p class="result-excerpt"><strong>Zakres spraw:</strong> {{ x.zakres_spraw.zakres_spraw }}</p>
+    {% endif %}
+    {% if x.osoby_funkcyjne %}
+    <p class="result-excerpt">{% for o in x.osoby_funkcyjne %}<strong>{{ o.funkcja|replace('_',' ') }}</strong>: {{ o.imie or '' }} {{ o.nazwisko or '' }}{% if not loop.last %}; {% endif %}{% endfor %}</p>
+    {% endif %}
+    {% if x.wydzialy_wg_rodzaju_spraw %}
+    <details>
+        <summary>Właściwość rzeczowa — wydziały według rodzaju spraw ({{ x.liczba_wydzialow }})</summary>
+        <div class="table-responsive">
+            <table class="data-table">
+                <thead><tr><th>Rodzaj spraw</th><th>Wydział</th>{% if x.wydzialy_maja_telefon %}<th>Telefon</th>{% endif %}{% if x.wydzialy_maja_email %}<th>Adres e-mail</th>{% endif %}</tr></thead>
+                <tbody>
+                {% for rodzaj, lista in x.wydzialy_wg_rodzaju_spraw.items() %}
+                    {% for w in lista %}
+                    <tr>
+                        <td>{{ rodzaj }}</td>
+                        <td class="cell-name">{% if w.numer %}{{ w.numer }} {% endif %}{{ w.nazwa }}</td>
+                        {% if x.wydzialy_maja_telefon %}<td>{{ w.telefon or '—' }}</td>{% endif %}
+                        {% if x.wydzialy_maja_email %}<td>{% if w.email %}<a href="mailto:{{ w.email }}">{{ w.email }}</a>{% else %}—{% endif %}</td>{% endif %}
+                    </tr>
+                    {% endfor %}
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </details>
+    {% elif x.rodzaj == 'sad' and poziom == 'rejonowy' %}
+    <p class="search-hints">Wykaz wydziałów niedostępny w źródłach otwartych — właściwość rzeczową wyznacza zakres spraw z rozporządzenia; kontakt przez dane ogólne sądu.</p>
+    {% endif %}
+    {% if x.komornicy and x.komornicy.liczba %}
+    <details>
+        <summary>Komornicy sądowi rewiru ({{ x.komornicy.liczba }})</summary>
+        <ul>
+            {% for k in x.komornicy.kancelarie %}
+            <li><a href="/instytucje/jednostka/{{ k.jednostka_id }}" class="link-primary">{{ k.imie_nazwisko }}</a> — kancelaria {{ k.numer_kancelarii or '' }}, {{ k.ulica or '' }} {{ k.nr_domu or '' }}, {{ k.kod_pocztowy or '' }} {{ k.miejscowosc or '' }}{% if k.telefon %}, tel. {{ k.telefon }}{% endif %}{% if k.status_kancelarii %} <span class="status-badge status-archived">{{ k.status_kancelarii }}</span>{% endif %}</li>
+            {% endfor %}
+            {% if x.komornicy.ucieto %}<li><em>… lista skrócona — pełny wykaz na karcie sądu.</em></li>{% endif %}
+        </ul>
+    </details>
+    {% endif %}
+</div>
+{% endmacro %}
+
+{% block content %}
+<section class="page-header page-header-compact">
+    <div class="page-container">
+        <nav class="breadcrumb"><a href="/instytucje">Repozytorium instytucji</a> &rsaquo; <span>Właściwość miejscowa</span></nav>
+        <h1>Właściwość dla: {{ miejsce }}</h1>
+        <p>Sądy i prokuratury właściwe według rozporządzeń Ministra Sprawiedliwości, komornicy według rewiru</p>
+    </div>
+</section>
+
+<section class="search-section">
+    <div class="page-container">
+        <form class="search-form" action="/instytucje/wlasciwosc" method="get">
+            <div class="search-bar-full">
+                <input type="text" name="miejsce" value="{{ miejsce }}" placeholder="Miejscowość, gmina lub dzielnica" maxlength="200">
+                <button type="submit">Sprawdź właściwość</button>
+            </div>
+        </form>
+
+        {% if blad %}
+        <div class="empty-state"><p>{{ blad }}</p></div>
+        {% elif not w.znaleziono %}
+        <div class="empty-state">
+            <p>{{ w.uwaga }}</p>
+            {% if w.propozycje %}
+            <p>Podobne nazwy obszarów:
+                {% for p in w.propozycje %}<a href="/instytucje/wlasciwosc?miejsce={{ p.nazwa_obszaru|urlencode }}" class="suggestion-tag">{{ p.nazwa_obszaru }} <small>({{ p.rodzaj_obszaru }})</small></a> {% endfor %}
+            </p>
+            {% endif %}
+        </div>
+        {% else %}
+        {% for u in w.uwagi %}<div class="empty-state" style="padding:0.75rem 1rem;margin:1rem 0"><p>{{ u }}</p></div>{% endfor %}
+
+        <h2 class="section-title" style="margin-top:1.5rem">Sądy powszechne</h2>
+        {% for poziom, etykieta in [('rejonowy','Sąd rejonowy — pierwsza instancja'), ('okregowy','Sąd okręgowy — odwołania i sprawy zastrzeżone'), ('apelacyjny','Sąd apelacyjny')] %}
+            {% if w.sady[poziom] %}
+            <h3 style="margin:1.25rem 0 0.5rem">{{ etykieta }}</h3>
+            <div class="results-list">{% for x in w.sady[poziom] %}{{ karta(x, poziom) }}{% endfor %}</div>
+            {% endif %}
+        {% endfor %}
+
+        <h2 class="section-title" style="margin-top:2rem">Prokuratury</h2>
+        {% for poziom, etykieta in [('rejonowy','Prokuratura rejonowa'), ('okregowy','Prokuratura okręgowa'), ('regionalny','Prokuratura regionalna')] %}
+            {% if w.prokuratury[poziom] %}
+            <h3 style="margin:1.25rem 0 0.5rem">{{ etykieta }}</h3>
+            <div class="results-list">{% for x in w.prokuratury[poziom] %}{{ karta(x, poziom) }}{% endfor %}</div>
+            {% endif %}
+        {% endfor %}
+        {% if not w.prokuratury.rejonowy %}<div class="empty-state"><p>Brak prokuratury rejonowej dopasowanej do tej nazwy obszaru.</p></div>{% endif %}
+
+        {% if w.zrodla %}
+        <p class="search-hints" style="margin-top:2rem">Źródła właściwości: {% for z in w.zrodla %}<a href="{{ z }}" rel="nofollow noopener" target="_blank" class="link-external">{{ z|replace('https://','') }}</a>{% if not loop.last %}, {% endif %}{% endfor %}. Dane teleadresowe i wydziały — ze źródeł zapisanych przy każdej jednostce (karta jednostki).</p>
+        {% endif %}
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

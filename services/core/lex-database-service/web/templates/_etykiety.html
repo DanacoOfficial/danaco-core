@@ -1,0 +1,40 @@
+{# Danaco LEX — słownik etykiet prezentacyjnych.
+   Zamienia wewnętrzne kody bazy (sad_typ, dziedzina, rodzaj) na pełne nazwy
+   w języku polskim. Kod nieznany NIE jest wyświetlany w postaci surowej. #}
+
+{% set NAZWY_SADOW = {
+    'SN': 'Sąd Najwyższy',
+    'NSA': 'Naczelny Sąd Administracyjny',
+    'WSA': 'Wojewódzki Sąd Administracyjny',
+    'SA': 'Sąd Apelacyjny',
+    'SO': 'Sąd Okręgowy',
+    'SR': 'Sąd Rejonowy',
+    'TK': 'Trybunał Konstytucyjny',
+    'TSUE': 'Trybunał Sprawiedliwości Unii Europejskiej',
+    'KIO': 'Krajowa Izba Odwoławcza',
+    'powszechny': 'Sąd powszechny',
+    'interpretacja': 'Interpretacja podatkowa',
+    'inny': ''
+} %}
+
+{% set NAZWY_DZIEDZIN = {
+    'cywilne': 'sprawa cywilna',
+    'gospodarcze': 'sprawa gospodarcza',
+    'karne': 'sprawa karna',
+    'administracyjne': 'sprawa administracyjna',
+    'podatkowe': 'sprawa podatkowa',
+    'pracy': 'sprawa z zakresu prawa pracy',
+    'ubezpieczen': 'sprawa z zakresu ubezpieczeń społecznych',
+    'ubezpieczeń': 'sprawa z zakresu ubezpieczeń społecznych',
+    'kontrola-nadzwyczajna': 'kontrola nadzwyczajna',
+    'dyscyplinarne': 'sprawa dyscyplinarna',
+    'zagadnienia-prawne': 'zagadnienie prawne'
+} %}
+
+{% macro nazwa_sadu(kod) -%}
+{{ NAZWY_SADOW.get((kod or '')|string, '') }}
+{%- endmacro %}
+
+{% macro nazwa_dziedziny(kod) -%}
+{{ NAZWY_DZIEDZIN.get((kod or '')|string|lower, '') }}
+{%- endmacro %}

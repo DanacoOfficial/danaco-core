@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+{% block title %}Repozytorium instytucji{% endblock %}
+{% block meta_desc %}Repozytorium instytucji Danaco LEX: sądy powszechne z wydziałami, prokuratury wszystkich szczebli i kancelarie komornicze — dane teleadresowe, właściwość miejscowa i rzeczowa ze źródeł urzędowych.{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <div class="page-container">
+        <h1>Repozytorium instytucji</h1>
+        <p>Sądy powszechne z wydziałami, prokuratury wszystkich szczebli i kancelarie komornicze — z właściwością miejscową i rzeczową</p>
+    </div>
+</section>
+
+<section class="search-section">
+    <div class="page-container">
+        <h2 class="section-title" style="margin-bottom:0.75rem">Który sąd i która prokuratura są właściwe dla miejsca?</h2>
+        <form class="search-form" action="/instytucje/wlasciwosc" method="get">
+            <div class="search-bar-full">
+                <input type="text" name="miejsce" value="{{ miejsce or '' }}" placeholder="Nazwa miejscowości, gminy lub dzielnicy, np. Nowy Sącz, Choroszcz, Mokotów" maxlength="200" autofocus>
+                <button type="submit">Sprawdź właściwość</button>
+            </div>
+            <p class="search-hints">Wynik: sąd rejonowy, okręgowy i apelacyjny oraz prokuratura rejonowa, okręgowa i regionalna właściwe dla wskazanego miejsca, z podziałem na rodzaje spraw (wydziały) i z komornikami rewiru. Podstawa: rozporządzenia Ministra Sprawiedliwości o siedzibach i obszarach właściwości (Dz.U. 2026 poz. 492 i Dz.U. 2026 poz. 351).</p>
+        </form>
+
+        <h2 class="section-title" style="margin:2rem 0 0.75rem">Przeglądaj repozytorium</h2>
+        <form class="search-form" action="/instytucje" method="get">
+            <div class="search-bar-full">
+                <input type="text" name="q" value="{{ q or '' }}" placeholder="Nazwa jednostki lub miejscowość, np. Sąd Okręgowy w Krakowie, Gdynia" maxlength="200">
+                <button type="submit">Szukaj</button>
+            </div>
+            <div class="search-filters">
+                {% for kod, etykieta in [('', 'Wszystkie rodzaje'), ('sad', 'Sądy'), ('prokuratura', 'Prokuratury'), ('kancelaria_komornicza', 'Kancelarie komornicze')] %}
+                <label class="filter-chip {% if (rodzaj or '') == kod %}active{% endif %}">
+                    <input type="radio" name="rodzaj" value="{{ kod }}" {% if (rodzaj or '') == kod %}checked{% endif %}> {{ etykieta }}
+                </label>
+                {% endfor %}
+            </div>
+            <div class="search-filters" style="gap:0.75rem;flex-wrap:wrap">
+                <label>Szczebel
+                    <select name="szczebel">
+                        <option value="">wszystkie</option>
+                        {% for sz in (slowniki.szczeble or []) %}
+                        {% if not rodzaj or sz.rodzaj == rodzaj %}
+                        <option value="{{ sz.szczebel }}" {% if szczebel == sz.szczebel %}selected{% endif %}>{{ sz.szczebel }} ({{ sz.liczba|liczba }})</option>
+                        {% endif %}
+                        {% endfor %}
+                    </select>
+                </label>
+                <label>Województwo
+                    <select name="wojewodztwo">
+                        <option value="">wszystkie</option>
+                        {% for w in (slowniki.wojewodztwa or []) %}
+                        <option value="{{ w.wojewodztwo }}" {% if wojewodztwo == w.wojewodztwo %}selected{% endif %}>{{ w.wojewodztwo }} ({{ w.liczba|liczba }})</option>
+                        {% endfor %}
+                    </select>
+                </label>
+                <label>Wydział (tylko sądy)
+                    <select name="wydzial">
+                        <option value="">wszystkie</option>
+                        {% for w in (slowniki.wydzialy or []) %}
+                        <option value="{{ w.nazwa }}" {% if wydzial == w.nazwa %}selected{% endif %}>{{ w.nazwa }} ({{ w.liczba|liczba }})</option>
+                        {% endfor %}
+                    </select>
+                </label>
+                <button type="submit">Zastosuj filtry</button>
+                <a class="filter-chip" href="/instytucje">Wyczyść</a>
+            </div>
+            <p class="search-hints">Województwo jest wypełnione dla prokuratur; dla sądów i kancelarii komorniczych żadne źródło urzędowe nie wiąże jednostki z województwem, więc filtr ich nie obejmuje.</p>
+        </form>
+
+        {% if blad %}
+        <div class="empty-state"><p>{{ blad }}</p></div>
+        {% else %}
+        <div class="results-header">
+            <span class="results-count">Pokazano {{ od|liczba }}–{{ do|liczba }} z {{ razem|liczba }}{% if q %} dla frazy: <strong>{{ q }}</strong>{% endif %}</span>
+        </div>
+        <div class="results-list">
+            {% for w in wyniki %}
+            <div class="result-card result-{{ w.rodzaj }}">
+                <div class="result-type-badge">{{ w.etykieta }}</div>
+                <h3><a href="/instytucje/jednostka/{{ w.id }}">{{ w.nazwa }}</a></h3>
+                <div class="result-meta">
+                    <span>{% if w.adres %}{{ w.adres|adres }}{% else %}adres: brak danych{% endif %}</span>
+                    <span>{% if w.telefon %}tel. {{ w.telefon }}{% else %}telefon: brak danych{% endif %}</span>
+                    <span>{% if w.email %}{{ w.email }}{% else %}e-mail: brak danych{% endif %}</span>
+                </div>
+            </div>
+            {% endfor %}
+            {% if not wyniki %}
+            <div class="empty-state"><p>Brak jednostek odpowiadających zapytaniu i filtrom. Spróbuj krótszej frazy albo zdejmij filtr.</p></div>
+            {% endif %}
+        </div>
+        {% if stron > 1 %}
+        <nav class="results-header" style="justify-content:space-between;gap:1rem">
+            {% if strona > 1 %}<a class="filter-chip" href="/instytucje?{{ pytanie }}{% if pytanie %}&amp;{% endif %}strona={{ strona - 1 }}">&larr; Poprzednia</a>{% else %}<span></span>{% endif %}
+            <span class="results-count">Strona {{ strona|liczba }} z {{ stron|liczba }}</span>
+            {% if wiecej %}<a class="filter-chip" href="/instytucje?{{ pytanie }}{% if pytanie %}&amp;{% endif %}strona={{ strona + 1 }}">Następna &rarr;</a>{% else %}<span></span>{% endif %}
+        </nav>
+        {% endif %}
+        {% endif %}
+    </div>
+</section>
+
+<section class="content-section">
+    <div class="page-container">
+        <div class="about-grid">
+            <div class="about-main">
+                <h2>Co zawiera repozytorium</h2>
+                <ul>
+                    <li><strong>Sądy powszechne</strong> — 11 sądów apelacyjnych, 47 okręgowych i 319 rejonowych: adres, telefon, adres e-mail, skrytka ePUAP, jednostka nadrzędna, zakres rozpoznawanych spraw oraz obszar właściwości (gminy, miejscowości, dzielnice) z rozporządzenia Ministra Sprawiedliwości; wydziały z numerem, nazwą, rodzajem spraw i kontaktem tam, gdzie serwis sądu udostępnia je robotom.</li>
+                    <li><strong>Prokuratury</strong> — Prokuratura Krajowa, 11 prokuratur regionalnych, 46 okręgowych i 357 rejonowych: adres, telefon, adres e-mail, ePUAP, komórki organizacyjne, kierownik jednostki (prokurator rejonowy, okręgowy, regionalny) i obszar właściwości z rozporządzenia.</li>
+                    <li><strong>Komornicy sądowi</strong> — wszystkie kancelarie komornicze z rejestru Krajowej Rady Komorniczej: komornik, sąd rejonowy (rewir), sąd okręgowy i izba komornicza, adres, telefon, adres e-mail, ePUAP, rachunek bankowy.</li>
+                </ul>
+                <p>Każdy rekord ma zapisane źródło (adres) i datę pobrania. Braki w źródle pozostają puste — nic nie jest uzupełniane szacunkowo. Baza jest odświeżana automatycznie raz w miesiącu.</p>
+            </div>
+            <aside class="about-sidebar">
+                <div class="info-card">
+                    <h3>Repozytorium w liczbach</h3>
+                    <dl>
+                        {% if stan and stan.pokrycie_procent %}
+                        <dt>Sądy</dt><dd class="dd-big">{{ stan.pokrycie_procent.sad.jednostki|liczba }}</dd>
+                        <dt>Prokuratury</dt><dd class="dd-big">{{ stan.pokrycie_procent.prokuratura.jednostki|liczba }}</dd>
+                        <dt>Kancelarie komornicze</dt><dd class="dd-big">{{ stan.pokrycie_procent.kancelaria_komornicza.jednostki|liczba }}</dd>
+                        <dt>Wydziały i komórki</dt><dd>{{ stan.wydzialy|liczba }}</dd>
+                        <dt>Obszary właściwości</dt><dd>{{ stan.obszary_wlasciwosci|liczba }}</dd>
+                        <dt>Ostatnia aktualizacja</dt><dd>{{ (stan.ostatnia_udana_aktualizacja or '—')[:10] }}</dd>
+                        {% else %}
+                        <dt>Stan</dt><dd>Dane o liczbach są chwilowo niedostępne.</dd>
+                        {% endif %}
+                    </dl>
+                </div>
+            </aside>
+        </div>
+    </div>
+</section>
+{% endblock %}

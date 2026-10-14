@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% block title %}O bazie{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <div class="page-container">
+        <h1>O bazie Danaco LEX</h1>
+        <p>Profesjonalna baza prawa polskiego nowej generacji</p>
+    </div>
+</section>
+
+<section class="content-section">
+    <div class="page-container">
+        <div class="about-grid">
+            <div class="about-main">
+                <h2>Czym jest Danaco LEX?</h2>
+                <p>
+                    Danaco LEX to profesjonalna baza aktów prawnych i orzecznictwa sądów polskich,
+                    wyposażona w silnik wyszukiwania semantycznego. W odróżnieniu od tradycyjnych baz prawnych,
+                    które opierają się wyłącznie na wyszukiwaniu słów kluczowych, Danaco LEX rozumie
+                    <strong>kontekst i znaczenie</strong> zapytania.
+                </p>
+                <p>
+                    Wystarczy opisać problem prawny własnymi słowami — silnik wektorowy odnajdzie
+                    właściwe przepisy i orzeczenia, nawet jeśli nie użyto dokładnych terminów prawniczych.
+                </p>
+
+                <h2>Źródła danych</h2>
+                <p>Baza Danaco LEX powstaje wyłącznie z publicznie udostępnianych zbiorów
+                prawa polskiego. Zebrane materiały scalamy, usuwamy powtórzenia i ujednolicamy
+                metryki — treści źródłowych nie zmieniamy:</p>
+                <ul>
+                    <li><strong>Dziennik Ustaw</strong> — pełne teksty ustaw, rozporządzeń i tekstów jednolitych</li>
+                    <li><strong>Publiczne zbiory orzeczeń sądów powszechnych</strong> — sądy rejonowe, okręgowe i apelacyjne</li>
+                    <li><strong>Publiczne zbiory orzeczeń Sądu Najwyższego i Trybunału Konstytucyjnego</strong></li>
+                    <li><strong>Publiczne zbiory orzeczeń sądów administracyjnych</strong> — wojewódzkie sądy administracyjne i NSA</li>
+                </ul>
+
+                <h2>Technologia</h2>
+                <div class="tech-features">
+                    <div class="tech-item">
+                        <h3>Wyszukiwanie wektorowe</h3>
+                        <p>Każdy fragment tekstu prawnego ma w bazie swój zapis znaczeniowy —
+                        ciąg 384 liczb opisujących, o czym ten fragment mówi. Dzięki temu
+                        wyszukiwarka porównuje sens pytania z sensem przepisu, a nie same wyrazy.</p>
+                    </div>
+                    <div class="tech-item">
+                        <h3>Trzy warstwy w jednym rankingu</h3>
+                        <p>Wyszukiwanie idzie równolegle trzema drogami: po dokładnym brzmieniu,
+                        po formach odmienionych i po znaczeniu. Wyniki wszystkich trzech
+                        układają się w jedną listę uporządkowaną według trafności.</p>
+                    </div>
+                    <div class="tech-item">
+                        <h3>Wersjonowanie brzmień</h3>
+                        <p>Każda zmiana aktu prawnego jest archiwizowana z datami obowiązywania (od–do).
+                        Pełna historia zmian legislacyjnych — nigdy nie nadpisujemy.</p>
+                    </div>
+                    <div class="tech-item">
+                        <h3>Automatyczna aktualizacja</h3>
+                        <p>Cotygodniowy orkiestrator automatycznie pobiera nowe akty z Dziennika Ustaw
+                        i orzeczenia ze zbiorów publicznych. Bez interwencji ręcznej.</p>
+                    </div>
+                </div>
+
+                <h2>Operator</h2>
+                {# B7 (05.09.2026): usunięta nazwa modułu modelu, której nie ma
+                   w rejestrze nazw produktów. Na stronie zostaje wyłącznie to,
+                   co ma pokrycie w rejestrze. #}
+                <p>
+                    Platforma Danaco LEX jest rozwijana i utrzymywana przez
+                    <strong>Danaco Holding Group</strong> — twórcę systemu Danaco Core CRS
+                    (Case Resolution System).
+                </p>
+                <p>
+                    <a href="https://www.danaco-group.pl" class="link-external">www.danaco-group.pl</a>
+                </p>
+            </div>
+
+            <aside class="about-sidebar">
+                <div class="info-card">
+                    <h3>Baza w liczbach</h3>
+                    <dl>
+                        <dt>Orzeczenia</dt>
+                        <dd class="dd-big">{{ "{:,}".format(stan.orzeczenia).replace(",", " ") }}</dd>
+                        <dt>Akty prawne</dt>
+                        <dd class="dd-big">{{ "{:,}".format(stan.akty).replace(",", " ") }}</dd>
+                        <dt>Artykuły</dt>
+                        <dd class="dd-big">{{ "{:,}".format(stan.artykuly).replace(",", " ") }}</dd>
+                        <dt>Aktualizacja</dt>
+                        <dd>Cotygodniowa (niedziela)</dd>
+                        <dt>Wyszukiwanie</dt>
+                        <dd>brzmienie · odmiana · znaczenie</dd>
+                    </dl>
+                </div>
+            </aside>
+        </div>
+    </div>
+</section>
+{% endblock %}

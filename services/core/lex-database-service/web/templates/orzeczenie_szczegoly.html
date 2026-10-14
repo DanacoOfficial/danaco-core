@@ -1,0 +1,294 @@
+{% extends "base.html" %}
+{% import "_etykiety.html" as etykiety %}
+{% import "_linia.html" as linia_widok %}
+{% block title %}{{ orz.sygnatura or 'Orzeczenie' }}{% endblock %}
+{% block meta_desc %}{{ orz.sygnatura }} — {{ orz.sad }}, {{ orz.data_wyroku }}. {{ (orz.teza or orz.tytul or '')[:150] }}{% endblock %}
+
+{% block content %}
+<section class="page-header page-header-compact">
+    <div class="page-container">
+        <nav class="breadcrumb">
+            <a href="/orzecznictwo">Orzecznictwo</a> &rsaquo;
+{% set nazwa_typu = etykiety.nazwa_sadu(orz.sad_typ) %}
+            {% if nazwa_typu %}<a href="/orzecznictwo?sad_typ={{ orz.sad_typ }}">{{ nazwa_typu }}</a> &rsaquo;{% endif %}
+            <span>{{ orz.sygnatura or 'Orzeczenie' }}</span>
+        </nav>
+        <h1>{{ orz.sygnatura or orz.tytul or 'Orzeczenie' }}</h1>
+    </div>
+</section>
+
+<section class="content-section">
+    <div class="page-container detail-layout">
+        <aside class="detail-sidebar">
+            {# Autorytet z grafu powołań — liczby policzone, nie ocena. Karta
+               nie mówi „ważne orzeczenie", tylko ile razy i przez kogo bywa
+               powoływane, żeby czytelnik ocenił sam. Sekcji nie ma, gdy
+               orzeczenia nikt nie powołał: cytowanych jest 482 028 z 3 169 293,
+               więc zero jest stanem normalnym, nie brakiem danych. #}
+            {# Ogłoszenie w zbiorze urzędowym — fakt ze źródła, nie nasza ocena. #}
+            {% if orz.publikacje %}
+            <div class="info-card">
+                <h3>Ogłoszone w zbiorze urzędowym</h3>
+                <dl>
+                    {% for p in orz.publikacje %}
+                    <dt>{{ p.zbior }}</dt>
+                    <dd>{% if p.rocznik %}{{ p.rocznik }}{% endif %}{% if p.zeszyt %}, zeszyt {{ p.zeszyt }}{% endif %}{% if p.pozycja %}, poz. {{ p.pozycja }}{% endif %}{% if p.izba %} — {{ p.izba }}{% endif %}</dd>
+                    {% endfor %}
+                </dl>
+            </div>
+            {% endif %}
+
+            {% if orz.autorytet and orz.autorytet.powolan %}
+            <div class="info-card">
+                <h3>Powoływanie w orzecznictwie</h3>
+                <dl>
+                    <dt>Powołań w bazie</dt>
+                    <dd>{{ orz.autorytet.powolan }}</dd>
+                    {% if orz.autorytet.powolan_wysokich %}
+                    <dt>w tym przez SN, NSA, TK i sądy apelacyjne</dt>
+                    <dd>{{ orz.autorytet.powolan_wysokich }}</dd>
+                    {% endif %}
+                    {% if orz.autorytet.sila and orz.autorytet.sila != orz.autorytet.powolan %}
+                    <dt>Wystąpień w uzasadnieniach</dt>
+                    <dd>{{ orz.autorytet.sila }}</dd>
+                    {% endif %}
+                    {% if orz.autorytet.pierwsze_powolanie %}
+                    <dt>Pierwsze powołanie</dt>
+                    <dd>{{ orz.autorytet.pierwsze_powolanie }}</dd>
+                    {% endif %}
+                    {% if orz.autorytet.ostatnie_powolanie %}
+                    <dt>Ostatnie powołanie</dt>
+                    <dd>{{ orz.autorytet.ostatnie_powolanie }}</dd>
+                    {% endif %}
+                </dl>
+            </div>
+            {% endif %}
+
+            {% if orz.kierunek %}
+            <div class="info-card">
+                <h3>Rozkład powołań w czasie</h3>
+                <dl>
+                    <dt>Powołań w latach {{ orz.kierunek.okno_pozne_od }}–{{ orz.kierunek.okno_pozne_do }}</dt>
+                    <dd>{{ orz.kierunek.powolan_pozne }}</dd>
+                    <dt>Powołań w latach {{ orz.kierunek.okno_wczesne_od }}–{{ orz.kierunek.okno_wczesne_do }}</dt>
+                    <dd>{{ orz.kierunek.powolan_wczesne }}</dd>
+                    <dt>Stosunek okna późniejszego do wcześniejszego</dt>
+                    {% if orz.kierunek.stosunek is not none %}
+                    <dd>{{ ('%.3g'|format(orz.kierunek.stosunek))|replace('.', ',') }}</dd>
+                    {% else %}
+                    <dd>brak — w latach {{ orz.kierunek.okno_wczesne_od }}–{{ orz.kierunek.okno_wczesne_do }} orzeczenia nie powołano ani razu, więc nie ma czego dzielić</dd>
+                    {% endif %}
+                    {% if orz.kierunek.rok_szczytu %}
+                    <dt>Rok o największej liczbie powołań</dt>
+                    <dd>{{ orz.kierunek.rok_szczytu }} — {{ orz.kierunek.powolan_w_szczycie }}</dd>
+                    {% endif %}
+                    <dt>Lat z co najmniej jednym powołaniem</dt>
+                    <dd>{{ orz.kierunek.lat_z_powolaniem }}{% if orz.kierunek.rok_pierwszego %} (od {{ orz.kierunek.rok_pierwszego }} do {{ orz.kierunek.rok_ostatniego }}){% endif %}</dd>
+                    <dt>Ostatnie powołanie przez Sąd Najwyższy, Naczelny Sąd Administracyjny, Trybunał Konstytucyjny lub sąd apelacyjny</dt>
+                    {% if orz.kierunek.ostatnie_wysokie %}
+                    <dd>{{ orz.kierunek.ostatnie_wysokie }}</dd>
+                    {% else %}
+                    <dd>brak takiego powołania w bazie</dd>
+                    {% endif %}
+                </dl>
+                {% if orz.kierunek.lata %}
+                <table class="kierunek-lata">
+                    <caption>Powołania rok po roku (w nawiasie powołania sądów wysokich)</caption>
+                    <tbody>
+                        <tr>
+                            {% for l in orz.kierunek.lata %}<th scope="col">{{ l.rok }}</th>{% endfor %}
+                        </tr>
+                        <tr>
+                            {% for l in orz.kierunek.lata %}<td>{{ l.powolan }}{% if l.wysokich %} ({{ l.wysokich }}){% endif %}</td>{% endfor %}
+                        </tr>
+                    </tbody>
+                </table>
+                {% endif %}
+                <p class="kierunek-nota">Liczby pochodzą z dat orzeczeń powołujących. Rok odniesienia okien: {{ orz.kierunek.rok_odniesienia }}. Sekcja podaje pomiar, nie ocenę linii orzeczniczej.</p>
+            </div>
+            {% endif %}
+
+            <div class="info-card">
+                <h3>Metadane</h3>
+                <dl>
+                    {% if orz.sygnatura %}
+                    <dt>Sygnatura</dt>
+                    <dd>{{ orz.sygnatura }}</dd>
+                    {% endif %}
+                    {% if orz.sad %}
+                    <dt>Sąd</dt>
+                    <dd>{{ orz.sad }}</dd>
+                    {% endif %}
+                    {% if nazwa_typu %}
+                    <dt>Rodzaj sądu</dt>
+                    <dd><span class="badge badge-{{ orz.sad_typ }}">{{ nazwa_typu }}</span></dd>
+                    {% endif %}
+                    {% if orz.data_wyroku %}
+                    <dt>Data orzeczenia</dt>
+                    <dd>{{ orz.data_wyroku }}</dd>
+                    {% endif %}
+                    {% if orz.rodzaj %}
+                    <dt>Rodzaj</dt>
+                    <dd>{{ orz.rodzaj }}</dd>
+                    {% endif %}
+                    {% set nazwa_dziedziny = etykiety.nazwa_dziedziny(orz.dziedzina) %}
+                    {% if nazwa_dziedziny %}
+                    <dt>Dziedzina</dt>
+                    <dd>{{ nazwa_dziedziny }}</dd>
+                    {% endif %}
+                    {% if orz.tekst_znakow %}
+                    <dt>Objętość</dt>
+                    <dd>{{ "{:,}".format(orz.tekst_znakow).replace(",", " ") }} znaków</dd>
+                    {% endif %}
+                </dl>
+            </div>
+        </aside>
+
+        <div class="detail-main">
+            {% if orz.tytul %}
+            <div class="ruling-title">
+                <h2>{{ orz.tytul }}</h2>
+            </div>
+            {% endif %}
+
+            {% if orz.teza %}
+            <div class="ruling-section">
+                <h3>Teza</h3>
+                <div class="ruling-teza">{{ orz.teza|replace('\n', '<br>')|safe }}</div>
+            </div>
+            {% endif %}
+            {% if not orz.teza and orz.teza_zbioru %}
+            <div class="ruling-section">
+                <h3>Teza z urzędowego zbioru orzecznictwa</h3>
+                <div class="ruling-teza">{{ orz.teza_zbioru|replace('\n', '<br>')|safe }}</div>
+            </div>
+            {% endif %}
+
+            {% if not orz.teza and not orz.teza_zbioru and orz.autoteza %}
+            <div class="ruling-section">
+                <h3>Teza — opracowanie własne Danaco</h3>
+                <p class="linia-legenda">Tezy sądu nie ma w tym orzeczeniu. Poniższa teza została opracowana maszynowo z uzasadnienia i nie jest tezą sądu.</p>
+                <div class="ruling-teza ruling-teza-wlasna">{{ orz.autoteza|replace('\n', '<br>')|safe }}</div>
+            </div>
+            {% endif %}
+
+            {# DOKUMENT ORZECZENIA — trzy części po własnych znacznikach wyroku
+               (komparycja / sentencja / uzasadnienie). Rozbiór jest po stronie
+               serwera i nie ucina ani jednego znaku: gdy suma części nie zgadza
+               się z długością wejścia, szablon wraca do jednego bloku. #}
+            {% if orz.tekst %}
+            {% if dokument and dokument.rozebrane and dokument._suma_zgodna %}
+            {% if dokument.komparycja.strip() %}
+            <div class="ruling-section">
+                <h3>Metryka sprawy</h3>
+                <div class="legal-text">{{ dokument.komparycja|replace('\n', '<br>')|safe }}</div>
+            </div>
+            {% endif %}
+            {% if dokument.sentencja.strip() %}
+            <div class="ruling-section">
+                <h3>Sentencja — rozstrzygnięcie sądu</h3>
+                <div class="legal-text ruling-sentencja">{{ dokument.sentencja|replace('\n', '<br>')|safe }}</div>
+            </div>
+            {% endif %}
+            {% if dokument.uzasadnienie.strip() %}
+            <div class="ruling-section">
+                <h3>Uzasadnienie</h3>
+                <div class="legal-text ruling-full-text">{{ dokument.uzasadnienie|replace('\n', '<br>')|safe }}</div>
+            </div>
+            {% endif %}
+            {% else %}
+            <div class="ruling-section">
+                <h3>Pełny tekst orzeczenia</h3>
+                <div class="legal-text ruling-full-text">{{ orz.tekst|replace('\n', '<br>')|safe }}</div>
+            </div>
+            {% endif %}
+            {% endif %}
+
+            {# „Gdzie to orzeczenie było powoływane" — trasa API /cytowane_przez.
+               Liczba wszystkich powołań stoi OSOBNO od liczby pokazanych, żeby
+               długość listy nie udawała kompletności. Kolejność ustala
+               `dopasowanie_procent` z API; witryna nie liczy tu żadnej
+               „ważności powołania" (SPEC § 11.3). #}
+            {# Style list `linia-*` wychodzą z makra i muszą być wypisane
+               BEZWARUNKOWO: korzystają z nich także sekcje przepisów
+               stosowanych i orzeczeń powoływanych razem, a te pojawiają się na
+               stronach, na których wykazu powołań nie ma. Wcześniej styl siedział
+               wewnątrz warunku wykazu i takie strony zostawały bez formatowania. #}
+            {{ linia_widok.style() }}
+
+            {# Przepisy, które to orzeczenie stosuje — z policzonej relacji, nie
+               z wyszukiwania po treści. Sekcji nie ma, gdy relacja nic nie ma. #}
+            {% if orz.stosuje and orz.stosuje.przepisy %}
+            <div class="ruling-section">
+                <h3>Przepisy stosowane w tym orzeczeniu ({{ orz.stosuje.wszystkich }})</h3>
+                <ul class="linia-czlonkowie">
+                {% for p in orz.stosuje.przepisy %}
+                    <li><span><a href="/artykul/{{ p.id }}">art. {{ p.numer_druk }}</a>
+                        <span class="linia-meta">{{ p.akt }}</span></span></li>
+                {% endfor %}
+                </ul>
+                {% if orz.stosuje.wszystkich > orz.stosuje.przepisy|length %}
+                <p class="linia-legenda">Pokazano {{ orz.stosuje.przepisy|length }} z {{ orz.stosuje.wszystkich }} przepisów odnalezionych w rejestrze.</p>
+                {% endif %}
+                {% if orz.stosuje.nieodnalezione %}
+                <p class="linia-legenda">Dodatkowo {{ orz.stosuje.nieodnalezione }} {% if orz.stosuje.nieodnalezione == 1 %}powołanie prowadzi{% else %}powołań prowadzi{% endif %} do jednostek, których nie ma w naszym rejestrze przepisów — wypisujemy je liczbą, zamiast podstawiać odnośnik do czegoś innego.</p>
+                {% endif %}
+            </div>
+            {% endif %}
+
+            {# Orzeczenia powoływane razem z tym — z rachunku na grafie powołań,
+               nie z opracowania redakcyjnego. Sekcji nie ma, gdy rachunek nic
+               dla tego orzeczenia nie znalazł. #}
+            {% if orz.wspolne %}
+            <div class="ruling-section">
+                <h3>Rozpatrywane łącznie z tym orzeczeniem</h3>
+                <p class="linia-legenda">Orzeczenia, które sądy powołują w tych samych uzasadnieniach co to. Liczba mówi, w ilu uzasadnieniach wystąpiły razem — to fakt policzony, nie ocena podobieństwa.</p>
+                <ul class="linia-czlonkowie">
+                {% for w in orz.wspolne %}
+                    <li><span><a href="/orzeczenie/{{ w.id }}">{{ w.sygnatura or 'bez sygnatury' }}</a>
+                        <span class="linia-meta">{{ w.sad or 'brak danych' }}, {{ w.data_wyroku or 'brak danych' }} — razem w {{ w.razem }} {% if w.razem == 1 %}uzasadnieniu{% else %}uzasadnieniach{% endif %}</span></span></li>
+                {% endfor %}
+                </ul>
+            </div>
+            {% endif %}
+
+            {# Sekcja rysuje się WYŁĄCZNIE wtedy, gdy ma co pokazać: pozycje albo
+               komunikat o niepowodzeniu odczytu. Zero powołań to stan normalny —
+               15,2% orzeczeń w bazie jest cytowanych, reszty nikt nie powołuje —
+               więc pusty blok z licznikami „0 / 0" niczego nie wnosił, a wyglądał
+               jak awaria (uwaga Operatora do zrzutów z 05.09.2026). #}
+            {% set ma_pozycje = powolania and powolania.get('pozycje') %}
+            {% set blad_powolan = (not powolania) or powolania.get('blad') %}
+            {% if ma_pozycje or blad_powolan %}
+            <div class="ruling-section" id="powolania">
+                <h3>Gdzie to orzeczenie było powoływane</h3>
+                {% if blad_powolan %}
+                <p class="linia-brak">Wykazu powołań nie udało się pobrać{% if powolania and powolania.get('blad') %}: {{ powolania.blad }}{% endif %}.</p>
+                {% else %}
+                <p class="linia-meta">
+                    <span>powołań w bazie: {% if powolania.liczba_wszystkich is not none %}{{ powolania.liczba_wszystkich }}{% else %}brak danych{% endif %}</span>
+                    <span>pokazano: {{ powolania.pokazano }}</span>
+                    <span>uszeregowane: {{ powolania.uszeregowane or 'brak danych' }}</span>
+                </p>
+                {% if not powolania.get('zapytanie') %}
+                <p class="linia-legenda">Wejście na tę stronę nie niosło frazy wyszukiwania, więc procentu dopasowania nie ma z czego policzyć — lista jest ułożona chronologicznie ({{ powolania.uszeregowane }}).</p>
+                {% endif %}
+                <ul class="linia-czlonkowie">
+                {% for p in powolania.pozycje %}
+                    <li>
+                        <span><a href="/orzeczenie/{{ p.id }}{% if q %}?q={{ q|urlencode }}{% endif %}">{{ p.sygnatura or 'bez sygnatury' }}</a>
+                            <span class="linia-meta">{{ p.sad or 'brak danych' }}, {{ p.data_wyroku or 'brak danych' }}</span></span>
+                        {{ linia_widok.pasek(p.dopasowanie_procent) }}
+                    </li>
+                {% endfor %}
+                </ul>
+                {% if powolania.get('skala_frazy') %}
+                <p class="linia-legenda">Procent jest liczony w skali frazy „{{ powolania.zapytanie }}": 100% to najlepsze dopasowanie, jakie ta fraza osiąga w bazie (wartość surowa {{ powolania.skala_frazy.gora }}).</p>
+                {% endif %}
+                {% endif %}
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</section>
+{% endblock %}

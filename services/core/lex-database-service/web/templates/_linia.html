@@ -1,0 +1,187 @@
+{# Sekcja „Linia orzecznicza" — diagram i wykaz (SPEC § 11.2, 05.09.2026).
+   Wszystko, co tu widać, pochodzi z trasy API /linia_orzecznicza. Szablon
+   niczego nie dolicza, nie skraca i nie szereguje po swojemu: porządek członków
+   nurtu ustala `dopasowanie_procent` z API (§ 11.3). Diagram jest rysowany
+   po stronie serwera jako gotowe SVG — działa bez JavaScriptu i bez żadnej
+   biblioteki zewnętrznej. #}
+
+{% macro style() %}
+<style>
+.linia-owijka{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid #e2e6ec;border-radius:8px;background:#fff;padding:.5rem}
+.linia-diagram{display:block;min-width:640px;width:100%;height:auto}
+.linia-diagram .os{stroke:#c9d1da;stroke-width:1}
+.linia-diagram .rok{font-size:12px;fill:#5a6672}
+.linia-diagram .pas-linia{stroke:#e6eaef;stroke-width:1}
+.linia-diagram .filar{fill:#1f4e79}
+.linia-diagram .czlonek{fill:#2f7d5c}
+.linia-diagram .czlonek-bez-procentu{fill:#8a94a0}
+.linia-diagram .lacznik{stroke:#9db4c8;stroke-width:1;fill:none}
+.linia-diagram .zbieg{stroke:#c8791f;stroke-width:1;stroke-dasharray:3 3}
+.linia-diagram .etykieta{font-size:12px;fill:#243542}
+.linia-diagram .numer{font-size:11px;fill:#8a94a0}
+.linia-diagram .podpis-sad{font-size:11px;fill:#5a6672}
+.linia-diagram .obwodka-filaru{fill:none;stroke:#c8791f;stroke-width:2}
+.linia-diagram a:focus rect.ognisko,.linia-diagram a:focus-visible rect.ognisko{stroke:#c8791f;stroke-width:2;fill:none}
+.linia-legenda{font-size:.85rem;color:#5a6672;margin:.5rem 0 0}
+.linia-wykaz{list-style:none;padding:0;margin:1rem 0 0}
+.linia-filar-poz{border:1px solid #e2e6ec;border-radius:8px;padding:1rem;margin:0 0 1rem;background:#fff}
+.linia-filar-poz h4{margin:0 0 .25rem}
+.linia-meta{color:#5a6672;font-size:.9rem;margin:0 0 .5rem}
+.linia-meta span{margin-right:1rem}
+.linia-teza{white-space:pre-line;margin:.5rem 0}
+.linia-czlonkowie{list-style:none;padding:0;margin:.5rem 0 0}
+.linia-czlonkowie li{display:grid;grid-template-columns:minmax(9rem,14rem) 1fr auto;gap:.5rem;align-items:center;padding:.2rem 0;border-top:1px solid #f0f2f5}
+.pasek-tlo{background:#eef1f4;border-radius:3px;height:.6rem;overflow:hidden}
+.pasek-wypelnienie{background:#2f7d5c;height:100%}
+.pasek-liczba{font-variant-numeric:tabular-nums;font-size:.85rem;color:#243542}
+.linia-brak{color:#5a6672}
+@media (max-width:640px){.linia-czlonkowie li{grid-template-columns:1fr;gap:.15rem}}
+</style>
+{% endmacro %}
+
+{# Pasek procentowy — jedna postać dla wykazu linii i dla karty orzeczenia. #}
+{% macro pasek(procent) %}
+{% if procent is none %}
+<div class="pasek-tlo" aria-hidden="true"></div><span class="pasek-liczba">brak danych</span>
+{% else %}
+<div class="pasek-tlo" aria-hidden="true"><div class="pasek-wypelnienie" style="width:{{ procent }}%"></div></div><span class="pasek-liczba">{{ procent }}%</span>
+{% endif %}
+{% endmacro %}
+
+{% macro diagram(d, q='') %}
+<div class="linia-owijka">
+<svg class="linia-diagram" viewBox="0 0 {{ d.szerokosc }} {{ d.wysokosc }}"
+     role="img" aria-labelledby="linia-tytul-svg" aria-describedby="linia-wykaz"
+     xmlns="http://www.w3.org/2000/svg">
+  <title id="linia-tytul-svg">Oś czasu linii orzeczniczej: {{ d.pasy|length }} filarów i orzeczenia, które je powołały, od {{ d.rok_min }} do {{ d.rok_max }}. Pełny odpowiednik tekstowy jest w wykazie pod diagramem.</title>
+
+  {# Miejsca zbieżności nurtów — model ma tu nazwać rozbieżność (§ 11.2/§ 11.4). #}
+  {% for z in d.zbiegi %}
+  <line class="zbieg" x1="{{ z.x }}" y1="{{ d.gora }}" x2="{{ z.x }}" y2="{{ d.wysokosc - 20 }}">
+    <title>{{ z.rok }}: orzeczenia z {{ z.nurtow }} różnych nurtów. Miejsce możliwej rozbieżności — jej nazwanie należy do analizy, nie do wykresu.</title>
+  </line>
+  {% endfor %}
+
+  {# Oś czasu #}
+  <line class="os" x1="{{ d.lewy }}" y1="{{ d.gora - 16 }}" x2="{{ d.prawy }}" y2="{{ d.gora - 16 }}"/>
+  {% for z in d.znaczniki %}
+  <line class="os" x1="{{ z.x }}" y1="{{ d.gora - 20 }}" x2="{{ z.x }}" y2="{{ d.gora - 12 }}"/>
+  <text class="rok" x="{{ z.x }}" y="{{ d.gora - 24 }}" text-anchor="middle">{{ z.rok }}</text>
+  {% endfor %}
+
+  {% for p in d.pasy %}
+  <line class="pas-linia" x1="{{ d.lewy }}" y1="{{ p.y }}" x2="{{ d.prawy }}" y2="{{ p.y }}"/>
+  <text class="etykieta" x="8" y="{{ p.y + 4 }}">{{ p.filar.sygnatura or 'bez sygnatury' }}</text>
+  {% for c in p.czlonkowie %}
+  {% if p.x is not none %}<path class="lacznik" d="M {{ p.x }} {{ p.y }} L {{ c.x }} {{ c.y }}"/>{% endif %}
+  {% endfor %}
+  {% for c in p.czlonkowie %}
+  <a href="/orzeczenie/{{ c.id }}{% if q %}?q={{ q|urlencode }}{% endif %}"
+     aria-label="{{ c.sygnatura or 'orzeczenie' }}{% if c.data_wyroku %}, {{ c.data_wyroku }}{% endif %}{% if c.sad %}, {{ c.sad }}{% endif %}, dopasowanie do frazy {% if c.procent is none %}nieustalone{% else %}{{ c.procent }} procent{% endif %}, powołuje filar {{ p.filar.sygnatura }}">
+    <circle class="czlonek{% if c.procent is none %} czlonek-bez-procentu{% endif %}"
+            cx="{{ c.x }}" cy="{{ c.y }}" r="{{ c.r }}" fill-opacity="{{ c.krycie }}"/>
+    <rect class="ognisko" x="{{ c.x - c.r - 3 }}" y="{{ c.y - c.r - 3 }}" width="{{ c.r * 2 + 6 }}" height="{{ c.r * 2 + 6 }}" fill="none"/>
+    <title>{{ c.sygnatura }} — {{ c.data_wyroku or 'brak daty' }}{% if c.procent is not none %}, dopasowanie {{ c.procent }}%{% else %}, dopasowanie: brak danych{% endif %}</title>
+  </a>
+  {% endfor %}
+  {% if p.x is not none %}
+  <a href="/orzeczenie/{{ p.filar.id }}{% if q %}?q={{ q|urlencode }}{% endif %}"
+     aria-label="Filar {{ p.filar.sygnatura or 'bez sygnatury' }}{% if p.filar.data_wyroku %}, {{ p.filar.data_wyroku }}{% endif %}{% if p.filar.sad %}, {{ p.filar.sad }}{% endif %}, powołań: {{ p.filar.powolan if p.filar.powolan is not none else 'brak danych' }}">
+    <circle class="filar" cx="{{ p.x }}" cy="{{ p.y }}" r="{{ p.r }}"/>
+    <rect class="ognisko" x="{{ p.x - p.r - 3 }}" y="{{ p.y - p.r - 3 }}" width="{{ p.r * 2 + 6 }}" height="{{ p.r * 2 + 6 }}" fill="none"/>
+    <title>Filar {{ p.filar.sygnatura }} — {{ p.filar.data_wyroku or 'brak daty' }}, powołań: {{ p.filar.powolan if p.filar.powolan is not none else 'brak danych' }}</title>
+  </a>
+  {% endif %}
+  {% endfor %}
+</svg>
+</div>
+<p class="linia-legenda">Oś pozioma to czas. Ciemny punkt = filar; jego wielkość odpowiada liczbie powołań.
+Zielone punkty = orzeczenia, które ten filar powołały; ich nasycenie i wysokość nad linią nurtu to procent dopasowania do wpisanej frazy.
+Pomarańczowa linia przerywana wskazuje rok, w którym obok siebie stoją orzeczenia z różnych nurtów — miejsce możliwej rozbieżności.
+Kliknięcie punktu otwiera orzeczenie. Diagram powtarza dane z wykazu poniżej i niczego do nich nie dokłada.</p>
+{% endmacro %}
+
+{% macro wykaz(linia, q='') %}
+<ol class="linia-wykaz" id="linia-wykaz">
+{% for n in linia.nurty %}
+{% set f = n.filar or {} %}
+<li class="linia-filar-poz">
+  <h4><a href="/orzeczenie/{{ f.id }}{% if q %}?q={{ q|urlencode }}{% endif %}">{{ f.sygnatura or 'Orzeczenie bez sygnatury' }}</a></h4>
+  <p class="linia-meta">
+    <span>{{ f.sad or 'brak danych' }}</span>
+    <span>{{ f.data_wyroku or 'brak danych' }}</span>
+    <span>{% if f.rodzaj %}{{ f.rodzaj }}{% else %}rodzaj: brak danych{% endif %}</span>
+    <span>powołań: {% if f.powolan is not none %}{{ f.powolan }}{% else %}brak danych{% endif %}</span>
+    <span>okres nurtu: {% if (n.okres or {}).od %}{{ n.okres.od }}–{{ n.okres.do }}{% else %}brak danych{% endif %}</span>
+  </p>
+  {% if f.teza %}
+  <div class="linia-teza">{{ f.teza }}</div>
+  {% else %}
+  <p class="linia-brak">Tezy tego orzeczenia nie ma w bazie — brak danych.</p>
+  {% endif %}
+  <p class="linia-meta">Powołań w bazie: {% if n.powolan_wszystkich is not none %}{{ n.powolan_wszystkich }}{% else %}brak danych{% endif %};
+     pokazano {{ (n.czlonkowie or [])|length }}.</p>
+  <ul class="linia-czlonkowie">
+  {% for c in n.czlonkowie or [] %}
+    <li>
+      <span><a href="/orzeczenie/{{ c.id }}{% if q %}?q={{ q|urlencode }}{% endif %}">{{ c.sygnatura or 'bez sygnatury' }}</a>
+        <span class="linia-meta">{{ c.data_wyroku or 'brak danych' }}</span></span>
+      {{ pasek(c.dopasowanie_procent) }}
+    </li>
+  {% else %}
+    <li><span class="linia-brak">Nie zwrócono żadnego orzeczenia powołującego ten filar.</span></li>
+  {% endfor %}
+  </ul>
+</li>
+{% endfor %}
+</ol>
+{% if linia.skala_frazy %}
+<p class="linia-legenda">Procent jest liczony w skali tej frazy: 100% to najlepsze dopasowanie,
+jakie fraza osiąga w bazie (wartość surowa {{ linia.skala_frazy.gora }}); dolna granica zbioru to {{ linia.skala_frazy.dol }}.
+Wartości surowych nie da się porównywać między różnymi frazami — dlatego na pasku jest procent.</p>
+{% else %}
+<p class="linia-legenda">Dla tego wywołania baza nie podała skali frazy — paski procentowe nie mają podstawy,
+a kolejność jest chronologiczna.</p>
+{% endif %}
+{% endmacro %}
+
+
+{# Diagram linii orzeczniczej PRZEPISU (strona /artykul/<id>, 06.09.2026).
+   Inne dane niż makro `diagram` wyżej: tam nurty z API dla frazy, tu gotowe
+   pozycje z `linia_pozycje`. Ta sama estetyka i te same klasy. Jeden wiersz na
+   jedną pozycję, więc pełna sygnatura mieści się bez ucinania. Diagram jest
+   pomocniczy — pod nim stoi wykaz i to on niesie treść. #}
+{% macro diagram_przepisu(d, bez_daty=None) %}
+<div class="linia-owijka">
+<svg class="linia-diagram" viewBox="0 0 {{ d.szerokosc }} {{ d.wysokosc }}"
+     role="img" aria-labelledby="linia-przepisu-tytul" xmlns="http://www.w3.org/2000/svg">
+  <title id="linia-przepisu-tytul">Oś czasu {{ d.punkty|length }} orzeczeń tej linii, od {{ d.rok_min }} do {{ d.rok_max }}. Wielkość punktu odpowiada liczbie powołań przez orzeczenia stosujące ten sam przepis, nasycenie — randze sądu. Ten sam zbiór w tej samej kolejności jest wypisany słowami w wykazie pod diagramem.</title>
+
+  {# Oś lat #}
+  <line class="os" x1="{{ d.lewy }}" y1="{{ d.gora - 16 }}" x2="{{ d.prawy }}" y2="{{ d.gora - 16 }}"/>
+  {% for z in d.znaczniki %}
+  <line class="os" x1="{{ z.x }}" y1="{{ d.gora - 20 }}" x2="{{ z.x }}" y2="{{ d.gora - 12 }}"/>
+  <text class="rok" x="{{ z.x }}" y="{{ d.gora - 24 }}" text-anchor="middle">{{ z.rok }}</text>
+  {% endfor %}
+
+  {% for p in d.punkty %}
+  <line class="pas-linia" x1="{{ d.lewy }}" y1="{{ p.y }}" x2="{{ d.prawy }}" y2="{{ p.y }}"/>
+  <text class="numer" x="{{ d.lewy - 12 }}" y="{{ p.y + 4 }}" text-anchor="end">{{ p.nr }}</text>
+  <a href="/orzeczenie/{{ p.id }}"
+     aria-label="Pozycja {{ p.nr }}: {{ p.sygnatura or 'orzeczenie bez sygnatury' }}{% if p.sad %}, {{ p.sad }}{% endif %}, {{ p.data_wyroku }}, {% if p.w_temacie is not none %}powołań w tym temacie: {{ p.w_temacie }}, powołań w całej bazie: {{ p.powolan }}{% elif p.powolan is not none %}powołań w całej bazie: {{ p.powolan }}{% else %}powołań: brak danych{% endif %}{% if p.filar %}, filar linii{% endif %}">
+    <circle class="{% if p.filar %}filar{% else %}czlonek{% endif %}"
+            cx="{{ p.x }}" cy="{{ p.y }}" r="{{ p.r }}" fill-opacity="{{ p.krycie }}"/>
+    {% if p.filar %}<circle class="obwodka-filaru" cx="{{ p.x }}" cy="{{ p.y }}" r="{{ p.r + 4 }}"/>{% endif %}
+    <text class="etykieta" x="{{ p.x + p.dx * (p.r + 8) }}" y="{{ p.y - 2 }}" text-anchor="{{ p.kotwica }}">{{ p.sygnatura or 'orzeczenie bez sygnatury' }}{% if p.filar %} — filar linii{% endif %}</text>
+    <text class="podpis-sad" x="{{ p.x + p.dx * (p.r + 8) }}" y="{{ p.y + 10 }}" text-anchor="{{ p.kotwica }}">{{ p.data_wyroku }}{% if p.sad %} · {{ p.sad }}{% endif %}{% if p.w_temacie is not none %} · w tym temacie: {{ p.w_temacie }} (w bazie: {{ p.powolan }}){% elif p.powolan is not none %} · w bazie: {{ p.powolan }}{% else %} · powołań: brak danych{% endif %}</text>
+    <rect class="ognisko" x="{{ p.x - p.r - 3 }}" y="{{ p.y - p.r - 3 }}" width="{{ p.r * 2 + 6 }}" height="{{ p.r * 2 + 6 }}" fill="none"/>
+    <title>{{ p.sygnatura or 'orzeczenie bez sygnatury' }} — {{ p.data_wyroku }}{% if p.sad %}, {{ p.sad }}{% endif %}, {% if p.w_temacie is not none %}powołań w tym temacie: {{ p.w_temacie }}, w całej bazie: {{ p.powolan }}{% elif p.powolan is not none %}powołań w całej bazie: {{ p.powolan }}{% else %}powołań: brak danych{% endif %}</title>
+  </a>
+  {% endfor %}
+</svg>
+</div>
+<p class="linia-legenda">Oś pozioma to data wyroku. Wielkość punktu odpowiada liczbie powołań przez orzeczenia stosujące ten sam przepis („w tym temacie”) — nie liczbie powołań w całej bazie, ta bowiem mówi o ogólnej doniosłości orzeczenia, a nie o jego znaczeniu dla tej jednostki redakcyjnej; obie liczby są podane przy każdej pozycji. Nasycenie odpowiada randze sądu: im ciemniejszy punkt, tym wyższy sąd. Punkt w pomarańczowej obwódce to filar linii. Numer po lewej wskazuje tę samą pozycję w wykazie poniżej; kliknięcie punktu otwiera orzeczenie. Diagram powtarza dane z wykazu i niczego do nich nie dokłada.</p>
+{% if bez_daty %}
+<p class="linia-legenda">Poza osią czasu zostaje {{ bez_daty|length }} {% if bez_daty|length == 1 %}pozycja, która nie ma{% else %}pozycji, które nie mają{% endif %} daty wyroku w bazie: {% for p in bez_daty %}{{ p.sygnatura or 'orzeczenie bez sygnatury' }}{% if not loop.last %}, {% endif %}{% endfor %}. Daty nie zgadujemy — brak zostaje brakiem, a pozycje te są w wykazie poniżej.</p>
+{% endif %}
+{% endmacro %}

@@ -1,0 +1,33 @@
+[Unit]
+Description=Danaco LEX — platforma webowa
+After=network.target danaco-lex-api.service wg-quick@wg0.service
+
+[Service]
+Type=exec
+User=ubuntu
+Group=ubuntu
+WorkingDirectory=/srv/danaco/baza-lex/web
+ExecStart=/srv/danaco/baza-lex/dane/.venv/bin/uvicorn app:app --host 10.66.0.2 --port 8770 --workers 2
+Restart=always
+RestartSec=5
+Environment=DANACO_LEX_DB=/srv/danaco/baza-lex/dane/lex.db
+# Token TYLKO-ODCZYT API LEX (bez /subskrypcje) — osobny plik (4.5, 05.09.2026)
+EnvironmentFile=/srv/danaco/baza-lex/api/.env-odczyt
+Environment=DANACO_LEX_SILNIK=/srv/danaco/baza-lex/dane
+
+# Utwardzenie jak w danaco-lex-api (naprawy po audycie 05.09.2026, poz. 4.6):
+# klient nie potrzebuje katalogu domowego do zapisu ani uprawnień ponad swoje;
+# kod, bufory i .env leżą w /srv (ProtectSystem=full nie obejmuje /srv).
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=read-only
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+LockPersonality=true
+RestrictRealtime=true
+
+[Install]
+WantedBy=multi-user.target
