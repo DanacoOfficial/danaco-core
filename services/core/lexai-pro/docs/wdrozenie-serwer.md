@@ -31,7 +31,7 @@ python -m pip install -r requirements.txt
 Ustaw zmienną środowiskową na ścieżkę pliku bazy 40 GB na serwerze:
 
 ```bash
-export DANACO_LEX_DB=/danaco-server/danaco-projects/danaco-core/environments/production/lexai-pro/data/baza-lex/lex.db     # <-- ścieżka faktyczna na serwerze
+export DANACO_LEX_DB=/danaco-server/danaco-projects/danaco-core/environments/production/databases/lex/lex.db     # <-- ścieżka faktyczna na serwerze
 ```
 
 Baza NIE jest pakowana z wtyczką ani rozpakowywana przy starcie — wskazuje ją
@@ -40,7 +40,7 @@ wyłącznie ta zmienna.
 ## 4. Weryfikacja (potwierdzenie, że baza jest widziana)
 
 ```bash
-DANACO_LEX_DB=/danaco-server/danaco-projects/danaco-core/environments/production/lexai-pro/data/baza-lex/lex.db python serwer/server.py --selftest
+DANACO_LEX_DB=/danaco-server/danaco-projects/danaco-core/environments/production/databases/lex/lex.db python serwer/server.py --selftest
 ```
 
 W wyniku selftestu, w liście dostępności składników, wiersz **`lex_db`** ma
@@ -49,7 +49,7 @@ pokazać **`OK`** (a nie `--`). To znaczy, że serwer widzi plik bazy.
 Test rzeczywistego zapytania (opcjonalnie, potwierdza trafienia):
 
 ```bash
-DANACO_LEX_DB=/danaco-server/danaco-projects/danaco-core/environments/production/lexai-pro/data/baza-lex/lex.db python - <<'PY'
+DANACO_LEX_DB=/danaco-server/danaco-projects/danaco-core/environments/production/databases/lex/lex.db python - <<'PY'
 import anyio, os, sys, json
 from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client

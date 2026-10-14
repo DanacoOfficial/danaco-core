@@ -1,0 +1,17 @@
+[Unit]
+Description=Danaco - serwer MCP lexai-pro na lex.db (dawniej danaco-mcp na danaco-data, port 8765)
+After=network-online.target
+RequiresMountsFor=/danaco-server
+
+[Service]
+User=danaco-system
+Group=danaco-projekty
+# P11: kod z wydania (services/core/lexai-pro; dawniej environments/production/lexai-pro/app), środowisko Pythona
+# runtimes/venv-core-lexai-pro (S-7 B; dawniej .danaco-venv w katalogu aplikacji).
+WorkingDirectory=@PROJECT_DIR@/environments/@STAGE@/current/services/core/lexai-pro
+EnvironmentFile=/etc/danaco/secrets/danaco-core/mcp-lex-bridge.env
+ExecStart=/danaco-server/danaco-services/runtimes/venv-core-lexai-pro/app/bin/python @PROJECT_DIR@/environments/@STAGE@/current/services/core/lexai-pro/bootstrap.py
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target

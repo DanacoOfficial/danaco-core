@@ -1,0 +1,9 @@
+#!/bin/bash
+# deploy/steps/build ŹRÓDŁO WYJŚCIE — wydanie projektu danaco-core: usługi Pythona bez budowy (S-7 B: środowiska
+# runtimes/venv-core-lexai-pro i runtimes/venv-core-mcp; na danaco-server nie ma ensurepip, więc venv nie powstaje w wydaniu).
+set -euo pipefail
+ZRODLO=$1 WYJSCIE=$2
+mkdir -p "$WYJSCIE/services/core"
+cp -a "$ZRODLO/services/core/lexai-pro" "$ZRODLO/services/core/mcp-servers" "$ZRODLO/services/core/lex-pdf" "$WYJSCIE/services/core/"
+cp -a "$ZRODLO/deploy" "$WYJSCIE/"
+printf '%s\n' "${DANACO_RELEASE:?}" >"$WYJSCIE/VERSION"

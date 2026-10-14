@@ -56,7 +56,7 @@ Katalog spraw procesowych/
 dane-akt-klientow/
 repozytorium-akt/
 repertorium/
-**/akta/
+# **/akta/ z mosty-mcp tylko w services/core/mcp-servers/.gitignore: w lexai-pro „akta” to pakiet kodu (narzedzia/akta).
 Pisma/
 magazyn-spraw.json
 *.haslo

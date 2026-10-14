@@ -34,7 +34,7 @@ def _lex_db_domyslna() -> Path:
 
     Baza DANACO LEX ma rozmiar rzędu dziesiątek GB i jest zasobem SERWEROWYM —
     nie jest pakowana ani instalowana z wtyczką. Ścieżkę wskazuje zmienna
-    środowiskowa DANACO_LEX_DB (wolumen na serwerze, np. /danaco-server/danaco-projects/danaco-core/environments/production/lexai-pro/data/baza-lex/lex.db).
+    środowiskowa DANACO_LEX_DB (wolumen na serwerze, np. /danaco-server/danaco-projects/danaco-core/environments/production/databases/lex/lex.db).
     Gdy zmiennej nie ustawiono, zwracana jest ścieżka lokalna wyłącznie do
     diagnostyki — przy braku pliku wyszukiwanie LEX realizuje serwer, do którego
     łączy się klient."""

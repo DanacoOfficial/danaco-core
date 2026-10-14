@@ -1,0 +1,30 @@
+[Unit]
+RequiresMountsFor=/danaco-server
+Description=Danaco Core LexAI Pro — serwer MCP (HTTP, 127.0.0.1:8766, za Caddy mcp.danaco-core.pl) · Danaco Core CRS
+After=network.target
+# Dawna nakładka lexai-pro-lokalny.conf: narzędzia lex_* idą do lokalnego serwera lexai-pro (danaco-mcp-lex, 127.0.0.1:8765).
+Wants=danaco-mcp-lex.service
+After=danaco-mcp-lex.service
+
+[Service]
+Type=simple
+User=danaco-serwis
+Group=danaco-projekty
+# P11: kod z wydania (services/core/mcp-servers/serwer-lexai-pro; dawniej repositories/mosty-mcp/mosty/serwer-lexai-pro),
+# środowisko Pythona runtimes/venv-core-mcp (S-7 B).
+WorkingDirectory=@PROJECT_DIR@/environments/@STAGE@/current/services/core/mcp-servers/serwer-lexai-pro
+EnvironmentFile=/etc/danaco/secrets/danaco-core/mcp-lexai-pro.env
+ExecStart=/danaco-server/danaco-services/runtimes/venv-core-mcp/app/bin/python @PROJECT_DIR@/environments/@STAGE@/current/services/core/mcp-servers/serwer-lexai-pro/serwer/server.py
+Restart=always
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=@PROJECT_DIR@/environments/@STAGE@/data/service
+# Dawna nakładka zapis-projekty.conf: silnik zapisuje do teczek spraw w projektach i katalogów roboczych agentów.
+ReadWritePaths=/danaco-server/danaco-projects /danaco-server/danaco-cache/accounts/admin/tmp /danaco-server/danaco-cache/accounts/danaco-agent/tmp
+ReadOnlyPaths=@PROJECT_DIR@/environments/@STAGE@/current/services/core/mcp-servers/serwer-lexai-pro
+
+[Install]
+WantedBy=multi-user.target
