@@ -189,7 +189,7 @@ def zbuduj_aplikacje_http(token: str, host: str = DOMYSLNY_HOST, port: int = DOM
             from mcp.server.transport_security import TransportSecuritySettings
             serwer.settings.transport_security = TransportSecuritySettings(
                 allowed_hosts=_dozwolone,
-                allowed_origins=[f"http://{w}" for w in _dozwolone])
+                allowed_origins=[f"{s}://{w}" for w in _dozwolone for s in ("http", "https")])
         except Exception:      # starsze SDK nie zna tego ustawienia — pomijamy
             pass
     return AutoryzacjaBearer(serwer.streamable_http_app(), token.strip(),

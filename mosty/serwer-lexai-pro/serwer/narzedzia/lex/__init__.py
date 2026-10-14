@@ -18,7 +18,17 @@ Publiczne:
 from __future__ import annotations
 
 from .nawigator import NawigatorLex, SladZapytan, WpisSladu
-from .narzedzia import zarejestruj
+from .narzedzia import zarejestruj as _zarejestruj_lokalnie
+from . import przekaznik as _przekaznik
+
+
+def zarejestruj(mcp, kontekst) -> None:
+    """Kontrakt rodziny. Gdy ustawiono DANACO_LEX_ZDALNY — narzedzia lex_*
+    przekazuja wywolania laczem prywatnym do serwera trzymajacego baze;
+    w przeciwnym razie dzialaja lokalnie na pliku bazy."""
+    if _przekaznik.wlaczony():
+        return _przekaznik.zarejestruj(mcp, kontekst)
+    return _zarejestruj_lokalnie(mcp, kontekst)
 from .samosprawdzalnosc import (
     zapewnij_baze, zweryfikuj_baze, weryfikuj_integralnosc,
     aktualizuj_manifest, stan,

@@ -34,7 +34,7 @@ def _lex_db_domyslna() -> Path:
 
     Baza DANACO LEX ma rozmiar rzędu dziesiątek GB i jest zasobem SERWEROWYM —
     nie jest pakowana ani instalowana z wtyczką. Ścieżkę wskazuje zmienna
-    środowiskowa DANACO_LEX_DB (wolumen na serwerze, np. /srv/danaco/baza-lex/dane/lex.db).
+    środowiskowa DANACO_LEX_DB (wolumen na serwerze, np. /danaco-server/danaco-projects/danaco-core/environments/production/lexai-pro/data/baza-lex/lex.db).
     Gdy zmiennej nie ustawiono, zwracana jest ścieżka lokalna wyłącznie do
     diagnostyki — przy braku pliku wyszukiwanie LEX realizuje serwer, do którego
     łączy się klient."""
@@ -284,7 +284,9 @@ class KontekstSerwera:
             "libreoffice": libre,
             "docx2pdf": docx2pdf,
             "mcp_sdk": _ma("mcp"),
-            "lex_db": self.lex_db.exists() and self.lex_db.stat().st_size > 0,
+            "lex_db": bool(os.environ.get("DANACO_LEX_ZDALNY", "").strip())
+                      or (self.lex_db.exists() and self.lex_db.stat().st_size > 0),
+            "lex_zdalny": bool(os.environ.get("DANACO_LEX_ZDALNY", "").strip()),
             # zdolności efektywne (łańcuchy degradacji):
             "raster_pdf": raster_ok,
             "ocr_pdf": pytess and raster_ok and (ma_pol is not False),

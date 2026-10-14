@@ -140,12 +140,31 @@ def zarejestruj(mcp, ctx) -> None:
     # ── aktualność i prowenancja kolekcji ──
     @narz(tryb="RO")
     def lex_aktualnosc(prog_przeglad_dni: int = 180, prog_przestarzaly_dni: int = 365,
-                       dzis: str = "") -> dict:
-        """Znacznik aktualnosci kolekcji per akt: wiek snapshotu (wersja_od) wzgledem
-        dzis i status AKTUALNY / DO_PRZEGLADU / PRZESTARZALY / NIEUSTALONY. Tylko
-        odczyt — raport nadzoru, nie zastepuje weryfikacji stanu prawnego przez prowadzacego."""
-        return _aktualnosc().raport_aktualnosci(
+                       dzis: str = "", akt: str = "", limit: int = 50,
+                       pomin_uchylone: bool = True) -> dict:
+        """Znacznik aktualnosci kolekcji: liczby aktow wg statusu AKTUALNY / DO_PRZEGLADU /
+        PRZESTARZALY / NIEUSTALONY, najnowsza data snapshotu (`najnowsza_wersja_od`) i do
+        `limit` aktow wymagajacych uwagi (domyslnie bez uchylonych). Pozycje konkretnych
+        aktow: `akt` = skroty rozdzielone przecinkiem. Pelnej listy ok. 43 tys. aktow nie
+        zwraca - nie miesci sie w odpowiedzi. Tylko odczyt - raport nadzoru, nie zastepuje
+        weryfikacji stanu prawnego przez prowadzacego."""
+        r = _aktualnosc().raport_aktualnosci(
             str(ctx.lex_db), dzis or None, prog_przeglad_dni, prog_przestarzaly_dni)
+        akty = r.pop("akty", None) or []
+        do_uwagi = r.pop("wymagaja_uwagi", None) or []
+        if pomin_uchylone:
+            do_uwagi = [a for a in do_uwagi if a.get("status_aktu") != "uchylony"]
+        dzis_iso = str(r.get("dzis") or "")
+        wersje = [a["wersja_od"] for a in akty if a.get("wersja_od")]
+        dotychczasowe = [w for w in wersje if not dzis_iso or w <= dzis_iso]
+        r["najnowsza_wersja_od"] = max(dotychczasowe) if dotychczasowe else None
+        r["wersje_z_data_przyszla"] = len(wersje) - len(dotychczasowe)
+        r["wymagaja_uwagi_liczba"] = len(do_uwagi)
+        r["wymagaja_uwagi"] = do_uwagi[:max(0, int(limit))]
+        if akt:
+            wskazane = {s.strip() for s in akt.split(",") if s.strip()}
+            r["akty"] = [a for a in akty if a.get("skrot") in wskazane]
+        return r
 
     @narz(tryb="RO")
     def lex_manifest(znacznik: str = "") -> dict:
@@ -174,15 +193,15 @@ def zarejestruj(mcp, ctx) -> None:
             raise DanacoBlad("ZLE_WEJSCIE",
                              "podaj dokladnie jedno: orzeczenie albo akt")
         arg = (["--orzeczenie", orzeczenie] if orzeczenie else ["--akt", akt])
-        cmd = ["/srv/danaco/baza-lex/dane/.venv/bin/python",
-               "/srv/danaco/baza-lex/dane/lex_eksport.py", "--db", str(ctx.lex_db),
-               *arg, "--wyjscie", "/srv/danaco/baza-lex/dane/eksporty"]
+        cmd = ["/danaco-server/danaco-projects/danaco-core/environments/production/lexai-pro/data/baza-lex/.venv/bin/python",
+               "/danaco-server/danaco-projects/danaco-core/environments/production/lexai-pro/data/baza-lex/lex_eksport.py", "--db", str(ctx.lex_db),
+               *arg, "--wyjscie", "/danaco-server/danaco-projects/danaco-core/environments/production/lexai-pro/data/baza-lex/eksporty"]
         if format == "pdf":
             cmd.append("--pdf")
         srodowisko = {**os.environ, "HOME": "/tmp"}   # profil LibreOffice
         r = subprocess.run(cmd, capture_output=True, text=True,
                            timeout=240, env=srodowisko,
-                           cwd="/srv/danaco/baza-lex/dane")
+                           cwd="/danaco-server/danaco-projects/danaco-core/environments/production/lexai-pro/data/baza-lex")
         if r.returncode != 0:
             raise DanacoBlad("EKSPORT_NIEUDANY",
                              (r.stdout + r.stderr)[-400:].strip())
