@@ -14,7 +14,7 @@ serwera, który ma bezpośredni dostęp do pliku bazy. Klient lokalny nie posiad
 bazy; korzysta z LEX wyłącznie łącząc się z serwerem.
 
 Ścieżkę bazy wskazuje zmienna środowiskowa `DANACO_LEX_DB` (np.
-`/srv/danaco/lex/lex.db`). Przy braku bazy narzędzia `lex_*` schodzą w tryb
+`/danaco-server/danaco-projects/danaco-core/environments/production/lexai-pro/data/baza-lex/lex.db`). Przy braku bazy narzędzia `lex_*` schodzą w tryb
 łagodnej degradacji (kod błędu `LEX_DB_NIEDOSTEPNA`) — serwer działa dalej,
 a pozostałe rodziny narzędzi pozostają dostępne. Weryfikacja integralności bazy
 (SHA-256 / `PRAGMA quick_check`) jest osobną czynnością serwisową, nie uruchamia

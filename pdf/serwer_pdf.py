@@ -13,6 +13,7 @@ import os
 import re
 import threading
 import time
+import urllib.error
 import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlsplit
@@ -22,10 +23,10 @@ import sys
 sys.path.insert(0, KATALOG)
 from tokeny import KOLOR  # noqa: E402
 
-ADRES = os.environ.get("LEX_PDF_ADRES", "10.66.0.1")
+ADRES = os.environ.get("LEX_PDF_ADRES", "127.0.0.1")
 PORT = int(os.environ.get("LEX_PDF_PORT", "8796"))
 SEKRET = os.environ.get("LEX_PDF_SEKRET", "")
-REPO = os.environ.get("LEX_REPO_URL", "http://10.66.0.2:8015")
+REPO = os.environ.get("LEX_REPO_URL", "http://127.0.0.1:8015")
 REPO_SEKRET = os.environ.get("LEX_REPO_SEKRET", "")
 BUFOR = os.environ.get("LEX_PDF_BUFOR", "/var/lib/danaco-lex-pdf")
 WERSJA_SZABLONU = "1"
@@ -33,6 +34,64 @@ PROG_TLA = int(os.environ.get("LEX_PDF_PROG_TLA", "150000"))   # znakow tekstu
 LIMIT_PAKIETU = int(os.environ.get("LEX_PDF_LIMIT_PAKIETU", "10"))
 RETENCJA_DNI = int(os.environ.get("LEX_PDF_RETENCJA_DNI", "30"))
 KROJE = os.path.join(KATALOG, "kroje")
+PAPETERIE_PLIK = os.environ.get("LEX_PDF_PAPETERIE",
+                                os.path.join(KATALOG, "papeterie.json"))
+
+# Papeteria serwisu, z ktorego przyszlo zadanie (§ 7.2). Dwa serwisy, dwie
+# papeterie. Brak parametru `serwis` to danaco-lex — tak jak bylo dotad,
+# wiec stare wywolania witryny nie zmieniaja wyniku.
+PAPETERIA_DOMYSLNA = "danaco-lex"
+PAPETERIE = {
+    "danaco-lex": {
+        "marka": "Danaco LEX",
+        "domena": "danaco-lex.pl",
+        "zrodlo": "baza Danaco LEX",
+        "znak": "logo-poziomy.svg",
+        "przedrostek": "danaco-lex",
+        "znak_wodny": "Danaco LEX · okres bezpłatny",
+        "kolory": {},
+    },
+    "e-kancelaria": {
+        "marka": "e-Kancelaria",
+        "domena": "e-kancelaria.app",
+        "zrodlo": "baza Danaco LEX",
+        "znak": "logo-e-kancelaria.svg",
+        "przedrostek": "e-kancelaria",
+        "znak_wodny": "e-Kancelaria · okres bezpłatny",
+        "kolory": {},
+    },
+}
+try:
+    with open(PAPETERIE_PLIK, encoding="utf-8") as _f:
+        for _nazwa, _opis in (json.load(_f) or {}).items():
+            PAPETERIE.setdefault(_nazwa, dict(PAPETERIE[PAPETERIA_DOMYSLNA]))
+            PAPETERIE[_nazwa].update(_opis)
+except FileNotFoundError:
+    pass
+
+
+def papeteria(nazwa: str) -> dict:
+    """Opis papeterii wraz z barwami. Barwy wlasne serwisu nadpisuja
+    wspolne; brak wpisu znaczy identyfikacje Danaco LEX."""
+    opis = dict(PAPETERIE.get(nazwa or PAPETERIA_DOMYSLNA)
+                or PAPETERIE[PAPETERIA_DOMYSLNA])
+    barwy = dict(KOLOR)
+    barwy.update(opis.get("kolory") or {})
+    opis["barwy"] = barwy
+    opis["nazwa"] = nazwa or PAPETERIA_DOMYSLNA
+    return opis
+
+
+def znak_marki(pap: dict) -> str:
+    """Znak graficzny papeterii. Gdy pliku nie ma, wychodzi sam wyraz marki
+    — nigdy cudzy znak, bo to bylaby zla papeteria na dokumencie."""
+    sciezka = os.path.join(KATALOG, pap.get("znak") or "")
+    if pap.get("znak") and os.path.isfile(sciezka):
+        with open(sciezka, encoding="utf-8") as f:
+            return f.read()
+    return ('<p style="font-family:\'Cormorant Garamond\',serif;font-size:22pt;'
+            'font-weight:700;margin:0;color:%s">%s</p>'
+            % (pap["barwy"]["brandPrimary"], esc(pap["marka"])))
 
 _zadania: dict = {}
 _zamek = threading.Lock()
@@ -41,8 +100,18 @@ _semafor = threading.Semaphore(2)
 
 def repo(sciezka: str) -> dict:
     req = urllib.request.Request(REPO + sciezka, headers={"X-Lex-Sekret": REPO_SEKRET})
-    with urllib.request.urlopen(req, timeout=60) as o:
-        return json.loads(o.read())
+    try:
+        with urllib.request.urlopen(req, timeout=60) as o:
+            return json.loads(o.read())
+    except urllib.error.HTTPError as b:
+        # Repozytorium odpowiada 404 {"ok": false, "kod": "brak_orzeczenia"};
+        # bez odczytu ciała brak orzeczenia wracał jako 500 „blad_odczytu” (07.10.2026).
+        if b.code == 404:
+            try:
+                return json.loads(b.read())
+            except ValueError:
+                return {"ok": False, "kod": "brak_orzeczenia"}
+        raise
 
 
 def data_pl(iso):
@@ -78,8 +147,8 @@ STYL = """
 @page {{
   size: A4; margin: 22mm 20mm 24mm 20mm;
   @top-left {{ content: "{sygnatura}"; font-family: "IBM Plex Mono", monospace; font-size: 8pt; color: {muted}; }}
-  @top-right {{ content: "Danaco LEX"; font-family: "Plus Jakarta Sans", sans-serif; font-size: 8pt; font-weight: 700; color: {gold_dark}; }}
-  @bottom-left {{ content: "Danaco LEX · danaco-lex.pl · pobrano {pobrano}"; font-family: "Plus Jakarta Sans", sans-serif; font-size: 7.5pt; color: {muted}; }}
+  @top-right {{ content: "{marka}"; font-family: "Plus Jakarta Sans", sans-serif; font-size: 8pt; font-weight: 700; color: {gold_dark}; }}
+  @bottom-left {{ content: "{marka} · {domena} · pobrano {pobrano}"; font-family: "Plus Jakarta Sans", sans-serif; font-size: 7.5pt; color: {muted}; }}
   @bottom-right {{ content: "strona " counter(page) " z " counter(pages); font-family: "IBM Plex Mono", monospace; font-size: 7.5pt; color: {muted}; }}
 }}
 @page :first {{ @top-left {{ content: none; }} @top-right {{ content: none; }} }}
@@ -116,16 +185,19 @@ h2.sekcja {{ font-size: 16pt; margin: 8mm 0 4mm; padding-bottom: 2mm; border-bot
 """
 
 
-def styl(sygnatura: str, pobrano: str) -> str:
-    return STYL.format(k=KROJE, sygnatura=esc(sygnatura), pobrano=esc(pobrano), muted=KOLOR["textMuted"], gold_dark=KOLOR["brandGoldDark"],
-                       text=KOLOR["textPrimary"], primary=KOLOR["brandPrimary"], secondary=KOLOR["textSecondary"], border=KOLOR["borderSubtle"],
-                       gold=KOLOR["brandGold"], surface2=KOLOR["bgSurface2"])
+def styl(sygnatura: str, pobrano: str, pap: dict) -> str:
+    b = pap["barwy"]
+    return STYL.format(k=KROJE, sygnatura=esc(sygnatura), pobrano=esc(pobrano), muted=b["textMuted"], gold_dark=b["brandGoldDark"],
+                       text=b["textPrimary"], primary=b["brandPrimary"], secondary=b["textSecondary"], border=b["borderSubtle"],
+                       gold=b["brandGold"], surface2=b["bgSurface2"],
+                       marka=esc(pap["marka"]), domena=esc(pap["domena"]))
 
 
-def sekcja_orzeczenia(d: dict, pierwsze: bool, znak_wodny: bool, pobrano: str) -> str:
+def sekcja_orzeczenia(d: dict, pierwsze: bool, znak_wodny: bool, pobrano: str,
+                      pap: dict) -> str:
     o = d["orzeczenie"]
     sad = o.get("sad_pelny") or o.get("sad") or ""
-    znak = open(os.path.join(KATALOG, "logo-poziomy.svg"), encoding="utf-8").read()
+    znak = znak_marki(pap)
     autotezy = "".join(
         f"<li>{('<span class=\"norma\">' + esc(a['norma']) + '</span> ') if a.get('norma') else ''}{esc(a['teza'])}</li>"
         for a in d.get("autotezy", []))
@@ -137,7 +209,7 @@ def sekcja_orzeczenia(d: dict, pierwsze: bool, znak_wodny: bool, pobrano: str) -
     if pierwsze:
         czesci.append(f'<div class="okladka__znak">{znak}</div>')
     czesci += [
-        f'<p class="okladka__nad">{"Orzeczenie" if not o.get("rodzaj") else esc(o["rodzaj"])} · baza Danaco LEX</p>',
+        f'<p class="okladka__nad">{"Orzeczenie" if not o.get("rodzaj") else esc(o["rodzaj"])} · {esc(pap["zrodlo"])}</p>',
         f'<h1 class="okladka__sygnatura">{esc(o["sygnatura"])}</h1>',
         f'<p class="okladka__sad">{esc(sad)}</p>',
         f'<p class="okladka__meta">{esc(data_pl(o.get("data_wyroku")))}{(" · " + esc(o["dziedzina"])) if o.get("dziedzina") else ""}</p>',
@@ -167,48 +239,58 @@ def sekcja_orzeczenia(d: dict, pierwsze: bool, znak_wodny: bool, pobrano: str) -
     return "".join(czesci)
 
 
-def html_dokumentu(orzeczenia: list, znak_wodny: bool) -> str:
+def html_dokumentu(orzeczenia: list, znak_wodny: bool, pap: dict) -> str:
     pobrano = time.strftime("%d.%m.%Y %H:%M")
     pierwsze = orzeczenia[0]["orzeczenie"]["sygnatura"]
     tytul = pierwsze if len(orzeczenia) == 1 else f"Pakiet {len(orzeczenia)} orzeczeń"
     spis = ""
     if len(orzeczenia) > 1:
         poz = "".join(f'<li><a href="#orz-{d["orzeczenie"]["id"]}">{esc(d["orzeczenie"]["sygnatura"])} — {esc((d["orzeczenie"].get("sad_pelny") or d["orzeczenie"].get("sad") or "")[:60])}</a></li>' for d in orzeczenia)
-        znak = open(os.path.join(KATALOG, "logo-poziomy.svg"), encoding="utf-8").read()
-        spis = f'<section class="okladka"><div class="okladka__znak">{znak}</div><p class="okladka__nad">Pakiet orzeczeń · baza Danaco LEX</p><h1 class="okladka__sad" style="font-size:26pt">{tytul}</h1><p class="okladka__meta">Pobrano {pobrano}</p><ol class="spis">{poz}</ol><p class="okladka__dol">Dokument sporządzony z bazy Danaco LEX. Serwis udostępnia materiał źródłowy i nie stanowi porady prawnej.</p></section>'
-    tresc = "".join(sekcja_orzeczenia(d, i == 0 and not spis, znak_wodny, pobrano) for i, d in enumerate(orzeczenia))
-    zw = '<div class="znak-wodny">Danaco LEX · okres bezpłatny</div>' if znak_wodny else ""
-    return f'<!DOCTYPE html><html lang="pl"><head><meta charset="utf-8"><title>{esc(tytul)} — Danaco LEX</title><style>{styl(tytul, pobrano)}</style></head><body>{zw}{spis}{tresc}</body></html>'
+        znak = znak_marki(pap)
+        spis = f'<section class="okladka"><div class="okladka__znak">{znak}</div><p class="okladka__nad">Pakiet orzeczeń · {esc(pap["zrodlo"])}</p><h1 class="okladka__sad" style="font-size:26pt">{tytul}</h1><p class="okladka__meta">Pobrano {pobrano}</p><ol class="spis">{poz}</ol><p class="okladka__dol">Dokument sporządzony z bazy Danaco LEX. Serwis udostępnia materiał źródłowy i nie stanowi porady prawnej.</p></section>'
+    tresc = "".join(sekcja_orzeczenia(d, i == 0 and not spis, znak_wodny, pobrano, pap) for i, d in enumerate(orzeczenia))
+    zw = f'<div class="znak-wodny">{esc(pap["znak_wodny"])}</div>' if znak_wodny else ""
+    return f'<!DOCTYPE html><html lang="pl"><head><meta charset="utf-8"><title>{esc(tytul)} — {esc(pap["marka"])}</title><style>{styl(tytul, pobrano, pap)}</style></head><body>{zw}{spis}{tresc}</body></html>'
 
 
-def renderuj(orzeczenia: list, znak_wodny: bool, sciezka: str) -> None:
+def renderuj(orzeczenia: list, znak_wodny: bool, sciezka: str, pap: dict) -> None:
     from weasyprint import HTML
     tmp = sciezka + ".tmp"
     with _semafor:
-        HTML(string=html_dokumentu(orzeczenia, znak_wodny), base_url=KATALOG).write_pdf(tmp)
+        HTML(string=html_dokumentu(orzeczenia, znak_wodny, pap), base_url=KATALOG).write_pdf(tmp)
     os.replace(tmp, sciezka)
 
 
-def klucz_pliku(ids: list, znak_wodny: bool) -> str:
+def klucz_pliku(ids: list, znak_wodny: bool, serwis: str = PAPETERIA_DOMYSLNA) -> str:
+    # Papeteria wchodzi do klucza, inaczej drugi serwis dostalby z bufora
+    # dokument z cudzym naglowkiem. Domyslna zostaje bez segmentu, zeby
+    # dotychczasowy bufor danaco-lex nie unieważnil sie w calosci.
     surowy = f"{WERSJA_SZABLONU}|{'w' if znak_wodny else 'p'}|{','.join(str(i) for i in ids)}"
+    if serwis != PAPETERIA_DOMYSLNA:
+        surowy = f"{serwis}|{surowy}"
     return hashlib.sha256(surowy.encode()).hexdigest()[:24]
 
 
-def sciezka_pliku(ids: list, znak_wodny: bool) -> str:
-    return os.path.join(BUFOR, klucz_pliku(ids, znak_wodny) + ".pdf")
+def sciezka_pliku(ids: list, znak_wodny: bool,
+                  serwis: str = PAPETERIA_DOMYSLNA) -> str:
+    return os.path.join(BUFOR, klucz_pliku(ids, znak_wodny, serwis) + ".pdf")
 
 
-def przygotuj(ids: list, znak_wodny: bool, synchronicznie: bool | None = None) -> dict:
-    plik = sciezka_pliku(ids, znak_wodny)
+def przygotuj(ids: list, znak_wodny: bool, synchronicznie: bool | None = None,
+              serwis: str = PAPETERIA_DOMYSLNA) -> dict:
+    pap = papeteria(serwis)
+    plik = sciezka_pliku(ids, znak_wodny, serwis)
     if os.path.isfile(plik):
         return {"ok": True, "gotowy": True, "plik": plik, "z_bufora": True}
-    klucz = klucz_pliku(ids, znak_wodny)
+    klucz = klucz_pliku(ids, znak_wodny, serwis)
     with _zamek:
         z = _zadania.get(klucz)
         if z and z["stan"] == "w_toku":
             return {"ok": True, "gotowy": False, "stan": "w_przygotowaniu", "od": z["od"]}
         if z and z["stan"] == "blad" and time.time() - z["od"] < 300:
-            return {"ok": False, "kod": "blad_skladu", "opis": z.get("opis", "")}
+            # Zapamiętany kod (np. brak_orzeczenia → 404), nie zawsze blad_skladu:
+            # drugie żądanie o brakujące orzeczenie dawało 500 (07.10.2026, runda 3).
+            return {"ok": False, "kod": z.get("kod", "blad_skladu"), "opis": z.get("opis", "")}
         _zadania[klucz] = {"stan": "w_toku", "od": time.time()}
     dane = []
     try:
@@ -218,9 +300,14 @@ def przygotuj(ids: list, znak_wodny: bool, synchronicznie: bool | None = None) -
                 raise ValueError(d.get("kod", "brak_orzeczenia"))
             dane.append(d)
     except Exception as b:  # noqa: BLE001
+        kod = "brak_orzeczenia" if "brak" in str(b) else "blad_odczytu"
         with _zamek:
-            _zadania[klucz] = {"stan": "blad", "od": time.time(), "opis": str(b)[:200]}
-        return {"ok": False, "kod": "brak_orzeczenia" if "brak" in str(b) else "blad_odczytu", "opis": str(b)[:200]}
+            if kod == "brak_orzeczenia":
+                _zadania[klucz] = {"stan": "blad", "kod": kod, "od": time.time(), "opis": str(b)[:200]}
+            else:
+                # Chwilowy błąd odczytu repozytorium nie blokuje ponownej próby przez 5 min.
+                _zadania.pop(klucz, None)
+        return {"ok": False, "kod": kod, "opis": str(b)[:200]}
     znakow = sum(len(d.get("tekst") or "") for d in dane)
     if synchronicznie is None:
         synchronicznie = znakow <= PROG_TLA
@@ -228,10 +315,10 @@ def przygotuj(ids: list, znak_wodny: bool, synchronicznie: bool | None = None) -
     def praca():
         t0 = time.time()
         try:
-            renderuj(dane, znak_wodny, plik)
+            renderuj(dane, znak_wodny, plik, pap)
             with _zamek:
                 _zadania[klucz] = {"stan": "gotowy", "od": time.time(), "czas_s": round(time.time() - t0, 1)}
-            print(f"pdf gotowy {klucz} ids={ids} znakow={znakow} czas={time.time()-t0:.1f}s", flush=True)
+            print(f"pdf gotowy {klucz} serwis={serwis} ids={ids} znakow={znakow} czas={time.time()-t0:.1f}s", flush=True)
         except Exception as b:  # noqa: BLE001
             print(f"pdf blad {klucz} {b!r}", flush=True)
             with _zamek:
@@ -295,13 +382,19 @@ class Uchwyt(BaseHTTPRequestHandler):
         if u.path == "/stan":
             with _zamek:
                 w_toku = sum(1 for z in _zadania.values() if z["stan"] == "w_toku")
-            self._json(200, {"ok": True, "usluga": "danaco-lex-pdf", "w_toku": w_toku, "bufor_plikow": len([n for n in os.listdir(BUFOR) if n.endswith(".pdf")])})
+            self._json(200, {"ok": True, "usluga": "danaco-lex-pdf", "w_toku": w_toku, "bufor_plikow": len([n for n in os.listdir(BUFOR) if n.endswith(".pdf")]), "papeterie": sorted(PAPETERIE)})
             return
         if not self._sekret():
             self._json(403, {"ok": False, "kod": "obce_zrodlo"})
             return
         p = parse_qs(u.query)
         znak_wodny = p.get("znak_wodny", ["0"])[0] == "1"
+        serwis = p.get("serwis", [PAPETERIA_DOMYSLNA])[0] or PAPETERIA_DOMYSLNA
+        if serwis not in PAPETERIE:
+            # Cicha zamiana dalaby dokument z cudzym naglowkiem — lepiej odmowa.
+            self._json(400, {"ok": False, "kod": "nieznany_serwis",
+                             "znane": sorted(PAPETERIE)})
+            return
         m = re.match(r"^/orzeczenie/(\d+)$", u.path)
         mp = re.match(r"^/pakiet/([\d,]+)$", u.path)
         if not (m or mp):
@@ -311,9 +404,12 @@ class Uchwyt(BaseHTTPRequestHandler):
         if not ids:
             self._json(400, {"ok": False, "kod": "zle_dane"})
             return
-        wynik = przygotuj(ids, znak_wodny, synchronicznie=(p.get("czekaj", ["0"])[0] == "1") or None)
+        wynik = przygotuj(ids, znak_wodny, synchronicznie=(p.get("czekaj", ["0"])[0] == "1") or None,
+                          serwis=serwis)
         if wynik.get("ok") and wynik.get("gotowy"):
-            nazwa = f"danaco-lex-{'pakiet-' if len(ids) > 1 else ''}{'-'.join(str(i) for i in ids)}.pdf"
+            nazwa = (f"{PAPETERIE[serwis]['przedrostek']}-"
+                     f"{'pakiet-' if len(ids) > 1 else ''}"
+                     f"{'-'.join(str(i) for i in ids)}.pdf")
             self._pdf(wynik["plik"], nazwa)
             return
         self._json(202 if wynik.get("ok") else (404 if wynik.get("kod") == "brak_orzeczenia" else 500), wynik)
@@ -325,6 +421,9 @@ def main():
     os.makedirs(BUFOR, exist_ok=True)
     threading.Thread(target=porzadki, daemon=True, name="porzadki").start()
     print(f"danaco-lex-pdf nasluchuje na {ADRES}:{PORT}, bufor {BUFOR}", flush=True)
+    # Domyślna kolejka nasłuchu (5) przepełniała się przy kilkunastu równoczesnych
+    # żądaniach (TcpExtListenOverflows) — jak w API LEX: 128 (07.10.2026).
+    ThreadingHTTPServer.request_queue_size = 128
     ThreadingHTTPServer((ADRES, PORT), Uchwyt).serve_forever()
 
 
