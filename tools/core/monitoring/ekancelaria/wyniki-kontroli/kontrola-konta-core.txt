@@ -1,0 +1,1 @@
+2026-09-02T02:21:12+00:00 kod=200 OK konto=.claude model=claude-sonnet-5 ustalen=5 warstw=5 czas_ms=67484

@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="pl" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Danaco — System Projektowy · Demo komponentów</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Cormorant+Garamond:wght@500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="components.css">
+<style>
+  /* Style wyłącznie dla strony-demonstracji (nie należą do biblioteki) */
+  body{margin:0}
+  .demo-wrap{max-width:1120px;margin:0 auto;padding:0 24px 80px}
+  .demo-sekcja{margin-top:48px}
+  .demo-sekcja > h2{font-family:var(--dn-ff-naglowek);font-weight:600;font-size:26px;margin:0 0 4px;
+    padding-bottom:10px;border-bottom:1px solid var(--dn-obrys)}
+  .demo-sekcja > p.op{color:var(--dn-tekst-3);font-size:13px;margin:6px 0 20px}
+  .demo-rzad{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+  .demo-kol{display:flex;flex-direction:column;gap:14px}
+  .demo-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+  .demo-swatche{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+  .swatch{border:1px solid var(--dn-obrys);border-radius:10px;overflow:hidden;background:var(--dn-panel)}
+  .swatch .kolor{height:56px}
+  .swatch .opis{padding:8px 10px;font-size:11px;font-family:var(--dn-ff-mono);color:var(--dn-tekst-2)}
+  .swatch .opis b{display:block;color:var(--dn-tekst);font-family:var(--dn-ff-bazowa);font-size:12px;margin-bottom:2px}
+  .demo-naglowek{position:sticky;top:0;z-index:50}
+  .theme-toggle{display:inline-flex;align-items:center;gap:8px}
+  .demo-hero{padding:40px 0 8px}
+  .demo-hero .marka{font-family:var(--dn-ff-naglowek);font-size:44px;font-weight:600;letter-spacing:.01em;margin:0}
+  .demo-hero .marka b{color:var(--dn-akcent-txt)}
+  .demo-hero .lead{color:var(--dn-tekst-2);font-size:16px;max-width:640px;margin:8px 0 0}
+  code.tk{font-family:var(--dn-ff-mono);font-size:12px;background:var(--dn-powierzchnia-2);
+    border:1px solid var(--dn-obrys);border-radius:4px;padding:1px 5px;color:var(--dn-akcent-txt)}
+</style>
+</head>
+<body class="dn dn-korpus">
+
+<!-- ===================== PASEK NAWIGACJI ===================== -->
+<header class="dn-pasek demo-naglowek">
+  <div class="dn-pasek-marka">
+    <span class="dn-logo-nazwa">Dana<b>co</b></span>
+    <span class="dn-logo-dopisek">System Projektowy</span>
+  </div>
+  <div class="dn-pasek-szukaj">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+    <input type="search" placeholder="Szukaj w systemie…">
+  </div>
+  <div class="dn-rozpychacz"></div>
+  <div class="theme-toggle">
+    <span style="color:rgba(255,255,255,.8);font-size:12px">Motyw</span>
+    <label class="dn-suwak" title="Przełącz motyw jasny/ciemny">
+      <input type="checkbox" id="przelacznikMotywu" onchange="przelaczMotyw()">
+      <span class="dn-suwak-tor"></span>
+    </label>
+  </div>
+  <button class="dn-btn-ikona" title="Powiadomienia">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
+  </button>
+  <div class="dn-awatar dn-awatar-stan dn-awatar--sm">DN</div>
+</header>
+
+<div class="demo-wrap">
+
+  <section class="demo-hero">
+    <h1 class="marka">Dana<b>co</b> — jedna warstwa wizualna</h1>
+    <p class="lead">Wspólny system projektowy dla Danaco Hub, Danaco Mail i Danaco Lynx.
+       Granat i złoto, elegancja kancelaryjno-nowoczesna. Przełącz motyw w prawym górnym rogu — całość reaguje na tokeny.</p>
+  </section>
+
+  <!-- ===================== PALETA ===================== -->
+  <section class="demo-sekcja">
+    <h2>Paleta marki</h2>
+    <p class="op">Wszystkie pary tekst/tło spełniają WCAG 2.1 AA (zob. PRZEWODNIK-MARKI.md).</p>
+    <div class="demo-swatche" id="swatche"></div>
+  </section>
+
+  <!-- ===================== TYPOGRAFIA ===================== -->
+  <section class="demo-sekcja">
+    <h2>Typografia</h2>
+    <div class="demo-kol">
+      <div><span class="dn-etykieta">Nagłówek serif · Cormorant Garamond</span>
+        <div class="dn-nagl dn-nagl-1">Kancelaria nowoczesna</div></div>
+      <div><span class="dn-etykieta">Interfejs · Inter</span>
+        <p style="margin:4px 0 0;max-width:560px">Tekst podstawowy interfejsu. Danaco łączy powagę kancelarii z klarownością współczesnego oprogramowania. <span class="dn-muted">Tekst drugorzędny (muted).</span></p></div>
+      <div><span class="dn-etykieta">Mono · JetBrains Mono</span>
+        <div class="dn-mono" style="margin-top:4px">sygnatura: DNC/2026/07/30 · 127.0.0.1:18765</div></div>
+    </div>
+  </section>
+
+  <!-- ===================== PRZYCISKI ===================== -->
+  <section class="demo-sekcja">
+    <h2>Przyciski</h2>
+    <div class="demo-rzad">
+      <button class="dn-btn dn-btn--glowny">Główny (granat)</button>
+      <button class="dn-btn dn-btn--zloty">Złoty · CTA</button>
+      <button class="dn-btn">Domyślny</button>
+      <button class="dn-btn dn-btn--zarys">Zarys</button>
+      <button class="dn-btn dn-btn--duch">Duch</button>
+      <button class="dn-btn dn-btn--blad">Usuń</button>
+      <button class="dn-btn" disabled>Wyłączony</button>
+    </div>
+    <div class="demo-rzad" style="margin-top:14px">
+      <button class="dn-btn dn-btn--glowny dn-btn--sm">Mały</button>
+      <button class="dn-btn dn-btn--glowny">Standard</button>
+      <button class="dn-btn dn-btn--glowny dn-btn--lg">Duży</button>
+      <button class="dn-btn dn-btn--zloty">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13"/><path d="M22 2l-7 20-4-9-9-4z"/></svg>
+        Z ikoną
+      </button>
+      <button class="dn-btn-ikona" title="Ustawienia">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a2 2 0 0 1-4 0v-.1a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 0 1 0-4h.1a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3H9a1.6 1.6 0 0 0 1-1.5V3a2 2 0 0 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8V9a1.6 1.6 0 0 0 1.5 1H21a2 2 0 0 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1z"/></svg>
+      </button>
+      <span class="dn-tooltip">
+        <button class="dn-btn dn-btn--zarys">Najedź — tooltip</button>
+        <span class="dn-tooltip-tresc">Podpowiedź kontekstowa</span>
+      </span>
+    </div>
+  </section>
+
+  <!-- ===================== FORMULARZE ===================== -->
+  <section class="demo-sekcja">
+    <h2>Pola formularzy</h2>
+    <div class="demo-grid">
+      <label class="dn-pole">
+        <span class="dn-pole-etykieta">Nazwa sprawy</span>
+        <input class="dn-input" type="text" placeholder="np. Kowalski przeciwko…">
+        <span class="dn-pomoc">Widoczna w repertorium.</span>
+      </label>
+      <label class="dn-pole">
+        <span class="dn-pole-etykieta">Kategoria</span>
+        <select class="dn-select"><option>Cywilna</option><option>Karna</option><option>Administracyjna</option></select>
+      </label>
+      <label class="dn-pole">
+        <span class="dn-pole-etykieta">Sygnatura</span>
+        <input class="dn-input dn-input--blad" type="text" value="ZŁY-FORMAT">
+        <span class="dn-pomoc dn-pomoc--blad">Nieprawidłowa sygnatura.</span>
+      </label>
+      <label class="dn-pole">
+        <span class="dn-pole-etykieta">Notatka</span>
+        <textarea class="dn-textarea" placeholder="Treść notatki…"></textarea>
+      </label>
+    </div>
+    <div class="demo-rzad" style="margin-top:6px">
+      <label style="display:flex;align-items:center;gap:8px;font-size:13px"><input type="checkbox" class="dn-check" checked> Powiadamiaj o zmianach</label>
+      <label style="display:flex;align-items:center;gap:8px;font-size:13px">
+        <span class="dn-suwak"><input type="checkbox" checked><span class="dn-suwak-tor"></span></span> Tryb pilny
+      </label>
+    </div>
+  </section>
+
+  <!-- ===================== KARTY ===================== -->
+  <section class="demo-sekcja">
+    <h2>Karty</h2>
+    <div class="demo-grid">
+      <div class="dn-karta dn-karta--akcent">
+        <div class="dn-karta-naglowek">
+          <div class="dn-awatar dn-awatar--zloto">WK</div>
+          <h3 class="dn-karta-tytul">Sprawa 2026/07</h3>
+        </div>
+        <div class="dn-karta-tresc">
+          <p style="margin:0 0 10px">Wniosek o zabezpieczenie roszczenia. Termin rozprawy wyznaczony.</p>
+          <span class="dn-plakietka dn-plakietka--sukces"><span class="dn-kropka dn-kropka--sukces"></span>Aktywna</span>
+        </div>
+        <div class="dn-karta-stopka">
+          <button class="dn-btn dn-btn--duch dn-btn--sm">Archiwizuj</button>
+          <button class="dn-btn dn-btn--glowny dn-btn--sm">Otwórz</button>
+        </div>
+      </div>
+      <div class="dn-karta dn-karta--interaktywna">
+        <div class="dn-karta-tresc">
+          <span class="dn-etykieta">Karta interaktywna</span>
+          <h3 class="dn-karta-tytul" style="margin:6px 0">Najedź kursorem</h3>
+          <p class="dn-muted" style="margin:0">Uniesienie i złoty obrys sygnalizują interakcję.</p>
+        </div>
+      </div>
+      <div class="dn-karta">
+        <div class="dn-karta-tresc">
+          <span class="dn-etykieta">Statystyka</span>
+          <div class="dn-nagl" style="font-size:34px;color:var(--dn-akcent-txt);margin:6px 0">128</div>
+          <p class="dn-muted dn-mala" style="margin:0">spraw w toku</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== PLAKIETKI / STATUSY ===================== -->
+  <section class="demo-sekcja">
+    <h2>Plakietki i statusy</h2>
+    <div class="demo-rzad">
+      <span class="dn-plakietka">Domyślna</span>
+      <span class="dn-plakietka dn-plakietka--zloto">Złoto</span>
+      <span class="dn-plakietka dn-plakietka--sukces">Zakończona</span>
+      <span class="dn-plakietka dn-plakietka--ostrz">Oczekuje</span>
+      <span class="dn-plakietka dn-plakietka--blad">Błąd</span>
+      <span class="dn-plakietka dn-plakietka--info">Informacja</span>
+      <span class="dn-plakietka dn-plakietka--wersaliki dn-plakietka--zloto">Priorytet</span>
+    </div>
+    <div class="demo-rzad" style="margin-top:14px">
+      <span style="display:flex;align-items:center;gap:8px;font-size:13px"><span class="dn-kropka dn-kropka--sukces"></span>Online</span>
+      <span style="display:flex;align-items:center;gap:8px;font-size:13px"><span class="dn-kropka dn-kropka--ostrz"></span>Konfiguracja</span>
+      <span style="display:flex;align-items:center;gap:8px;font-size:13px"><span class="dn-kropka dn-kropka--blad"></span>Offline</span>
+    </div>
+  </section>
+
+  <!-- ===================== ZAKŁADKI ===================== -->
+  <section class="demo-sekcja">
+    <h2>Zakładki</h2>
+    <div class="dn-zakladki" role="tablist" style="margin-bottom:18px">
+      <button class="dn-zakladka" role="tab" aria-selected="true">Przegląd</button>
+      <button class="dn-zakladka" role="tab" aria-selected="false">Dokumenty</button>
+      <button class="dn-zakladka" role="tab" aria-selected="false">Czynności</button>
+      <button class="dn-zakladka" role="tab" aria-selected="false">Uprawnienia</button>
+    </div>
+    <div class="dn-zakladki--pigulki" role="tablist">
+      <button class="dn-zakladka" role="tab" aria-selected="true">Jasny</button>
+      <button class="dn-zakladka" role="tab" aria-selected="false">Ciemny</button>
+      <button class="dn-zakladka" role="tab" aria-selected="false">Auto</button>
+    </div>
+  </section>
+
+  <!-- ===================== TABELA ===================== -->
+  <section class="demo-sekcja">
+    <h2>Tabela</h2>
+    <div class="dn-tabela-owijka">
+      <table class="dn-tabela dn-tabela--paski">
+        <thead><tr><th>Sygnatura</th><th>Klient</th><th>Kategoria</th><th>Status</th><th>Termin</th></tr></thead>
+        <tbody>
+          <tr><td class="dn-mono">DNC/2026/041</td><td>Kowalski sp. z o.o.</td><td>Cywilna</td><td><span class="dn-plakietka dn-plakietka--sukces">Aktywna</span></td><td>12.08.2026</td></tr>
+          <tr><td class="dn-mono">DNC/2026/039</td><td>Nowak Jan</td><td>Karna</td><td><span class="dn-plakietka dn-plakietka--ostrz">Oczekuje</span></td><td>03.09.2026</td></tr>
+          <tr><td class="dn-mono">DNC/2026/037</td><td>Wiśniewska A.</td><td>Administracyjna</td><td><span class="dn-plakietka dn-plakietka--info">W analizie</span></td><td>21.08.2026</td></tr>
+          <tr><td class="dn-mono">DNC/2026/030</td><td>Zieliński K.</td><td>Cywilna</td><td><span class="dn-plakietka">Zamknięta</span></td><td>—</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ===================== MODAL / TOAST ===================== -->
+  <section class="demo-sekcja">
+    <h2>Modale i toasty</h2>
+    <div class="demo-rzad">
+      <button class="dn-btn dn-btn--glowny" onclick="document.getElementById('demoModal').style.display='flex'">Otwórz modal</button>
+      <button class="dn-btn dn-btn--zarys" onclick="pokazToast('sukces','Zapisano zmiany w repertorium.')">Toast sukcesu</button>
+      <button class="dn-btn dn-btn--zarys" onclick="pokazToast('blad','Nie udało się połączyć z serwerem.')">Toast błędu</button>
+      <button class="dn-btn dn-btn--zarys" onclick="pokazToast('','Powiadomienie neutralne.')">Toast neutralny</button>
+    </div>
+  </section>
+
+  <!-- ===================== AWATARY ===================== -->
+  <section class="demo-sekcja">
+    <h2>Awatary</h2>
+    <div class="demo-rzad">
+      <div class="dn-awatar dn-awatar--sm">JK</div>
+      <div class="dn-awatar">DN</div>
+      <div class="dn-awatar dn-awatar--lg dn-awatar-stan">WK</div>
+      <div class="dn-awatar dn-awatar--zloto">AB</div>
+      <div class="dn-awatar dn-awatar--kwadrat dn-awatar--lg">DL</div>
+    </div>
+  </section>
+
+</div>
+
+<!-- ===================== MODAL (ukryty) ===================== -->
+<div class="dn-nakladka" id="demoModal" style="display:none" onclick="if(event.target===this)this.style.display='none'">
+  <div class="dn-modal" role="dialog" aria-modal="true" aria-labelledby="tytulModala">
+    <div class="dn-modal-naglowek">
+      <h3 class="dn-modal-tytul" id="tytulModala">Potwierdź czynność</h3>
+      <button class="dn-btn-ikona" onclick="document.getElementById('demoModal').style.display='none'" aria-label="Zamknij">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="dn-modal-tresc">
+      <p style="margin:0 0 12px">Czy na pewno chcesz zarchiwizować sprawę <b>DNC/2026/041</b>? Operację można cofnąć w ciągu 30 dni.</p>
+      <span class="dn-plakietka dn-plakietka--ostrz">Czynność nieodwracalna po 30 dniach</span>
+    </div>
+    <div class="dn-modal-stopka">
+      <button class="dn-btn dn-btn--duch" onclick="document.getElementById('demoModal').style.display='none'">Anuluj</button>
+      <button class="dn-btn dn-btn--glowny" onclick="document.getElementById('demoModal').style.display='none';pokazToast('sukces','Sprawa zarchiwizowana.')">Archiwizuj</button>
+    </div>
+  </div>
+</div>
+
+<div class="dn-toasty" id="toasty"></div>
+
+<script>
+function przelaczMotyw(){
+  const dark = document.getElementById('przelacznikMotywu').checked;
+  document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+}
+function pokazToast(typ, tresc){
+  const t = document.createElement('div');
+  t.className = 'dn-toast' + (typ ? ' dn-toast--'+typ : '');
+  const ikony = {
+    sukces:'<path d="M20 6 9 17l-5-5"/>',
+    blad:'<circle cx="12" cy="12" r="9"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/>',
+    '':'<circle cx="12" cy="12" r="9"/><line x1="12" y1="11" x2="12" y2="16"/><line x1="12" y1="8" x2="12.01" y2="8"/>'
+  };
+  t.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+(ikony[typ]||ikony[''])+'</svg>'+
+    '<span class="dn-toast-tresc">'+tresc+'</span>'+
+    '<button class="dn-toast-zamknij" aria-label="Zamknij" onclick="this.parentElement.remove()"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg></button>';
+  document.getElementById('toasty').appendChild(t);
+  setTimeout(()=>t.remove(), 4200);
+}
+// Generowanie swatchy palety
+const PALETA = [
+  ['Granat marka','#1A2A4A','#fff'],['Granat 700','#16223C','#fff'],['Granat 500','#26395C','#fff'],
+  ['Granat 300','#5C6F98','#fff'],['Złoto 500','#C9A24B','#1A2233'],['Złoto 300','#E6C67A','#1A2233'],
+  ['Złoto 700 (tekst)','#8A6D2E','#fff'],['Szary 900','#12161F','#fff'],['Szary 600','#4C566B','#fff'],
+  ['Szary 200','#E2E6EE','#12161F'],['Sukces','#2E9E6A','#fff'],['Ostrzeżenie','#C68A1E','#1A2233'],
+  ['Błąd','#C0453F','#fff'],['Info','#3B6FB0','#fff']
+];
+document.getElementById('swatche').innerHTML = PALETA.map(([n,hex,fg])=>
+  '<div class="swatch"><div class="kolor" style="background:'+hex+'"></div><div class="opis"><b>'+n+'</b>'+hex+'</div></div>'
+).join('');
+</script>
+</body>
+</html>
