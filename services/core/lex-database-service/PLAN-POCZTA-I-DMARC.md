@@ -123,7 +123,7 @@ sprawdzona (`bash -n`). Zapis w historii repozytorium pozostaje do wykonania (ro
 
 ### 2.4 Krok 3 — silnik e-kancelarii
 
-Plik `/var/lib/ekancelaria-silnik/.msmtprc` (właściciel `danaco-ekancelaria-analysis`, prawa `600`),
+Plik `/var/lib/ekancelaria-silnik/.msmtprc` (właściciel `danaco-e-kancelaria-lexai-pro`, prawa `600`),
 ten sam wzór, `from_full_name e-kancelaria.app`, dziennik
 `/var/lib/ekancelaria-silnik/msmtp.log`. Kod silnika bez zmian, restart zbędny.
 
@@ -320,7 +320,7 @@ diagnostyczny; bez nich krok 1 kończył się cichym niedziałaniem.
 |---|---|
 | 1 | Test cudzego nagłówka odrzucony, własnego przyjęty, cudza koperta odrzucona kodem 501, poczta z portu 25 dochodzi; przez dobę brak odrzuceń nadawców legalnych w dzienniku |
 | 2 | List próbny u Operatora; w dzienniku Stalwart logowanie `noreply@danaco-group.pl` z adresu `162.19.226.145`; nagłówek `Danaco - powiadomienia <noreply@danaco-group.pl>` |
-| 3 | List próbny z konta `danaco-ekancelaria-analysis` dochodzi, logowanie `noreply@danaco-group.pl` |
+| 3 | List próbny z konta `danaco-e-kancelaria-lexai-pro` dochodzi, logowanie `noreply@danaco-group.pl` |
 | 4 | Wpisy `mailer.*` widoczne po restarcie Console; tekst w interfejsie pokazuje `danaco-group.pl`; pięć wdrożeń czynnych bez ciągu `danaco-core.pl` |
 | 6a | `dig TXT _dmarc.<domena>` zwraca `p=quarantine` dla sześciu domen; raporty tygodnia przeglądu bez niepowodzeń wysyłek Danaco |
 | 6b | `dig TXT _dmarc.<domena>` zwraca `p=reject`; rekordy SPF bez `include:mx.ovh.com`, po jednym opublikowanym rekordzie na domenę |

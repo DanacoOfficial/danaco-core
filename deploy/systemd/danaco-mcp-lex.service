@@ -4,7 +4,7 @@ After=network-online.target
 RequiresMountsFor=/danaco-server
 
 [Service]
-User=danaco-core-mcp-lex
+User=danaco-core-lex-ai-pro
 Group=danaco-projekty
 # P11: kod z wydania (services/core/lexai-pro; dawniej environments/production/lexai-pro/app), środowisko Pythona
 # runtimes/venv-core-lexai-pro (S-7 B; dawniej .danaco-venv w katalogu aplikacji).
