@@ -18,7 +18,7 @@ Sesja robocza działa na koncie `ubuntu`. Polecenie zmieniające nazwę tego kon
 | **przekazanie** | Operator otwiera sesję jako `danaco-root` |
 | E6–E8 | sesja `danaco-root` |
 
-Konsola szeregowa OVH pozostaje otwarta przez cały czas jako droga awaryjna. Nie zamykać jej, dopóki logowanie jako `danaco-user` nie zostanie potwierdzone.
+Konsola szeregowa OVH pozostaje otwarta przez cały czas jako droga awaryjna. Nie zamykać jej, dopóki logowanie jako `danaco-users` nie zostanie potwierdzone.
 
 ---
 
@@ -50,13 +50,13 @@ Przenoszenie przez `mv`, nie kopiowanie. Na tym samym dysku to zmiana nazwy — 
 | # | Czynność | Kontrola |
 |---|---|---|
 | 2.1 | Utworzenie drzewa według sekcji „Drzewo docelowe", właściciele i prawa | `stat -c '%A %U:%G %n'` zgodne z tabelą |
-| 2.2 | `mv /srv/danaco/e-kancelaria/{aplikacja,infrastruktura,worker,skrypty,budowa,.git,.gitignore,CLAUDE.md}` → `/danaco-user/repozytorium/e-kancelaria/` | `git rev-parse HEAD` równe wartości sprzed przeniesienia; `git status --porcelain` pusty |
-| 2.3 | `mv` całego `danaco-lex-pl` bez `serwis/` → `/danaco-user/repozytorium/danaco-lex/`, z zachowaniem `budowa/witryna/.git` | `rev-parse HEAD` obu repozytoriów; `rev-list --count HEAD` witryny → 63 |
+| 2.2 | `mv /srv/danaco/e-kancelaria/{aplikacja,infrastruktura,worker,skrypty,budowa,.git,.gitignore,CLAUDE.md}` → `/danaco-users/repozytorium/e-kancelaria/` | `git rev-parse HEAD` równe wartości sprzed przeniesienia; `git status --porcelain` pusty |
+| 2.3 | `mv` całego `danaco-lex-pl` bez `serwis/` → `/danaco-users/repozytorium/danaco-lex/`, z zachowaniem `budowa/witryna/.git` | `rev-parse HEAD` obu repozytoriów; `rev-list --count HEAD` witryny → 63 |
 | 2.4 | `mv /srv/danaco/e-kancelaria/serwis` → `/produkcja/e-kancelaria/`, zmiana nazw: `releases`→`wydania`, `current`→`biezace`, `prev`→`poprzednie`, `most*`→`mosty/` | struktura zgodna z drzewem; dowiązania wskazują istniejące katalogi |
 | 2.5 | `mv /srv/danaco/danaco-lex-pl/serwis` → `/produkcja/danaco-lex/`, te same zmiany nazw | jw. |
 | 2.6 | `mv /srv/danaco/envs/core` → `/produkcja/cloud-danaco-core/` | `docker-compose.yml` na miejscu |
 | 2.7 | `mv /opt/danaco/przegladarki` → `/programs/przegladarka`; `mv /opt/danaco/most-konsoli` → `/mcp/narzedzia/most-konsoli` | pliki na miejscu, prawa wykonywania zachowane |
-| 2.8 | `mv /home/ubuntu` → `/danaco-user` wraz z `.claude`, `.npm`, `.config`, `.ssh`, `.local`, `.claude.json`, `.bashrc`, `.profile` | `ls -la /danaco-user` kompletne |
+| 2.8 | `mv /home/ubuntu` → `/danaco-users` wraz z `.claude`, `.npm`, `.config`, `.ssh`, `.local`, `.claude.json`, `.bashrc`, `.profile` | `ls -la /danaco-users` kompletne |
 | 2.9 | `mv` sekretów: `/root/.sekrety/ovh.ini` i `/srv/danaco/.sekrety/ovh-api.conf` → `/danaco-root/.api/` | prawa `600`, katalog `700` |
 | 2.10 | Przemontowanie `sdb`: wpis w `/etc/fstab` na `/produkcja`, `umount /srv/danaco`, `mount -a` | `df -hT /produkcja` pokazuje `sdb`; `/srv/danaco` nie istnieje |
 
@@ -83,8 +83,8 @@ Podstawa: sekcja „Mapa powiązań". **Mapę odtworzyć bezpośrednio przed tym
 | 4.1 | `useradd -m -d /danaco-root -s /bin/bash -G sudo danaco-root` | `getent passwd danaco-root` |
 | 4.2 | Klucz publiczny Operatora do `/danaco-root/.ssh/authorized_keys`, prawa `700` i `600` | **logowanie kluczem sprawdzone z drugiej strony** |
 | 4.3 | Właściciel `/kosz` i grupa `/danaco-root/.api` → `danaco-root` | `ls` jako `ubuntu` → odmowa |
-| 4.4 | `cloud.cfg`: `default_user: name: danaco-user` | wpis zmieniony |
-| 4.5 | `/etc/sudoers.d/90-cloud-init-users` przepisany na `danaco-user` | `visudo -c` bez błędu |
+| 4.4 | `cloud.cfg`: `default_user: name: danaco-users` | wpis zmieniony |
+| 4.5 | `/etc/sudoers.d/90-cloud-init-users` przepisany na `danaco-users` | `visudo -c` bez błędu |
 
 **Krok 4.2 jest bramką.** Dopóki logowanie jako `danaco-root` nie zadziała, nie przechodzimy dalej — inaczej zmiana nazwy konta odetnie dostęp do serwera.
 
@@ -92,7 +92,7 @@ Podstawa: sekcja „Mapa powiązań". **Mapę odtworzyć bezpośrednio przed tym
 
 | # | Czynność |
 |---|---|
-| 5.1 | `gitignore/` w obu repozytoriach, prawa `1770 danaco-user`, wewnątrz `.no_remove/` jako `root`, `chattr +i` |
+| 5.1 | `gitignore/` w obu repozytoriach, prawa `1770 danaco-users`, wewnątrz `.no_remove/` jako `root`, `chattr +i` |
 | 5.2 | Skrypt czyszczący i timer w `.no_remove/`, retencja 7 dni, pominięcie samego siebie |
 | 5.3 | `/kosz` `700 danaco-root`, skrypt `do-kosza`, retencja 30 dni, wyjątki: `node_modules`, `.next`, `dist`, `__pycache__` |
 | 5.4 | Obwoluta `rm` w katalogu wystawianym przez `env.PATH` w `settings.json` — **nie w `/usr/local/bin`**, bo `secure_path` skierowałby tam `sudo rm` i 149 skryptów opiekuna pakietów |
@@ -110,11 +110,11 @@ Wykonywane **wyłącznie z sesji `danaco-root`**.
 | # | Czynność | Kontrola |
 |---|---|---|
 | 6.1 | Zerwanie sesji konta `ubuntu`: `loginctl terminate-user ubuntu` | `ps -u ubuntu` pusto |
-| 6.2 | `usermod -l danaco-user ubuntu` oraz `groupmod -n danaco-user ubuntu` | UID pozostaje **1000**, więc własność plików przechodzi sama — bez `chown` na dziesiątkach tysięcy pozycji |
-| 6.3 | `usermod -d /danaco-user danaco-user` | `getent passwd danaco-user` wskazuje nowy katalog |
-| 6.4 | Usunięcie `danaco-user` z grupy `docker` | `id danaco-user` bez `docker` |
+| 6.2 | `usermod -l danaco-users ubuntu` oraz `groupmod -n danaco-users ubuntu` | UID pozostaje **1000**, więc własność plików przechodzi sama — bez `chown` na dziesiątkach tysięcy pozycji |
+| 6.3 | `usermod -d /danaco-users danaco-users` | `getent passwd danaco-users` wskazuje nowy katalog |
+| 6.4 | Usunięcie `danaco-users` z grupy `docker` | `id danaco-users` bez `docker` |
 | 6.5 | `chown root:root /etc/systemd/system/*.service` | żaden plik jednostki nie należy do konta roboczego |
-| 6.6 | **Sprawdzenie logowania jako `danaco-user`** | dopiero po tym można zamknąć konsolę OVH |
+| 6.6 | **Sprawdzenie logowania jako `danaco-users`** | dopiero po tym można zamknąć konsolę OVH |
 
 ## E7 — Uruchomienie
 
@@ -142,7 +142,7 @@ Wykonywane **wyłącznie z sesji `danaco-root`**.
 | Obejście | Powód, dla którego już niepotrzebne |
 |---|---|
 | `cp -a` obok i późniejsze usuwanie starego drzewa | `mv` na tym samym dysku to zmiana nazwy — sekundy, bez podwojenia miejsca |
-| dowiązanie `/home/ubuntu` → `/danaco-user` ratujące sesję | sesja może zginąć, usługi i tak stoją |
+| dowiązanie `/home/ubuntu` → `/danaco-users` ratujące sesję | sesja może zginąć, usługi i tak stoją |
 | rozbicie na etapy bez przestoju | wszystko mieści się w jednym oknie |
 | `usermod` z konsoli, bo odmawia przy procesach | sesje zrywamy świadomie w kroku 6.1 |
 
@@ -438,14 +438,14 @@ repozytorium/<produkt>/
 
 | Konto | Rola | `sudo` | Klucze do innych maszyn |
 |---|---|---|---|
-| `danaco-user` | praca codzienna z agentem | **zawężone** do wykazu poleceń | brak |
+| `danaco-users` | praca codzienna z agentem | **zawężone** do wykazu poleceń | brak |
 | `danaco-root` | administracja, praca międzyserwerowa | pełne | tak, `700` |
 
 | # | Ustalenie |
 |---|---|
-| 9.1 | Konto `ubuntu` **znika** — zmiana nazwy na `danaco-user` przez `usermod -l`, UID pozostaje 1000, więc własność plików przechodzi sama. |
-| 9.2 | `cloud.cfg` musi wskazywać `danaco-user`, inaczej przywrócenie migawki odtworzy `ubuntu` z `NOPASSWD:ALL`. |
-| 9.3 | **`danaco-user` usuwany z grupy `docker`** — `docker run -v /:/host` daje roota bez `sudo` i unieważniałby całe zawężenie. |
+| 9.1 | Konto `ubuntu` **znika** — zmiana nazwy na `danaco-users` przez `usermod -l`, UID pozostaje 1000, więc własność plików przechodzi sama. |
+| 9.2 | `cloud.cfg` musi wskazywać `danaco-users`, inaczej przywrócenie migawki odtworzy `ubuntu` z `NOPASSWD:ALL`. |
+| 9.3 | **`danaco-users` usuwany z grupy `docker`** — `docker run -v /:/host` daje roota bez `sudo` i unieważniałby całe zawężenie. |
 | 9.4 | Wszystkie jednostki w `/etc/systemd/system` należą do `root`. Dziś `e-kancelaria.service` należy do konta roboczego, co pozwala wpisać `User=root`. |
 | 9.5 | Uprawnienia wynikają z konta, nie z wyboru katalogu roboczego. Katalog roboczy wyznacza tylko punkt startu. |
 | 9.6 | Ograniczenie zakresu realizuje **własność katalogu**, nie `sudo`. `sudo` dotyczy wyłącznie rzeczy spoza projektu. |
@@ -519,7 +519,7 @@ repozytorium/<produkt>/
 | 14.6 | Gałąź `zmiana/dokonczenie-prac-20260910` niezmergowana. |
 | 14.7 | Pięć wariantów tożsamości autora, dwie domeny e-mail. |
 | 14.8 | Nazwa gałęzi głównej niespójna: `glowna` i `master`. |
-| 14.9 | `danaco-user` w grupie `docker` — eskalacja do roota bez `sudo`. |
+| 14.9 | `danaco-users` w grupie `docker` — eskalacja do roota bez `sudo`. |
 | 14.10 | `e-kancelaria.service` własnością konta roboczego. |
 | 14.11 | `cloud.cfg` odtworzy konto `ubuntu` z `NOPASSWD:ALL` przy przywróceniu migawki. |
 
