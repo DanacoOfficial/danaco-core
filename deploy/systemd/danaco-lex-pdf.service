@@ -5,7 +5,7 @@ After=network.target
 
 [Service]
 Type=simple
-User=danaco-lex-pdf
+User=danaco-lex-pdf-api
 Group=danaco-projekty
 # P11: kod z wydania (services/core/lex-pdf; dawniej repositories/baza-lex-asystent-pdf/pdf), bufor w data/lex-pdf.
 WorkingDirectory=@PROJECT_DIR@/environments/@STAGE@/current/services/core/lex-pdf
