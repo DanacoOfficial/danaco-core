@@ -23,7 +23,7 @@ ProtectSystem=strict
 ProtectHome=true
 ReadWritePaths=@PROJECT_DIR@/environments/@STAGE@/data/service
 # Dawna nakładka zapis-projekty.conf: silnik zapisuje do teczek spraw w projektach i katalogów roboczych agentów.
-ReadWritePaths=/danaco-server/danaco-projects /danaco-server/danaco-cache/accounts/admin/tmp /danaco-server/danaco-cache/accounts/danaco-agent/tmp
+ReadWritePaths=/danaco-server/danaco-projects /danaco-server/danaco-cache/accounts/danaco-agent/tmp
 ReadOnlyPaths=@PROJECT_DIR@/environments/@STAGE@/current/services/core/mcp-servers/serwer-lexai-pro
 
 [Install]
