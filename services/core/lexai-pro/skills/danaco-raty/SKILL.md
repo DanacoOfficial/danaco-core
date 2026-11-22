@@ -6,6 +6,9 @@ description: >-
   przesłanek rozłożenia świadczenia na raty albo odroczenia terminu płatności oraz
   skutecznej konstrukcji wniosku, wyłącznie w interesie Operatora.
 ---
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
 
 # Opracowanie modułu — wniosek o rozłożenie należności na raty albo odroczenie terminu płatności
 

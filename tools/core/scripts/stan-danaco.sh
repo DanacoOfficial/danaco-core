@@ -1,4 +1,7 @@
 #!/usr/bin/env bash
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 # Przeglad stanu trzech serwerow Danaco. Tylko odczyt.
 # Kazdy wiersz podaje HOST, na ktorym wykonano sprawdzenie — bez tego
 # "inactive" znaczy tylko "nie na tej maszynie" (pomylka z 04.09.2026).

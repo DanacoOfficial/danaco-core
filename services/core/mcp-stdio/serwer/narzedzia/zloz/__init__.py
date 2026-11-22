@@ -1,4 +1,7 @@
 # -*- coding: utf-8 -*-
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 """Rodzina zloz (10 narzędzi) — skład dokumentów sprawy.
 
 Narzędzia składają dokumenty na warstwie generatorów (serwer/generatory):

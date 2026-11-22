@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 """Konfiguracja domeny terminów: stan prawny, status i progi operacyjne.
 
 Długości terminów ustawowych utrzymuje ``dane_terminow.py`` (tabela per rodzaj
