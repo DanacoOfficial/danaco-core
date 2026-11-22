@@ -2,6 +2,9 @@
 name: danaco-odsetki
 description: Moduł stosowany w analizie wstępnej sprawy do ustalenia rodzaju, wysokości i daty początkowej naliczania odsetek na korzyść Operatora oraz do ich obliczenia narzędziem rachunkowym; uczy rozróżniania odsetek ustawowych, ustawowych za opóźnienie, za opóźnienie w transakcjach handlowych, umownych i maksymalnych, wyznaczenia daty wymagalności i podstawy żądania oraz poprawnego sformułowania żądania odsetkowego w piśmie.
 ---
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
 
 | Pole | Wartość |
 |---|---|

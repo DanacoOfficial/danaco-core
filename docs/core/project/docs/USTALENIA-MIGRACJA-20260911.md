@@ -1,3 +1,6 @@
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
 # Przebudowa serwera danaco-web — plan prac i ustalenia
 
 Dokument roboczy. Stan na 11.09.2026. Poza repozytoriami, do skasowania po zakończeniu prac.

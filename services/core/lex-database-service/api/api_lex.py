@@ -1,4 +1,7 @@
 # -*- coding: utf-8 -*-
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 """API LEX — udostępnienie kolekcji źródeł prawa DANACO LEX w sieci prywatnej.
 
 Nasłuch WYŁĄCZNIE na adresie łącza prywatnego (danaco-data, 10.66.0.2).

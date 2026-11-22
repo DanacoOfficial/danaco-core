@@ -1,3 +1,6 @@
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
 # Tabela odpowiedniości nazw i oznaczeń technicznych
 
 Dokument roboczy warstwy technicznej. Stanowi jedyne miejsce odwzorowania między identyfikatorem technicznym (przestrzeń kodu) a nazwą prozą (przestrzeń treści). Odpowiada Załącznikowi D architektury merytorycznej 3.0.

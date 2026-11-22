@@ -1,4 +1,7 @@
 # -*- coding: utf-8 -*-
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 """Test E2E rodziny lex — przez usługę MCP (HTTP+token) do API LEX
 na łączu prywatnym. Wykonanie na danaco-system, z katalogu
 /opt/danaco/mcp-server: .venv/bin/python testy/test_lex_e2e.py
