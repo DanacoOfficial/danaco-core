@@ -5,6 +5,8 @@
 </picture>
 </p>
 
+> **About.** Danaco Core: LexAI Pro MCP server, MCP bridges, PDF generator, assistant and the LEX database engine (monorepo). Part of [Danaco Official](https://github.com/DanacoOfficial), owned by Danaco Holding Group sp. z o.o. The documentation below is written in Polish.
+
 # danaco-core — repozytorium projektu (układ monorepo, P11)
 
 Jedno repozytorium projektu Danaco Core złożone 14.10.2026 z sześciu historii (scalenie poddrzew, commity źródłowe bez
