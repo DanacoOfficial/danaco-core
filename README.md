@@ -1,3 +1,10 @@
+<p align="center">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset=".github/assets/banner-dark.png">
+  <img src=".github/assets/banner.png" alt="Danaco Core" width="100%">
+</picture>
+</p>
+
 # danaco-core — repozytorium projektu (układ monorepo, P11)
 
 Jedno repozytorium projektu Danaco Core złożone 14.10.2026 z sześciu historii (scalenie poddrzew, commity źródłowe bez
