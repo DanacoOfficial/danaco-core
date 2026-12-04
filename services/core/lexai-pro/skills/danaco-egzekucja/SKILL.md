@@ -2,6 +2,9 @@
 name: danaco-egzekucja
 description: Moduł czynności podejmowanych z urzędu do doprowadzenia korzystnego rozstrzygnięcia do wykonania — stosowany, gdy orzeczenie jest prawomocne lecz brak tytułu wykonawczego albo gdy tytuł wykonawczy istnieje lecz nie złożono wniosku egzekucyjnego; uczy rozpoznania przesłanek czynności klauzulowej i egzekucyjnej oraz przygotowania wniosku o nadanie klauzuli wykonalności i wniosku egzekucyjnego wraz z doborem sposobów egzekucji i wskazaniem majątku dłużnika, dla realnego zaspokojenia roszczenia Operatora.
 ---
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
 
 | Pole | Wartość |
 |---|---|

@@ -1,4 +1,7 @@
 # -*- coding: utf-8 -*-
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 """Test integracyjny — pełny cykl sprawy przez żywą usługę MCP (HTTP+token)
 z żywą bazą LEX. Odbiór końcowy: transport, token, teczka, etap pierwszy,
 etap drugi z prawem z DANACO LEX, kontrole na żywych danych, wydanie.

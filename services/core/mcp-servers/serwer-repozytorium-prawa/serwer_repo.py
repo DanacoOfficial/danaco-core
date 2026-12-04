@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 """
 UWAGA (P-8/§7, 07.09.2026, wada W-30) — ZAKAZ UCINANIA TREŚCI.
 Usługa nie skraca treści przepisów, tez ani klauzul. Do 07.09 listy niosły

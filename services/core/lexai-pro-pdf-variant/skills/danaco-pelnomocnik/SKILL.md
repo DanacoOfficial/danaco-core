@@ -2,6 +2,9 @@
 name: danaco-pelnomocnik
 description: Moduł czynności dotyczącej pełnomocnika — stosuje się, gdy w toku sprawy należy ustalić krąg osób mogących być pełnomocnikiem, zakres, formę i sposób wykazania pełnomocnictwa, przygotować wniosek o ustanowienie pełnomocnika z urzędu wraz z odparciem odmowy oraz wykazać wadliwą reprezentację strony przeciwnej na korzyść Operatora.
 ---
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
 
 | Pole | Wartość |
 |---|---|

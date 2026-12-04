@@ -1,4 +1,7 @@
 #!/bin/bash
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 # Kopia zapasowa danych systemu Danaco LexAI Pro (repertorium, Hub, konfiguracje).
 # Bierze wyłącznie to, czego nie utrzyma repozytorium: dane robocze i sekrety.
 # Ścieżki przestawione 09.09.2026 z /opt/danaco na /srv/danaco (przebudowa katalogów 07.09);

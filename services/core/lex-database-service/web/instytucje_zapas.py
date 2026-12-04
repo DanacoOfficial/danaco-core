@@ -1,4 +1,7 @@
 # -*- coding: utf-8 -*-
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 """Zapas sekcji „Repozytorium instytucji": odczyt wprost z /danaco-server/danaco-projects/danaco-lex-instytucje/produkcja/biezaca/instytucje.db.
 
 Sekcja witryny jest cienkim klientem API instytucji (:8772). Ten moduł jest jej

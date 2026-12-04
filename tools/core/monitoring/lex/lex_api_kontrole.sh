@@ -1,4 +1,7 @@
 #!/usr/bin/env bash
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 # Wspólne kontrole API LEX (danaco-lex-api, 10.66.0.2:8761) dla sprawdz.sh
 # i alarm.sh — naprawy po audycie 05.09.2026, etap 1 (audyt-stabilnosc rozdz. 8).
 # Po konsolidacji lex-api jest JEDYNYM procesem z indeksem: jego awaria kładzie

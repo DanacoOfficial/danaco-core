@@ -2,6 +2,9 @@
 name: danaco-przewleklosc
 description: Moduł stosowany po stwierdzeniu bezczynności organu w odczycie Rejestru Sprawy w Postępowaniu w Sprawie; uczy Referenta Sprawozdawcę doboru środka — skargi na przewlekłość postępowania albo ponaglenia — ustalenia przesłanek oraz skutecznego sformułowania żądań stwierdzenia przewlekłości, zaleceń i sumy pieniężnej na korzyść Operatora.
 ---
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
 
 | Pole | Wartość |
 |---|---|
