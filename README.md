@@ -1,48 +1,58 @@
+<p align="right"><b>English</b> · <a href="README.pl.md">Polski</a></p>
+
+<img src="gallery/showcase/hero.webp" alt="Danaco Core: law with its source, next to a sample PDF of a ruling" width="100%">
+
 <p align="center">
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/banner-dark.png">
-  <img src="assets/banner.png" alt="Danaco Core" width="100%">
-</picture>
+  <a href="docs/features.md"><b>Features</b></a> ·
+  <a href="docs/security.md"><b>Security</b></a> ·
+  <a href="https://github.com/DanacoOfficial/danaco-core/discussions"><b>Discussions</b></a>
 </p>
 
-# Danaco Core
+Danaco Core is a legal analysis engine for Polish law. It finds sources, calculates deadlines and costs, produces documents and takes a case from intake to a finished filing.
 
-The legal AI core of Danaco: the LexAI Pro analysis server, MCP bridges, a PDF generator and an assistant.
+## A deadline, counted to the end
 
-[Polski](README.pl.md)
+<img src="gallery/motion/deadline.webp" alt="December 2026 calendar: served on 11 December, the fourteenth day is a holiday, the last day is 28 December" width="100%">
 
-## Who it is for
+The calculation accounts for the method of service, public holidays and Saturdays, and names the provision behind it.
 
-Danaco legal products and partners that integrate legal analysis into their own tools.
+## The result and its legal basis
 
-## Key features
+<img src="gallery/showcase/calculations.webp" alt="Court fee 1,200 zł, interest 1,190.14 zł, limitation period until 31.12.2027, each with its legal basis" width="100%">
 
-- LexAI Pro: legal analysis served over the Model Context Protocol
-- MCP bridges to the law repository
-- PDF generation of analyses and documents
-- Assistant for legal questions
-- Shared design system of Danaco legal products
+## From intake to filing
 
-## Status
+<img src="gallery/showcase/workflow.webp" alt="Four stages: intake, analysis, mock court, drafting" width="100%">
 
-In production.
+In the mock court one role defends the position and another attacks it. What survives goes into the filing.
 
-## Documentation
+## What it covers
 
-- [Product description](docs/product.md)
-- [Architecture overview](docs/architecture.md)
+| | |
+|---|---|
+| **LexAI Pro** | 66 case-work tools available over the Model Context Protocol. |
+| **Sources of law** | Provisions, case law and commentary from the Danaco LEX database. |
+| **Citation check** | Detects a statement that strays from the ruling it cites. |
+| **PDF documents** | Rulings and reports in a finished layout. |
+| **Assistant** | Answers to legal questions. |
 
-## Availability
+[All features](docs/features.md)
 
-Hosted service operated by Danaco Holding Group. Source code and data are not published.
-Website: https://www.danaco-group.pl
+## Good to know
+
+- Core runs as a background service. Danaco legal products and partners use it.
+- Results support a lawyer and need checking. They are not legal advice.
+- The calculators use the law as of 1 January 2026 and remind you to check that it is current.
+- The document and case in the graphics are samples. The 10% interest rate was entered by hand.
 
 ## Contact
 
-Questions, demonstrations, licences and purchase of the project: support@danaco-group.pl.
-Public questions and ideas: [Discussions](https://github.com/DanacoOfficial/danaco-core/discussions).
-Security: see [SECURITY.md](SECURITY.md).
+| | |
+|---|---|
+| **Demos, licences, integrations** | [support@danaco-group.pl](mailto:support@danaco-group.pl) |
+| **Questions and ideas** | [Discussions](https://github.com/DanacoOfficial/danaco-core/discussions) |
+| **Security reports** | [Security policy](SECURITY.md) |
 
 ## License
 
-Copyright (c) 2026 Danaco Holding Group Sp. z o.o. All rights reserved. See [LICENSE](LICENSE).
+Copyright © 2026 Danaco Holding Group Sp. z o.o. All rights reserved. The source code is private. See [LICENSE](LICENSE).
