@@ -1,48 +1,58 @@
+<p align="right"><a href="README.md">English</a> · <b>Polski</b></p>
+
+<img src="gallery/showcase/hero.pl.webp" alt="Danaco Core: prawo ze źródłem, obok przykładowy dokument PDF orzeczenia" width="100%">
+
 <p align="center">
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/banner-dark.png">
-  <img src="assets/banner.png" alt="Danaco Core" width="100%">
-</picture>
+  <a href="docs/features.pl.md"><b>Funkcje</b></a> ·
+  <a href="docs/security.pl.md"><b>Bezpieczeństwo</b></a> ·
+  <a href="https://github.com/DanacoOfficial/danaco-core/discussions"><b>Dyskusje</b></a>
 </p>
 
-# Danaco Core
+Danaco Core to silnik analizy prawnej dla polskiego prawa. Wyszukuje źródła, liczy terminy i koszty, składa dokumenty i prowadzi sprawę od wpływu do gotowego pisma.
 
-Prawniczy rdzeń AI Danaco: serwer analiz LexAI Pro, mosty MCP, generator PDF i asystent.
+## Termin policzony do końca
 
-[English](README.md)
+<img src="gallery/motion/deadline.pl.webp" alt="Kalendarz grudnia 2026: doręczenie 11 grudnia, czternasty dzień w święto, ostatni dzień 28 grudnia" width="100%">
 
-## Dla kogo
+Rachunek uwzględnia sposób doręczenia, dni wolne i soboty. Podaje przepis, z którego wynika.
 
-Produkty prawne Danaco i partnerzy, którzy włączają analizę prawną do własnych narzędzi.
+## Wynik i podstawa prawna
 
-## Najważniejsze funkcje
+<img src="gallery/showcase/calculations.pl.webp" alt="Opłata od pozwu 1200 zł, odsetki 1190,14 zł, przedawnienie 31.12.2027, każde z podstawą prawną" width="100%">
 
-- LexAI Pro: analiza prawna udostępniana przez Model Context Protocol
-- Mosty MCP do repozytorium prawa
-- Generowanie analiz i pism do PDF
-- Asystent pytań prawnych
-- Wspólny system wizualny produktów prawnych Danaco
+## Od wpływu do pisma
 
-## Stan
+<img src="gallery/showcase/workflow.pl.webp" alt="Cztery etapy: wpływ, analiza, sąd próbny, redakcja" width="100%">
 
-Działa produkcyjnie.
+W sądzie próbnym jedna rola broni stanowiska, druga je podważa. Do pisma trafia to, co przetrwa.
 
-## Dokumentacja
+## Co obejmuje
 
-- [Opis produktu](docs/product.pl.md)
-- [Przegląd architektury](docs/architecture.pl.md)
+| | |
+|---|---|
+| **LexAI Pro** | 66 narzędzi do pracy nad sprawą, dostępnych przez Model Context Protocol. |
+| **Źródła prawa** | Przepisy, orzecznictwo i komentarze z bazy Danaco LEX. |
+| **Kontrola przywołań** | Wykrywa tezę, która odbiega od powołanego orzeczenia. |
+| **Dokumenty PDF** | Orzeczenia i opracowania w gotowym składzie. |
+| **Asystent** | Odpowiedzi na pytania prawne. |
 
-## Dostępność
+[Wszystkie funkcje](docs/features.pl.md)
 
-Usługa prowadzona przez Danaco Holding Group. Kod źródłowy i dane nie są publikowane.
-Strona: https://www.danaco-group.pl
+## Warto wiedzieć
+
+- Core działa jako usługa w tle. Korzystają z niego produkty prawne Danaco i partnerzy.
+- Wyniki wspierają prawnika i wymagają sprawdzenia. Nie są poradą prawną.
+- Kalkulatory pracują na stanie prawnym z 1 stycznia 2026 r. i przypominają o sprawdzeniu aktualności.
+- Dokument i sprawa na grafikach są przykładowe. Stawka odsetek 10% została podana ręcznie.
 
 ## Kontakt
 
-Pytania, prezentacje, licencje i zakup projektu: support@danaco-group.pl.
-Publiczne pytania i pomysły: [Dyskusje](https://github.com/DanacoOfficial/danaco-core/discussions).
-Bezpieczeństwo: [SECURITY.md](SECURITY.md).
+| | |
+|---|---|
+| **Pokazy, licencje, integracje** | [support@danaco-group.pl](mailto:support@danaco-group.pl) |
+| **Pytania i pomysły** | [Dyskusje](https://github.com/DanacoOfficial/danaco-core/discussions) |
+| **Zgłoszenia bezpieczeństwa** | [Polityka bezpieczeństwa](SECURITY.md) |
 
 ## Licencja
 
-Copyright (c) 2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone. Zob. [LICENSE](LICENSE).
+Copyright © 2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone. Kod źródłowy jest prywatny. Zobacz [LICENSE](LICENSE).
